@@ -8,6 +8,10 @@ import {
   type CreateGameResponse,
   type ErrorResponse,
   type ExplorerResponse,
+  type AgeRequest,
+  type AgeResponse,
+  canTeach,
+  isValidBirthYear,
   findLesson,
   TEACHER_BIO_MAX_LENGTH,
   TEACHER_BIO_MIN_LENGTH,
@@ -55,6 +59,7 @@ import { userRatings } from './ratings/store.ts'
 import { explore } from './openings/store.ts'
 import { listProgress, saveProgress } from './lessons/store.ts'
 import { apply, getApplication, listTeachers } from './teachers/store.ts'
+import { ageGroupOf, loadAge, setBirthYear } from './users/age.ts'
 import {
   getPuzzle,
   loadPuzzleRating,
@@ -450,6 +455,23 @@ function registerTeacherRoutes(http: FastifyInstance, auth: Auth, db: AppDb) {
 
   http.get('/api/teachers', async (): Promise<TeachersResponse> => ({ teachers: await listTeachers(db) }))
 
+  http.get('/api/me/age', async (request, reply): Promise<AgeResponse | ErrorResponse> => {
+    const userId = await memberIdOf(request)
+    if (!userId) return reply.status(401).send(error('unauthorized', 'Create an account first'))
+    return loadAge(db, userId)
+  })
+
+  http.put<{ Body: AgeRequest }>('/api/me/age', async (request, reply): Promise<AgeResponse | ErrorResponse> => {
+    const userId = await memberIdOf(request)
+    if (!userId) return reply.status(401).send(error('unauthorized', 'Create an account first'))
+    const birthYear = (request.body as Partial<AgeRequest> | undefined)?.birthYear
+    if (!isValidBirthYear(birthYear)) return reply.status(400).send(error('bad_request', 'birthYear must be a year from 1900 to now'))
+    if (!(await setBirthYear(db, userId, birthYear))) {
+      return reply.status(409).send(error('already_set', 'The birth year is already set; ask the moderators to fix it'))
+    }
+    return loadAge(db, userId)
+  })
+
   http.get('/api/teachers/application', async (request, reply): Promise<TeacherApplicationResponse | ErrorResponse> => {
     const userId = await memberIdOf(request)
     if (!userId) return reply.status(401).send(needAccount)
@@ -469,6 +491,9 @@ function registerTeacherRoutes(http: FastifyInstance, auth: Auth, db: AppDb) {
           .send(error('bad_request', `bio must have ${TEACHER_BIO_MIN_LENGTH} to ${TEACHER_BIO_MAX_LENGTH} characters`))
       }
       if (invalid === 'languages') return reply.status(400).send(error('bad_request', 'languages must list TEACHER_LANGUAGES'))
+      const group = await ageGroupOf(db, userId)
+      if (group === 'unknown') return reply.status(403).send(error('needs_birth_year', 'Tell your birth year first'))
+      if (!canTeach(group)) return reply.status(403).send(error('adult_only', 'Only adults can teach'))
       const application = await apply(db, userId, { bio: body.bio!, languages: body.languages! })
       return reply.status(200).send({ application })
     },

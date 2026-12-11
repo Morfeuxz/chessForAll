@@ -361,3 +361,20 @@ export const teachers = pgTable(
   },
   (t) => [index('teacher_status_idx').on(t.status, t.decidedAt)],
 )
+
+// ---------------------------------------------------------------------------
+// Class safety (task C3.5)
+// ---------------------------------------------------------------------------
+
+/**
+ * Birth year of a member, asked only for live classes and teaching
+ * (docs/aulas-seguranca.md). Only the year: the least data that answers
+ * "child, minor or adult". Set once by the member.
+ */
+export const memberAges = pgTable('member_age', {
+  userId: text('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  birthYear: integer('birth_year').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+})

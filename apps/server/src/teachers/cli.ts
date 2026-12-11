@@ -9,6 +9,8 @@ import { createDb } from '../db/client.ts'
 import { databaseErrorMessage, runMigrations } from '../db/migrations.ts'
 import { loadRootEnv } from '../env.ts'
 import { userRatings } from '../ratings/store.ts'
+import { canTeach } from '@chessforall/shared'
+import { ageGroupOf } from '../users/age.ts'
 import { findMember } from '../users/profile.ts'
 import { decide, listApplications } from './store.ts'
 
@@ -44,6 +46,9 @@ try {
     const member = arg ? await findMember(db, arg) : null
     if (!member) throw new Error(`Unknown member: ${arg ?? '(missing username)'}`)
     const note = rest.join(' ').trim() || null
+    if (command === 'approve' && !canTeach(await ageGroupOf(db, member.id))) {
+      throw new Error(`@${member.username} is not an adult (or has no birth year): only adults can teach`)
+    }
     const done = await decide(db, member.id, command === 'approve' ? 'approved' : 'rejected', note)
     if (!done) throw new Error(`@${member.username} has not applied to teach`)
     console.log(`@${member.username}: ${command === 'approve' ? 'approved' : 'rejected'}`)
