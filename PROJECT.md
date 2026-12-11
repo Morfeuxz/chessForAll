@@ -38,7 +38,7 @@ Plataforma de xadrez 100% gratuita e open source: jogar online, análise de part
 
 ## Estado atual
 
-- Feito: docs e lista de tarefas; monorepo pnpm; frontend em `apps/web` (layout, tema, i18n, partida local e contra o computador em /jogar, com Stockfish no navegador; entrar, criar conta e perfil); `packages/shared` com o contrato v0.5; servidor em `apps/server` (`/health`, Socket.IO, esquema do banco com Drizzle, contas com Better Auth, partida online por link com relógio no servidor e tela em /jogar/:id); CI
+- Feito: docs e lista de tarefas; monorepo pnpm; frontend em `apps/web` (layout, tema, i18n, partida local e contra o computador em /jogar, com Stockfish no navegador; entrar, criar conta e perfil); `packages/shared` com o contrato v0.6; servidor em `apps/server` (`/health`, Socket.IO, esquema do banco com Drizzle, contas com Better Auth, partida online por link ou por pareamento automático, com relógio no servidor e tela em /jogar/:id; filas no Redis); CI
 - Em andamento: Fase 1 (pareamento, rating, análise)
-- Próximo: pareamento automático (C1.7) e rating Glicko-2 (C1.8)
+- Próximo: rating Glicko-2 (C1.8), depois análise pós-partida (C1.9)
 - Time: o Kimi está fora por enquanto; o Claude faz frontend e backend, o ChatGPT faz tarefas curtas

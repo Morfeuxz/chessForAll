@@ -1,36 +1,20 @@
-import type { Color, CreateGameRequest, CreateGameResponse } from '@chessforall/shared'
+import { type Color, type CreateGameRequest, type CreateGameResponse, SEEK_POOLS } from '@chessforall/shared'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { Button } from '../../components/ui'
 import { authClient } from '../auth/client'
 import { useCurrentUser } from '../auth/session'
-import { useServerConfig } from '../auth/useServerConfig'
-
-/** Time controls offered when creating a game: [minutes, increment seconds]. */
-const PRESETS = [
-  [1, 0],
-  [3, 0],
-  [3, 2],
-  [5, 0],
-  [10, 0],
-  [15, 10],
-  [30, 0],
-] as const
 
 /** Form to create a game by link. Signs in as a guest first when needed. */
 export function CreateOnlineGame() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { config, loading } = useServerConfig()
   const { user } = useCurrentUser()
-  const [preset, setPreset] = useState(3)
+  const [preset, setPreset] = useState(() => SEEK_POOLS.findIndex((p) => p.id === '3+2'))
   const [color, setColor] = useState<Color | 'random'>('random')
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
-
-  if (loading) return null
-  if (!config?.accounts.enabled) return <p className="rounded-lg bg-surface-muted p-3 text-sm">{t('online.unavailable')}</p>
 
   async function create() {
     setBusy(true)
@@ -40,11 +24,7 @@ export function CreateOnlineGame() {
         const { error } = await authClient.signIn.anonymous()
         if (error) throw new Error(error.message)
       }
-      const [minutes, increment] = PRESETS[preset]!
-      const body: CreateGameRequest = {
-        timeControl: { initialSeconds: minutes * 60, incrementSeconds: increment },
-        color,
-      }
+      const body: CreateGameRequest = { timeControl: SEEK_POOLS[preset]!.timeControl, color }
       const response = await fetch('/api/games', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -63,10 +43,10 @@ export function CreateOnlineGame() {
     <div className="flex flex-col gap-3 text-sm">
       <fieldset>
         <legend className="mb-1 font-semibold text-text-muted">{t('online.timeControl')}</legend>
-        <div className="grid grid-cols-4 gap-1">
-          {PRESETS.map(([minutes, increment], index) => (
+        <div className="grid grid-cols-5 gap-1">
+          {SEEK_POOLS.map((pool, index) => (
             <button
-              key={`${minutes}+${increment}`}
+              key={pool.id}
               type="button"
               aria-pressed={preset === index}
               onClick={() => setPreset(index)}
@@ -74,7 +54,7 @@ export function CreateOnlineGame() {
                 preset === index ? 'border-primary bg-primary text-primary-contrast' : 'border-border hover:bg-surface-muted'
               }`}
             >
-              {minutes}+{increment}
+              {pool.id}
             </button>
           ))}
         </div>

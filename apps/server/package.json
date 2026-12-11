@@ -17,6 +17,7 @@
   "dependencies": {
     "@chessforall/shared": "workspace:*",
     "@fastify/cors": "^11.4.3",
+    "@redis/client": "^6.4.0",
     "better-auth": "^1.7.30",
     "chess.js": "^1.4.0",
     "drizzle-orm": "^0.45.4",

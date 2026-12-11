@@ -7,7 +7,7 @@ export interface SocketData {
   userId: string | null
 }
 
-type GameSocket = Socket<ClientToServerEvents, ServerToClientEvents, Record<string, never>, SocketData>
+export type GameSocket = Socket<ClientToServerEvents, ServerToClientEvents, Record<string, never>, SocketData>
 
 export const gameRoom = (gameId: string) => `game:${gameId}`
 

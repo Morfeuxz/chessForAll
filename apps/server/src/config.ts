@@ -13,6 +13,8 @@ export interface Config {
   corsOrigins: string[]
   /** PostgreSQL connection string. Without it the server runs without accounts. */
   databaseUrl: string | undefined
+  /** Redis connection string for the matchmaking pools. Without it they live in memory. */
+  redisUrl: string | undefined
   /**
    * URL where browsers reach this API, used in auth callbacks. In development the
    * frontend proxies /api, so it defaults to the frontend origin.
@@ -49,6 +51,7 @@ export function loadConfig(env: Env = process.env): Config {
     port,
     corsOrigins,
     databaseUrl: env.DATABASE_URL || undefined,
+    redisUrl: env.REDIS_URL || undefined,
     publicUrl: env.PUBLIC_URL ?? corsOrigins[0] ?? `http://localhost:${port}`,
     authSecret,
     oauth: {

@@ -107,6 +107,12 @@
       "color": "Suas peças",
       "random": "Aleatório",
       "error": "Não foi possível carregar o motor de xadrez neste navegador."
+    },
+    "speed": {
+      "bullet": "Bullet",
+      "blitz": "Blitz",
+      "rapid": "Rápida",
+      "classical": "Clássica"
     }
   },
   "auth": {
@@ -230,6 +236,12 @@
       "timeout": "por tempo.",
       "stalemate": "por afogamento.",
       "draw": "combinado ou pelas regras."
-    }
+    },
+    "quick": "Procurar adversário",
+    "byLink": "Convidar por link",
+    "seekHint": "Escolha o ritmo. Você joga com a próxima pessoa que escolher o mesmo.",
+    "seeking": "Procurando adversário para {{pool}}…",
+    "cancelSeek": "Cancelar",
+    "seekFailed": "Não foi possível procurar adversário. Tente de novo."
   }
 }

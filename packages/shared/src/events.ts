@@ -61,6 +61,16 @@ export interface GameOverEvent {
   winner: Color | null
 }
 
+export interface SeekPayload {
+  /** Pool id from SEEK_POOLS, e.g. "3+2". */
+  pool: string
+}
+
+export interface SeekMatchedEvent {
+  pool: string
+  gameId: string
+}
+
 export interface DrawOfferEvent {
   gameId: string
   by: Color
@@ -76,6 +86,13 @@ export interface ClientToServerEvents {
   'game:draw-decline': (payload: GameIdPayload, ack: Ack) => void
   /** Only allowed before each side has made a move. */
   'game:abort': (payload: GameIdPayload, ack: Ack) => void
+  /**
+   * Enters a matchmaking pool (leaving any other). Needs a session (a guest is fine).
+   * The pairing arrives later as 'seek:matched', possibly right after the ack.
+   */
+  'seek:start': (payload: SeekPayload, ack: Ack) => void
+  /** Leaves the pool. Closing every connection of the user also leaves it. */
+  'seek:cancel': (payload: Record<string, never>, ack: Ack) => void
 }
 
 export interface ServerToClientEvents {
@@ -84,4 +101,6 @@ export interface ServerToClientEvents {
   'game:move': (event: MovePlayedEvent) => void
   'game:draw-offer': (event: DrawOfferEvent) => void
   'game:over': (event: GameOverEvent) => void
+  /** Sent to every connection of both paired players; open the game. */
+  'seek:matched': (event: SeekMatchedEvent) => void
 }

@@ -1,4 +1,4 @@
-# Contrato da API (v0.5)
+# Contrato da API (v0.6)
 
 _Dono: Claude. Os outros leem e seguem; mudanças passam por PR do Claude._
 
@@ -53,6 +53,8 @@ Tipagem: `ClientToServerEvents` e `ServerToClientEvents` em `packages/shared/src
 | `game:draw-offer` | `{ gameId }` | nada | Oferece empate, ou aceita a oferta pendente do adversário |
 | `game:draw-decline` | `{ gameId }` | nada | |
 | `game:abort` | `{ gameId }` | nada | Só antes de cada lado ter jogado |
+| `seek:start` | `{ pool }` | nada | Entra na fila de um ritmo de `SEEK_POOLS` (ex.: `"3+2"`), saindo de outra fila; precisa de sessão (convidado serve) |
+| `seek:cancel` | `{}` | nada | Sai da fila |
 
 ### Servidor para cliente
 
@@ -62,6 +64,7 @@ Tipagem: `ClientToServerEvents` e `ServerToClientEvents` em `packages/shared/src
 | `game:move` | `{ gameId, uci, san, fen, ply, clock }` | Depois de cada lance aceito |
 | `game:draw-offer` | `{ gameId, by }` | Um jogador ofereceu empate |
 | `game:over` | `{ gameId, status, result, winner }` | Fim da partida |
+| `seek:matched` | `{ pool, gameId }` | Pareamento feito; vai para todas as conexões dos dois jogadores |
 
 ### Regras da partida online
 
@@ -72,6 +75,14 @@ Tipagem: `ClientToServerEvents` e `ServerToClientEvents` em `packages/shared/src
 - Oferecer empate quando o adversário já ofereceu é aceitar. Jogar um lance recusa a oferta do adversário.
 - Fim pelo tabuleiro: xeque-mate, afogamento, material insuficiente, repetição tripla e regra dos 50 lances.
 - Erros HTTP fora de `/api/auth` vêm como `ErrorResponse`: `{ error: { code, message } }`.
+
+### Pareamento
+
+- Ritmos fixos em `SEEK_POOLS` (`packages/shared/src/matchmaking.ts`): 1+0, 2+1, 3+0, 3+2, 5+0, 5+3, 10+0, 10+5, 15+10 e 30+0.
+- Quem procura um ritmo é pareado com quem já espera nele, por ordem de chegada; as cores são sorteadas e a partida já nasce com `status: "started"`.
+- Fechar todas as conexões tira o jogador da fila. Quem estava na fila sem conexão (queda do servidor) é ignorado no pareamento.
+- As filas ficam no Redis quando `REDIS_URL` está definido, e na memória do processo quando não está. Por enquanto o servidor roda num processo só.
+- O rating ainda não entra no pareamento; isso vem com o Glicko-2 (C1.8).
 
 ### Códigos de erro
 
@@ -90,6 +101,7 @@ Tipagem: `ClientToServerEvents` e `ServerToClientEvents` em `packages/shared/src
 | Versão | Data | Mudança |
 | --- | --- | --- |
 | v0.1 | 11/12/2026 | Primeira versão: partida, relógio, eventos de partida e `/health` |
+| v0.6 | 11/12/2026 | Pareamento: `SEEK_POOLS`, `findPool`, eventos `seek:start`, `seek:cancel` e `seek:matched` |
 | v0.5 | 11/12/2026 | `ClockState.now` (hora do servidor no envio) |
 | v0.4 | 11/12/2026 | Partida online por link: `POST /api/games`, `GET /api/games/:id`, `ClockState.running`, `GameState.drawOffer`, `ErrorResponse`, `isValidTimeControl` |
 | v0.3 | 11/12/2026 | `GET /api/config` (contas ligadas e provedores de login) |

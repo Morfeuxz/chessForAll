@@ -7,6 +7,7 @@ import {
   type PlayerInfo,
   speedOf,
   STANDARD_START_FEN,
+  type TimeControl,
 } from '@chessforall/shared'
 import { Chess } from 'chess.js'
 import { eq, inArray } from 'drizzle-orm'
@@ -42,7 +43,7 @@ const fail = (code: ServiceError['code'], message: string): Result<never> => ({ 
 /**
  * Online games: the server is the authority. Games being played live in memory
  * (one server process for now); every change is also saved to PostgreSQL, so a
- * game can be reloaded after a restart. Redis comes with matchmaking (C1.7).
+ * game can be reloaded after a restart.
  */
 export class GameService {
   private live = new Map<string, LiveGame>()
@@ -74,6 +75,28 @@ export class GameService {
       incrementSeconds: request.timeControl.incrementSeconds,
       speed: speedOf(request.timeControl),
       rated: false,
+      whiteMs: ms,
+      blackMs: ms,
+    })
+    return id
+  }
+
+  /** Game between two paired players; it starts at once (the clock waits for the first moves). */
+  async createMatch(whiteId: string, blackId: string, timeControl: TimeControl): Promise<string> {
+    const id = newGameId()
+    const ms = timeControl.initialSeconds * 1000
+    const now = new Date(this.now())
+    await this.db.insert(schema.games).values({
+      id,
+      whiteId,
+      blackId,
+      initialSeconds: timeControl.initialSeconds,
+      incrementSeconds: timeControl.incrementSeconds,
+      speed: speedOf(timeControl),
+      rated: false,
+      status: 'started',
+      startedAt: now,
+      lastMoveAt: now,
       whiteMs: ms,
       blackMs: ms,
     })
