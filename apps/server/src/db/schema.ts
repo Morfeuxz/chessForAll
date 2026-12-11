@@ -119,6 +119,10 @@ export const games = pgTable(
     /** Rating change applied when the game ended. */
     whiteRatingDiff: integer('white_rating_diff'),
     blackRatingDiff: integer('black_rating_diff'),
+    /** Clock at the last move, so a game survives a server restart. */
+    whiteMs: integer('white_ms'),
+    blackMs: integer('black_ms'),
+    lastMoveAt: timestamp('last_move_at', { withTimezone: true }),
     startedAt: timestamp('started_at', { withTimezone: true }),
     endedAt: timestamp('ended_at', { withTimezone: true }),
     ...timestamps,

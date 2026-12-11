@@ -1,3 +1,21 @@
+import type { Color, TimeControl } from './game.ts'
+
+/** POST /api/games: creates a game and seats the creator. Share /jogar/:id to invite. */
+export interface CreateGameRequest {
+  timeControl: TimeControl
+  /** Creator's side. */
+  color: Color | 'random'
+}
+
+export interface CreateGameResponse {
+  id: string
+}
+
+/** Error body of every /api route outside /api/auth. */
+export interface ErrorResponse {
+  error: { code: string; message: string }
+}
+
 /** GET /health */
 export interface HealthResponse {
   status: 'ok'
