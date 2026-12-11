@@ -98,7 +98,8 @@
     "mode": {
       "label": "Modo de jogo",
       "computer": "Computador",
-      "local": "Partida local"
+      "local": "Partida local",
+      "online": "Online"
     },
     "bot": {
       "level": "Nível",
@@ -185,6 +186,50 @@
     "login": {
       "required": "Informe o e-mail ou o nome de usuário.",
       "invalid": "Digite um e-mail ou um nome de usuário válido."
+    }
+  },
+  "online": {
+    "title": "Partida online",
+    "loading": "Carregando a partida…",
+    "notFound": "Partida não encontrada",
+    "newGame": "Nova partida",
+    "unavailable": "Partidas online ainda não estão disponíveis neste servidor.",
+    "timeControl": "Ritmo (minutos + segundos por lance)",
+    "create": "Criar partida e gerar link",
+    "createFailed": "Não foi possível criar a partida. Tente de novo.",
+    "guestNote": "Você vai jogar como convidado. Crie uma conta depois para guardar as partidas.",
+    "share": "Envie este link para o seu adversário. A partida começa quando ele abrir.",
+    "link": "Link da partida",
+    "copy": "Copiar link",
+    "copied": "Link copiado!",
+    "joinAsGuest": "Entrar na partida como convidado",
+    "reconnecting": "Conexão perdida. Tentando reconectar…",
+    "drawOffered": "Seu adversário ofereceu empate.",
+    "acceptDraw": "Aceitar",
+    "declineDraw": "Recusar",
+    "offerDraw": "Oferecer empate",
+    "drawSent": "Empate oferecido",
+    "abort": "Abortar",
+    "resign": "Desistir",
+    "resignConfirm": "Desistir da partida?",
+    "emptySeat": "Aguardando adversário",
+    "clockOf": "Relógio das {{side}}",
+    "status": {
+      "waiting": "Aguardando o adversário entrar",
+      "yourTurn": "Sua vez",
+      "theirTurn": "Vez do adversário",
+      "aborted": "Partida abortada",
+      "youWon": "Você venceu",
+      "youLost": "Você perdeu",
+      "won": "Vitória das {{side}}",
+      "draw": "Empate"
+    },
+    "reason": {
+      "checkmate": "por xeque-mate.",
+      "resign": "por desistência.",
+      "timeout": "por tempo.",
+      "stalemate": "por afogamento.",
+      "draw": "combinado ou pelas regras."
     }
   }
 }

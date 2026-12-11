@@ -84,7 +84,7 @@ export class GameService {
     const game = await this.load(gameId)
     if (!game) return null
     this.settleFlag(game)
-    return toGameState(game)
+    return toGameState(game, this.now())
   }
 
   /**
@@ -109,9 +109,9 @@ export class GameService {
       }
       start(game, this.now())
       this.save(game, { startedAt: new Date(this.now()) })
-      this.events.state(game.id, toGameState(game))
+      this.events.state(game.id, toGameState(game, this.now()))
     }
-    return ok(toGameState(game))
+    return ok(toGameState(game, this.now()))
   }
 
   async move(gameId: string, userId: string | null, uci: string, ply: number): Promise<Result> {
@@ -157,7 +157,7 @@ export class GameService {
     const { game, color } = found.data
     if (game.drawOffer === opposite(color)) {
       game.drawOffer = null
-      this.events.state(game.id, toGameState(game))
+      this.events.state(game.id, toGameState(game, this.now()))
     }
     return ok(undefined)
   }

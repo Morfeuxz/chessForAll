@@ -1,4 +1,4 @@
-# Contrato da API (v0.4)
+# Contrato da API (v0.5)
 
 _Dono: Claude. Os outros leem e seguem; mudanças passam por PR do Claude._
 
@@ -82,7 +82,7 @@ Tipagem: `ClientToServerEvents` e `ServerToClientEvents` em `packages/shared/src
 - `TimeControl`: `{ initialSeconds, incrementSeconds }`. `speedOf(tc)` classifica em `bullet` (< 3 min), `blitz` (< 8 min), `rapid` (< 25 min) ou `classical`, pela duração estimada de 40 lances (tempo inicial + 40 × incremento).
 - `GameStatus`: `waiting`, `started` e os finais `aborted`, `checkmate`, `resign`, `timeout`, `stalemate`, `draw`.
 - `GameResult`: `1-0`, `0-1`, `1/2-1/2` ou `*` enquanto não acabou.
-- `ClockState`: `{ whiteMs, blackMs, updatedAt, running }`. Com `running`, o cliente desconta localmente o tempo de quem joga a partir de `updatedAt`, só para exibir.
+- `ClockState`: `{ whiteMs, blackMs, updatedAt, running, now }`. Com `running`, o tempo de quem joga é `ms - (now - updatedAt)` no momento em que a mensagem chegou; daí em diante o cliente desconta pelo próprio relógio, só para exibir.
 - `GameState.drawOffer`: lado com oferta de empate pendente, ou `null`.
 
 ## Histórico
@@ -90,6 +90,7 @@ Tipagem: `ClientToServerEvents` e `ServerToClientEvents` em `packages/shared/src
 | Versão | Data | Mudança |
 | --- | --- | --- |
 | v0.1 | 11/12/2026 | Primeira versão: partida, relógio, eventos de partida e `/health` |
+| v0.5 | 11/12/2026 | `ClockState.now` (hora do servidor no envio) |
 | v0.4 | 11/12/2026 | Partida online por link: `POST /api/games`, `GET /api/games/:id`, `ClockState.running`, `GameState.drawOffer`, `ErrorResponse`, `isValidTimeControl` |
 | v0.3 | 11/12/2026 | `GET /api/config` (contas ligadas e provedores de login) |
 | v0.2 | 11/12/2026 | Contas com Better Auth em `/api/auth/*`, `GET /api/me`, tipos `SessionUser` e `MeResponse` |

@@ -98,7 +98,8 @@
     "mode": {
       "label": "Game mode",
       "computer": "Computer",
-      "local": "Local game"
+      "local": "Local game",
+      "online": "Online"
     },
     "bot": {
       "level": "Level",
@@ -185,6 +186,50 @@
     "login": {
       "required": "Enter your e-mail or username.",
       "invalid": "Enter a valid e-mail or username."
+    }
+  },
+  "online": {
+    "title": "Online game",
+    "loading": "Loading the game…",
+    "notFound": "Game not found",
+    "newGame": "New game",
+    "unavailable": "Online games are not available on this server yet.",
+    "timeControl": "Time control (minutes + seconds per move)",
+    "create": "Create game and get a link",
+    "createFailed": "Could not create the game. Try again.",
+    "guestNote": "You will play as a guest. Create an account later to keep your games.",
+    "share": "Send this link to your opponent. The game starts when they open it.",
+    "link": "Game link",
+    "copy": "Copy link",
+    "copied": "Link copied!",
+    "joinAsGuest": "Join the game as a guest",
+    "reconnecting": "Connection lost. Reconnecting…",
+    "drawOffered": "Your opponent offers a draw.",
+    "acceptDraw": "Accept",
+    "declineDraw": "Decline",
+    "offerDraw": "Offer draw",
+    "drawSent": "Draw offered",
+    "abort": "Abort",
+    "resign": "Resign",
+    "resignConfirm": "Resign the game?",
+    "emptySeat": "Waiting for opponent",
+    "clockOf": "{{side}}'s clock",
+    "status": {
+      "waiting": "Waiting for the opponent to join",
+      "yourTurn": "Your turn",
+      "theirTurn": "Opponent's turn",
+      "aborted": "Game aborted",
+      "youWon": "You won",
+      "youLost": "You lost",
+      "won": "{{side}} wins",
+      "draw": "Draw"
+    },
+    "reason": {
+      "checkmate": "by checkmate.",
+      "resign": "by resignation.",
+      "timeout": "on time.",
+      "stalemate": "by stalemate.",
+      "draw": "by agreement or by the rules."
     }
   }
 }

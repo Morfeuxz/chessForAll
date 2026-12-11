@@ -237,6 +237,32 @@ Arquivo de referência:
 [cole apps/web/src/features/analysis/types.ts]
 ```
 
+## Tarefa G1.6: revisar as traduções
+
+Só depois que a tela da partida online (C1.6) estiver no `main`.
+
+```text
+Tarefa G1.6 (docs/tarefas.md).
+Revise apps/web/src/locales/pt-BR.json e apps/web/src/locales/en.json.
+
+Regras:
+- Os dois arquivos precisam ter exatamente as mesmas chaves (o teste
+  locales.test.ts confere). Não renomeie nem apague chaves.
+- Corrija erros de português e de inglês, termos de xadrez errados
+  (use os termos usuais: "xeque-mate", "afogamento", "roque", "en passant";
+  em inglês "checkmate", "stalemate", "castling") e frases pouco naturais.
+- Mantenha as variáveis de interpolação como estão, por exemplo
+  {{name}} e {{count}}, e os plurais _one/_other do i18next.
+- Textos curtos: botões com no máximo 3 palavras.
+- Se faltar tradução (texto igual nos dois idiomas sem motivo), traduza.
+- Liste no fim da resposta as mudanças que fez, uma por linha.
+
+Rode com: pnpm --filter @chessforall/web test
+
+Arquivos de referência:
+[cole apps/web/src/locales/pt-BR.json e apps/web/src/locales/en.json]
+```
+
 ## Revisar um PR do Claude
 
 ```text

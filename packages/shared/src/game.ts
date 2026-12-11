@@ -66,6 +66,8 @@ export interface ClockState {
   blackMs: number
   updatedAt: number
   running: boolean
+  /** Server time when this was sent (epoch ms), to correct the client's clock. */
+  now: number
 }
 
 /** Full state of a game, sent when a player joins or reconnects. */

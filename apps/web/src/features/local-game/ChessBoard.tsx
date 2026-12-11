@@ -2,15 +2,32 @@ import type { Square } from 'chess.js'
 import { type CSSProperties, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Chessboard } from 'react-chessboard'
-import type { PromotionPiece, useLocalGame } from './useLocalGame'
+import type { MoveRequest, PromotionPiece } from './useLocalGame'
 
-type Game = ReturnType<typeof useLocalGame>
+/** What the board needs from a game: local, against the computer or online. */
+export interface BoardGame {
+  fen: string
+  turn: 'white' | 'black'
+  inCheck: boolean
+  /** Moves played, for the last-move highlight. */
+  history: readonly { from: string; to: string }[]
+  /** Truthy when the game is over. */
+  outcome: unknown
+  play(request: MoveRequest): boolean
+  needsPromotion(from: Square, to: Square): boolean
+  legalTargets(from: Square): Square[]
+  pieceAt(square: Square): { type: string; color: 'w' | 'b' } | undefined
+}
+
+type Game = BoardGame
 
 type Props = {
   game: Game
   orientation: 'white' | 'black'
   /** Only this side can be moved by the user; null lets both sides move (local game). */
   playerSide?: 'white' | 'black' | null
+  /** Shows the position without letting anyone move. */
+  disabled?: boolean
 }
 
 const PROMOTION_PIECES: PromotionPiece[] = ['q', 'r', 'b', 'n']
@@ -28,7 +45,7 @@ const checkStyle: CSSProperties = {
 }
 
 /** Board for local games: drag and drop or click-to-move, with a promotion picker. */
-export function ChessBoard({ game, orientation, playerSide = null }: Props) {
+export function ChessBoard({ game, orientation, playerSide = null, disabled = false }: Props) {
   const { t } = useTranslation()
   const [selected, setSelected] = useState<Square | null>(null)
   const [pendingPromotion, setPendingPromotion] = useState<{ from: Square; to: Square } | null>(null)
@@ -42,7 +59,7 @@ export function ChessBoard({ game, orientation, playerSide = null }: Props) {
     return game.play({ from, to })
   }
 
-  const canMove = !game.outcome && (playerSide === null || playerSide === game.turn)
+  const canMove = !disabled && !game.outcome && (playerSide === null || playerSide === game.turn)
 
   function isOwnPiece(square: Square) {
     const piece = game.pieceAt(square)

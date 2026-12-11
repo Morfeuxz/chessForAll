@@ -66,16 +66,17 @@ export function remainingMs(game: LiveGame, color: Color, now: number): number {
   return stored - (now - game.lastMoveAt)
 }
 
-export function clockState(game: LiveGame): ClockState {
+export function clockState(game: LiveGame, now: number): ClockState {
   return {
     whiteMs: game.whiteMs,
     blackMs: game.blackMs,
     updatedAt: game.lastMoveAt,
     running: clockRunning(game),
+    now,
   }
 }
 
-export function toGameState(game: LiveGame): GameState {
+export function toGameState(game: LiveGame, now: number): GameState {
   return {
     id: game.id,
     white: game.white,
@@ -86,7 +87,7 @@ export function toGameState(game: LiveGame): GameState {
     initialFen: game.initialFen,
     fen: game.chess.fen(),
     moves: [...game.moves],
-    clock: clockState(game),
+    clock: clockState(game, now),
     status: game.status,
     result: game.result,
     winner: game.winner,
@@ -166,7 +167,7 @@ export function playMove(game: LiveGame, color: Color, uci: string, ply: number,
     san,
     fen: game.chess.fen(),
     ply: game.moves.length,
-    clock: clockState(game),
+    clock: clockState(game, now),
   }
   return { ok: true, move, over: checkBoardEnd(game) }
 }

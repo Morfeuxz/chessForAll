@@ -47,7 +47,7 @@ describe('playMove', () => {
     playMove(game, 'black', 'e7e5', 1, T0 + 25_000)
     expect(game.whiteMs).toBe(60_000)
     expect(game.blackMs).toBe(60_000)
-    expect(toGameState(game).clock?.running).toBe(true)
+    expect(toGameState(game, T0 + 25_000).clock).toMatchObject({ running: true, now: T0 + 25_000 })
 
     // White thinks 5 s: 60 - 5 + 2 = 57 s
     playMove(game, 'white', 'g1f3', 2, T0 + 30_000)
