@@ -136,6 +136,40 @@ Arquivos de referência:
 [cole apps/web/src/features/local-game/outcome.ts e outcome.test.ts]
 ```
 
+## Tarefa G1.3: classificar lances pela perda de centipeões
+
+Só depois que o bot (C1.1) estiver no `main`.
+
+```text
+Tarefa G1.3 (docs/tarefas.md).
+Crie apps/web/src/features/analysis/classify.ts exportando
+  export const classifyMove: ClassifyMove
+com os tipos de ./types (cole types.ts abaixo; não altere esse arquivo),
+e classify.test.ts com testes Vitest.
+
+Regras:
+1. Converta as duas avaliações para o ponto de vista de quem jogou (mover):
+   para as pretas, inverta o sinal de cp e de mate.
+2. Mate vira centipeões para a conta: mate positivo = 10000 - 10 * |mate|,
+   mate negativo = -(10000 - 10 * |mate|). mate 0 não acontece na entrada.
+3. Limite cada valor ao intervalo -1000 a 1000 antes de subtrair, para
+   que perder +900 virando +600 numa posição já ganha não vire "erro".
+4. perda = max(0, antes - depois), no ponto de vista de quem jogou.
+5. perda <= 10: best; <= 50: good; <= 100: inaccuracy; <= 300: mistake;
+   acima de 300: blunder.
+
+Testes, cada um num it() em inglês: lance sem perda (best), perda de 30
+(good), 80 (inaccuracy), 200 (mistake), 500 (blunder), a mesma perda vista
+pelas pretas, deixar escapar um mate (mate 3 para cp 0 = blunder), entrar
+em mate contra si (cp 0 para mate -2 = blunder) e posição já ganha (cp 900
+para cp 650 = good por causa do limite).
+
+Rode com: pnpm --filter @chessforall/web test
+
+Arquivo de referência:
+[cole apps/web/src/features/analysis/types.ts]
+```
+
 ## Revisar um PR do Claude
 
 ```text

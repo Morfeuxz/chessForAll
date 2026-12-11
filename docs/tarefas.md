@@ -32,7 +32,7 @@ Portão: MVP publicado e usado por alguém.
 
 | # | Dono | Tarefa | Depende de | Status |
 | --- | --- | --- | --- | --- |
-| C1.1 | Claude | Jogar contra o computador: Stockfish WASM num Web Worker, níveis 1 a 8 | C0.7 | [ ] |
+| C1.1 | Claude | Jogar contra o computador: Stockfish WASM num Web Worker, níveis 1 a 8 | C0.7 | [x] |
 | C1.2 | Claude | Esquema do banco (PostgreSQL + Drizzle) e migrations: usuários, partidas, lances, ratings | C0.5, G0.2 | [ ] |
 | C1.3 | Claude | Contas: cadastro por e-mail e GitHub/Google com biblioteca pronta, sessão, jogar como convidado | C1.2 | [ ] |
 | C1.4 | Claude | Telas de login, cadastro e perfil | C1.3 | [ ] |

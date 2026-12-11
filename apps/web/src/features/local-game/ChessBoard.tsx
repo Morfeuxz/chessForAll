@@ -9,6 +9,8 @@ type Game = ReturnType<typeof useLocalGame>
 type Props = {
   game: Game
   orientation: 'white' | 'black'
+  /** Only this side can be moved by the user; null lets both sides move (local game). */
+  playerSide?: 'white' | 'black' | null
 }
 
 const PROMOTION_PIECES: PromotionPiece[] = ['q', 'r', 'b', 'n']
@@ -26,7 +28,7 @@ const checkStyle: CSSProperties = {
 }
 
 /** Board for local games: drag and drop or click-to-move, with a promotion picker. */
-export function ChessBoard({ game, orientation }: Props) {
+export function ChessBoard({ game, orientation, playerSide = null }: Props) {
   const { t } = useTranslation()
   const [selected, setSelected] = useState<Square | null>(null)
   const [pendingPromotion, setPendingPromotion] = useState<{ from: Square; to: Square } | null>(null)
@@ -40,13 +42,15 @@ export function ChessBoard({ game, orientation }: Props) {
     return game.play({ from, to })
   }
 
+  const canMove = !game.outcome && (playerSide === null || playerSide === game.turn)
+
   function isOwnPiece(square: Square) {
     const piece = game.pieceAt(square)
     return piece !== undefined && piece.color === game.turn[0]
   }
 
   function onSquareClick(square: Square) {
-    if (game.outcome) return
+    if (!canMove) return
     if (selected && selected !== square && game.legalTargets(selected).includes(square)) {
       tryMove(selected, square)
       return
@@ -64,7 +68,7 @@ export function ChessBoard({ game, orientation }: Props) {
     const kingSquare = findKing(game)
     if (kingSquare) squareStyles[kingSquare] = checkStyle
   }
-  if (selected) {
+  if (selected && canMove) {
     squareStyles[selected] = selectedStyle
     for (const target of game.legalTargets(selected)) {
       squareStyles[target] = game.pieceAt(target) ? captureStyle : targetStyle
@@ -78,8 +82,8 @@ export function ChessBoard({ game, orientation }: Props) {
           id: 'local-game',
           position: game.fen,
           boardOrientation: orientation,
-          allowDragging: !game.outcome && !pendingPromotion,
-          canDragPiece: ({ square }) => square !== null && isOwnPiece(square as Square),
+          allowDragging: canMove && !pendingPromotion,
+          canDragPiece: ({ square }) => canMove && square !== null && isOwnPiece(square as Square),
           onPieceDrop: ({ sourceSquare, targetSquare }) =>
             targetSquare !== null && tryMove(sourceSquare as Square, targetSquare as Square),
           onSquareClick: ({ square }) => onSquareClick(square as Square),

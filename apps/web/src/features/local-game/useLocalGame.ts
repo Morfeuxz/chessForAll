@@ -50,7 +50,11 @@ export function useLocalGame() {
     [chess],
   )
 
-  const undo = useCallback(() => setMoves((current) => current.slice(0, -1)), [])
+  /** Takes back the last `count` moves (2 in games against the computer). */
+  const undo = useCallback(
+    (count = 1) => setMoves((current) => current.slice(0, Math.max(0, current.length - count))),
+    [],
+  )
   const reset = useCallback(() => setMoves([]), [])
 
   return {

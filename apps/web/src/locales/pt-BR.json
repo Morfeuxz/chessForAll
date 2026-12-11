@@ -74,11 +74,11 @@
       "stalemate": "Empate por afogamento",
       "insufficientMaterial": "Empate por material insuficiente",
       "threefoldRepetition": "Empate por repetição tripla",
-      "fiftyMoves": "Empate pela regra dos 50 lances"
+      "fiftyMoves": "Empate pela regra dos 50 lances",
+      "botThinking": "O computador está pensando…"
     },
     "local": {
-      "title": "Partida local",
-      "subtitle": "Duas pessoas no mesmo aparelho. Partidas online e contra o computador chegam em breve."
+      "subtitle": "Duas pessoas no mesmo aparelho, uma de cada lado."
     },
     "moves": "Lances",
     "noMoves": "Nenhum lance ainda. As brancas começam.",
@@ -94,6 +94,18 @@
       "b": "Bispo",
       "n": "Cavalo",
       "cancel": "Cancelar"
+    },
+    "mode": {
+      "label": "Modo de jogo",
+      "computer": "Computador",
+      "local": "Partida local"
+    },
+    "bot": {
+      "level": "Nível",
+      "levelOption": "Nível {{level}}",
+      "color": "Suas peças",
+      "random": "Aleatório",
+      "error": "Não foi possível carregar o motor de xadrez neste navegador."
     }
   }
 }
