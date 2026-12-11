@@ -74,11 +74,11 @@
       "stalemate": "Draw by stalemate",
       "insufficientMaterial": "Draw by insufficient material",
       "threefoldRepetition": "Draw by threefold repetition",
-      "fiftyMoves": "Draw by the fifty-move rule"
+      "fiftyMoves": "Draw by the fifty-move rule",
+      "botThinking": "The computer is thinking…"
     },
     "local": {
-      "title": "Local game",
-      "subtitle": "Two people on the same device. Online games and games against the computer are coming soon."
+      "subtitle": "Two people on the same device, one on each side."
     },
     "moves": "Moves",
     "noMoves": "No moves yet. White starts.",
@@ -94,6 +94,18 @@
       "b": "Bishop",
       "n": "Knight",
       "cancel": "Cancel"
+    },
+    "mode": {
+      "label": "Game mode",
+      "computer": "Computer",
+      "local": "Local game"
+    },
+    "bot": {
+      "level": "Level",
+      "levelOption": "Level {{level}}",
+      "color": "Your pieces",
+      "random": "Random",
+      "error": "Could not load the chess engine in this browser."
     }
   }
 }
