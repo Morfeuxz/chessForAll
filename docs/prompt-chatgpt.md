@@ -557,6 +557,33 @@ que o site não tem: se algo ainda não existe (vídeo, agenda), diga
 [cole docs/moderacao.md]
 ```
 
+## Tarefa G3.4: traduções da Fase 3
+
+Só depois que as telas da Fase 3 (C3.3 a C3.7) estiverem no `main`.
+
+```text
+Tarefa G3.4 (docs/tarefas.md).
+Revise as traduções novas da Fase 3 em apps/web/src/locales/pt-BR.json e
+en.json (cole os dois abaixo): as seções "openings", "learn", "teachers",
+"age" e "classes".
+
+1. pt-BR: português do Brasil natural, frases curtas, "você", sem
+   jargão. en: inglês simples. As duas línguas com as mesmas chaves.
+2. Confira os plurais (_zero, _one, _other) e as variáveis {{teacher}},
+   {{count}}, {{date}}, {{hours}}: não mude o nome delas.
+3. Nas mensagens de "classes.refused" e "age", o tom precisa ser gentil
+   com quem é menor de idade: diga o que a pessoa pode fazer (lições,
+   puzzles), nunca soe como bronca.
+4. Não mude o sentido das regras de idade (menores de 13 fora das aulas
+   ao vivo; de 13 a 17 só em aulas abertas; só adultos dão aula).
+
+Devolva os dois arquivos JSON inteiros, válidos, com 2 espaços.
+Rode pnpm --filter @chessforall/web test e lint antes do PR.
+
+[cole apps/web/src/locales/pt-BR.json]
+[cole apps/web/src/locales/en.json]
+```
+
 ## Revisar um PR do Claude
 
 ```text

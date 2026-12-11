@@ -23,7 +23,8 @@ const uciOf = (...sans: string[]) => {
 }
 
 describe('opening names', () => {
-  it('names well-known openings', () => {
+  // The first call parses the whole names.tsv with chess.js: a few seconds on a busy CI runner.
+  it('names well-known openings', { timeout: 30_000 }, () => {
     expect(openingNames().size).toBeGreaterThan(3000)
     expect(openingName(fenAfter('e4', 'e5', 'Nf3', 'Nc6', 'Bc4'))).toEqual({ eco: 'C50', name: 'Italian Game' })
     expect(openingName(fenAfter('e4', 'c5'))).toEqual({ eco: 'B20', name: 'Sicilian Defense' })
