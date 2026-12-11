@@ -153,7 +153,7 @@ Regras:
 2. Mate vira centipeões para a conta: mate positivo = 10000 - 10 * |mate|,
    mate negativo = -(10000 - 10 * |mate|). mate 0 não acontece na entrada.
 3. Limite cada valor ao intervalo -1000 a 1000 antes de subtrair, para
-   que perder +900 virando +600 numa posição já ganha não vire "erro".
+   que cair de +1500 para +1100 numa posição já ganha não conte como erro.
 4. perda = max(0, antes - depois), no ponto de vista de quem jogou.
 5. perda <= 10: best; <= 50: good; <= 100: inaccuracy; <= 300: mistake;
    acima de 300: blunder.
@@ -161,8 +161,8 @@ Regras:
 Testes, cada um num it() em inglês: lance sem perda (best), perda de 30
 (good), 80 (inaccuracy), 200 (mistake), 500 (blunder), a mesma perda vista
 pelas pretas, deixar escapar um mate (mate 3 para cp 0 = blunder), entrar
-em mate contra si (cp 0 para mate -2 = blunder) e posição já ganha (cp 900
-para cp 650 = good por causa do limite).
+em mate contra si (cp 0 para mate -2 = blunder) e posição já ganha (cp 1500
+para cp 1100 = best por causa do limite).
 
 Rode com: pnpm --filter @chessforall/web test
 
