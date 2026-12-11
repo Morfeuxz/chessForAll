@@ -29,9 +29,10 @@ Arquivos: [`Dockerfile`](../Dockerfile), [`deploy/compose.yml`](../deploy/compos
 6. Configure:
    ```bash
    cp deploy/.env.example deploy/.env
-   nano deploy/.env   # SITE_ADDRESS, POSTGRES_PASSWORD e BETTER_AUTH_SECRET
+   nano deploy/.env   # SITE_ADDRESS, as três senhas e BETTER_AUTH_SECRET
+   chmod 600 deploy/.env
    ```
-   Gere os segredos com `openssl rand -hex 24` (senha do banco) e `openssl rand -base64 32` (sessões).
+   Gere as senhas com `openssl rand -hex 24` (uma diferente para POSTGRES_PASSWORD, APP_DB_PASSWORD e REDIS_PASSWORD) e o segredo das sessões com `openssl rand -base64 32`. O servidor se recusa a subir com senha fraca ou valor de exemplo. O papel `chessforall` do banco é criado na primeira vez que o volume do PostgreSQL nasce (`deploy/postgres-init.sh`).
 7. Suba tudo:
    ```bash
    docker compose -f deploy/compose.yml --env-file deploy/.env up -d --build
@@ -59,6 +60,6 @@ docker compose -f deploy/compose.yml --env-file deploy/.env up -d --build
 ## Operação
 
 - Logs: `docker compose -f deploy/compose.yml logs -f server` (ou `web`, `postgres`).
-- Backup do banco: `docker compose -f deploy/compose.yml exec postgres pg_dump -U chessforall chessforall > backup.sql`.
+- Backup do banco: `docker compose -f deploy/compose.yml exec postgres pg_dump -U postgres chessforall > backup.sql`.
 - Login com GitHub ou Google: crie o app OAuth com a URL de retorno `https://SEU_DOMINIO/api/auth/callback/github` (ou `/google`) e preencha as variáveis no `deploy/.env`.
 - O servidor roda num processo só (as partidas em andamento ficam na memória). Reiniciar o servidor no meio de uma partida não a perde: ela é recarregada do banco.

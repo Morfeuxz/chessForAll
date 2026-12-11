@@ -8,7 +8,14 @@ import { importStarterPuzzles } from './puzzles/import.ts'
 
 loadRootEnv()
 
-const config = loadConfig()
+let config: ReturnType<typeof loadConfig>
+try {
+  config = loadConfig()
+} catch (error) {
+  // A clear message instead of a stack trace: these are settings to fix, not bugs.
+  console.error(error instanceof Error ? error.message : error)
+  process.exit(1)
+}
 const database = config.databaseUrl && (await prepareDatabase(config.databaseUrl)) ? createDb(config.databaseUrl) : null
 // The starter puzzles are always there; the Lichess ones come from `pnpm db:puzzles --lichess`.
 if (database) await importStarterPuzzles(database.db)

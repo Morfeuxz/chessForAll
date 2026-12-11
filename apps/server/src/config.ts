@@ -47,6 +47,7 @@ export function loadConfig(env: Env = process.env): Config {
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean)
+  if (isProduction) checkProduction(env, authSecret, corsOrigins)
   return {
     isProduction,
     host: env.HOST ?? (isProduction ? '0.0.0.0' : '127.0.0.1'),
@@ -63,6 +64,62 @@ export function loadConfig(env: Env = process.env): Config {
     trustProxy: env.TRUST_PROXY === 'true',
     logLevel: env.LOG_LEVEL ?? 'info',
     prettyLogs: !isProduction && env.LOG_PRETTY !== 'false',
+  }
+}
+
+/** Words that mark a value copied from an example file. */
+const PLACEHOLDER = /change-?me|dev-only|example|exemplo|password|senha|secret|^x+$/i
+/** Passwords from the development files (docker-compose.yml, .env.example). */
+const DEV_PASSWORDS = new Set(['chessforall', 'postgres', 'redis', 'admin', '123456'])
+
+/**
+ * Refuses to start in production with settings that are only safe on a
+ * developer's machine: example secrets, development passwords, plain HTTP.
+ * Lists every problem at once.
+ */
+function checkProduction(env: Env, authSecret: string, corsOrigins: string[]): void {
+  const problems: string[] = []
+  if (authSecret === DEV_AUTH_SECRET || PLACEHOLDER.test(authSecret)) {
+    problems.push('BETTER_AUTH_SECRET looks like an example value: generate one with openssl rand -base64 32')
+  }
+
+  const database = parseUrl(env.DATABASE_URL)
+  if (!database) problems.push('DATABASE_URL must be set (postgres://user:password@host:5432/database)')
+  else {
+    const password = decodeURIComponent(database.password)
+    if (password.length < 16 || DEV_PASSWORDS.has(password) || PLACEHOLDER.test(password)) {
+      problems.push('DATABASE_URL needs a strong password (16+ characters, e.g. openssl rand -hex 24)')
+    }
+    if (['postgres', 'root'].includes(decodeURIComponent(database.username))) {
+      problems.push('DATABASE_URL must not use the superuser: use the application role (see docs/seguranca.md)')
+    }
+  }
+
+  if (env.REDIS_URL) {
+    const redis = parseUrl(env.REDIS_URL)
+    const password = redis ? decodeURIComponent(redis.password) : ''
+    if (password.length < 16 || DEV_PASSWORDS.has(password) || PLACEHOLDER.test(password)) {
+      problems.push('REDIS_URL needs a strong password (redis://:password@host:6379, 16+ characters)')
+    }
+  }
+
+  const publicUrl = env.PUBLIC_URL ?? corsOrigins[0] ?? ''
+  if (!publicUrl.startsWith('https://')) problems.push('PUBLIC_URL must start with https://')
+  if (corsOrigins.length === 0 || corsOrigins.some((origin) => origin === '*' || !origin.startsWith('https://'))) {
+    problems.push('CORS_ORIGINS must list https:// origins (no "*")')
+  }
+
+  if (problems.length > 0) {
+    throw new Error(`Unsafe production settings:\n- ${problems.join('\n- ')}`)
+  }
+}
+
+function parseUrl(value: string | undefined): URL | null {
+  if (!value) return null
+  try {
+    return new URL(value)
+  } catch {
+    return null
   }
 }
 

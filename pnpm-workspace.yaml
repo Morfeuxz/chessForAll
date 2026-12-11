@@ -10,3 +10,8 @@ minimumReleaseAge: 1440
 # esbuild baixa o binário certo para o sistema; é usado pelo Vite e pelo drizzle-kit.
 allowBuilds:
   esbuild: true
+
+# Correções de segurança em dependências indiretas (pnpm audit).
+# ws: alerta alto em versões < 8.23 (usado pelo socket.io-client).
+overrides:
+  ws@>=8.0.0 <8.23.0: ^8.23.0
