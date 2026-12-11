@@ -527,6 +527,36 @@ pnpm lint antes do PR.
 [cole packages/shared/src/lessonContent.ts]
 ```
 
+## Tarefa G3.3: guia do professor voluntário
+
+Só depois que a C3.5 (segurança das aulas) estiver no `main`.
+
+```text
+Tarefa G3.3 (docs/tarefas.md).
+Escreva docs/guia-professor.md, em português do Brasil, para quem vai dar
+aula de graça no chessForAll. Base: docs/aulas-seguranca.md e
+docs/moderacao.md (cole abaixo) e o código de conduta, se já existir.
+
+Seções:
+1. Boas-vindas e o que esperamos de um professor voluntário.
+2. Como se candidatar (perfil, apresentação, ano de nascimento; só
+   adultos) e como a moderação aprova.
+3. Como dar uma boa aula em grupo: preparar posições, falar com
+   clareza, deixar os alunos jogarem, tempo de cada atividade.
+4. Regras com menores de idade, sem exceção: só aula aberta, nada de
+   contato fora do site, nada de pedir dados pessoais, foto ou rede
+   social, nada de aula particular fora da plataforma.
+5. Como denunciar um problema e o que acontece depois.
+6. Perguntas frequentes (curtas).
+
+Frases curtas, "você", sem jargão. Até 2 páginas. Não invente funções
+que o site não tem: se algo ainda não existe (vídeo, agenda), diga
+"em breve". Rode pnpm lint antes do PR.
+
+[cole docs/aulas-seguranca.md]
+[cole docs/moderacao.md]
+```
+
 ## Revisar um PR do Claude
 
 ```text

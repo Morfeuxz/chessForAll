@@ -516,12 +516,34 @@
     "problem": {
       "bio": "The introduction needs {{min}} to {{max}} characters.",
       "languages": "Pick at least one language.",
-      "failed": "Could not send it now. Try again."
+      "failed": "Could not send it now. Try again.",
+      "needs_birth_year": "First, save your birth year above.",
+      "adult_only": "Only adults (18 or older) can teach."
     },
     "review": "The moderators read every application. Classes with minors follow their own safety rules.",
     "send": "Send",
     "cancel": "Cancel",
     "badge": "Volunteer teacher",
     "since": "since {{date}}"
+  },
+  "age": {
+    "title": "Birth year",
+    "why": "We only ask for the year, and only for live classes: under 13 cannot join classes, 13 to 17 only open classes, and only adults teach.",
+    "label": "Birth year",
+    "placeholder": "E.g. 1995",
+    "save": "Save",
+    "once": "It can be saved only once. If it is wrong, contact the moderators.",
+    "saved": "Born in {{year}}.",
+    "group": {
+      "child": "Live classes open from age 13; lessons and puzzles are open to you.",
+      "minor": "You can join open classes.",
+      "adult": "You can join any class and apply to teach.",
+      "unknown": ""
+    },
+    "problem": {
+      "bad_request": "Type a valid year, like 1995.",
+      "already_set": "The year is already saved. To fix it, contact the moderators.",
+      "failed": "Could not save it now. Try again."
+    }
   }
 }

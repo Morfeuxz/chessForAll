@@ -22,7 +22,7 @@ const cookieOf = (headers: Record<string, unknown>) => {
   return (Array.isArray(raw) ? raw : [String(raw)]).map((c: string) => c.split(';')[0]).join('; ')
 }
 
-async function member(username: string): Promise<string> {
+async function member(username: string, birthYear: number | null = 1990): Promise<string> {
   const response = await app.http.inject({
     method: 'POST',
     url: '/api/auth/sign-up/email',
@@ -30,7 +30,12 @@ async function member(username: string): Promise<string> {
     headers: { origin },
   })
   expect(response.statusCode).toBe(200)
-  return cookieOf(response.headers)
+  const cookie = cookieOf(response.headers)
+  if (birthYear !== null) {
+    const age = await app.http.inject({ method: 'PUT', url: '/api/me/age', payload: { birthYear }, headers: { cookie } })
+    expect(age.statusCode).toBe(200)
+  }
+  return cookie
 }
 
 const BIO = 'Jogo há 15 anos, rating 2000 na blitz, gosto de ensinar finais.'
@@ -76,6 +81,15 @@ describe('volunteer teachers', () => {
     // Editing the bio keeps the teacher approved.
     const edited = await applyAs(cookie, { bio: `${BIO} Também aulas em inglês.`, languages: ['en'] })
     expect(edited.json<TeacherApplicationResponse>().application?.status).toBe('approved')
+  })
+
+  it('lets only adults with a birth year apply', async () => {
+    const noYear = await member('semano', null)
+    expect((await applyAs(noYear, { bio: BIO, languages: ['pt'] })).json()).toMatchObject({ error: { code: 'needs_birth_year' } })
+    const teen = await member('jovem', new Date().getUTCFullYear() - 16)
+    const refused = await applyAs(teen, { bio: BIO, languages: ['pt'] })
+    expect(refused.statusCode).toBe(403)
+    expect(refused.json()).toMatchObject({ error: { code: 'adult_only' } })
   })
 
   it('lets a rejected member apply again, back to pending', async () => {

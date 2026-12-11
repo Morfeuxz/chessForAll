@@ -18,7 +18,7 @@ export function TeacherApplicationCard() {
   const [editing, setEditing] = useState(false)
   const [bio, setBio] = useState('')
   const [languages, setLanguages] = useState<TeacherLanguage[]>(['pt'])
-  const [problem, setProblem] = useState<'bio' | 'languages' | 'failed' | null>(null)
+  const [problem, setProblem] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
 
   useEffect(() => {
@@ -47,7 +47,7 @@ export function TeacherApplicationCard() {
     setSending(true)
     const saved = await sendApplication(request)
     setSending(false)
-    if (!saved) return setProblem('failed')
+    if (typeof saved === 'string') return setProblem(['needs_birth_year', 'adult_only'].includes(saved) ? saved : 'failed')
     setApplication(saved)
     setEditing(false)
   }

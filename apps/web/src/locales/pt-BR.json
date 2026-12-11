@@ -516,12 +516,34 @@
     "problem": {
       "bio": "A apresentação precisa ter de {{min}} a {{max}} caracteres.",
       "languages": "Escolha pelo menos um idioma.",
-      "failed": "Não deu para enviar agora. Tente de novo."
+      "failed": "Não deu para enviar agora. Tente de novo.",
+      "needs_birth_year": "Antes, salve seu ano de nascimento acima.",
+      "adult_only": "Só adultos (18 anos ou mais) podem dar aula."
     },
     "review": "A moderação lê cada pedido. Aulas com menores seguem regras próprias de segurança.",
     "send": "Enviar",
     "cancel": "Cancelar",
     "badge": "Professor voluntário",
     "since": "desde {{date}}"
+  },
+  "age": {
+    "title": "Ano de nascimento",
+    "why": "Pedimos só o ano, e só para as aulas ao vivo: menores de 13 anos não entram em aulas, de 13 a 17 só em aulas abertas, e só adultos dão aula.",
+    "label": "Ano de nascimento",
+    "placeholder": "Ex.: 1995",
+    "save": "Salvar",
+    "once": "Dá para salvar uma vez só. Se errar, fale com a moderação.",
+    "saved": "Nascido em {{year}}.",
+    "group": {
+      "child": "Aulas ao vivo liberadas a partir dos 13 anos; lições e puzzles estão abertos.",
+      "minor": "Você pode entrar em aulas abertas.",
+      "adult": "Você pode entrar em qualquer aula e se candidatar a professor.",
+      "unknown": ""
+    },
+    "problem": {
+      "bad_request": "Digite um ano válido, como 1995.",
+      "already_set": "O ano já foi salvo. Para corrigir, fale com a moderação.",
+      "failed": "Não deu para salvar agora. Tente de novo."
+    }
   }
 }

@@ -1,0 +1,43 @@
+# Segurança das aulas ao vivo
+
+Regras para as aulas com professores voluntários (tarefa C3.5). Elas valem antes de as aulas abrirem ao público, e a sala de aula (C3.6) e a agenda (C3.7) precisam cumpri-las. As idades ficam num lugar só, `packages/shared/src/classSafety.ts`, e o servidor e as telas usam as mesmas funções.
+
+## Idade
+
+- Para aulas e para dar aula, o membro informa **só o ano de nascimento**, uma vez, no perfil (`PUT /api/me/age`). Não pedimos data completa nem documento: é o mínimo de dado que responde "criança, menor ou adulto" (LGPD, art. 14).
+- Como não sabemos o dia, contamos a idade **menor** possível. Por exemplo, quem nasceu em 2008 é tratado como 17 anos durante todo 2026.
+- O ano não muda depois de salvo, para um menor não "virar adulto" trocando o ano. Correções só pela moderação.
+- Convidados não entram em aulas: é preciso ter conta.
+
+| Grupo | Idade | Aulas ao vivo |
+| --- | --- | --- |
+| criança | menos de 13 | não entra em aulas ao vivo; lições, puzzles e o resto do site continuam abertos |
+| menor | 13 a 17 | só aulas **abertas** |
+| adulto | 18 ou mais | qualquer aula; pode se candidatar a professor |
+
+## Aulas abertas e fechadas
+
+- **Aberta:** qualquer membro com idade informada pode assistir. O tabuleiro e o chat ficam registrados.
+- **Fechada:** só alunos convidados, e só adultos.
+- Não existe mensagem privada no site. A conversa da aula acontece no chat da sala, que todos os presentes veem.
+
+## Professores
+
+- Só adultos (`canTeach`). O pedido sem ano de nascimento ou de menor é recusado (403 `needs_birth_year` ou `adult_only`), e `pnpm db:teachers approve` também confere.
+- A moderação lê a apresentação, os ratings e as denúncias da conta antes de aprovar (ver `docs/moderacao.md`).
+- O professor segue o código de conduta (G2.3) e o guia do professor (G3.3): não pede contato fora do site, não pede dados pessoais e não marca aula fora da plataforma com menores.
+
+## O que a sala de aula (C3.6) precisa fazer
+
+- [ ] Recusar a entrada conforme `classAccess(grupo, visibilidade)`: `needs_birth_year`, `too_young` ou `open_only`.
+- [ ] Guardar o registro da aula (lances, posições montadas e chat, com o texto original) por pelo menos 180 dias, para a moderação.
+- [ ] Ter um botão de denúncia dentro da sala, usando `POST /api/reports` com a aula.
+- [ ] Filtrar o chat da sala como o da partida (`censorChat`), com o mesmo limite de mensagens.
+- [ ] Deixar o professor remover um aluno da sala.
+- [ ] Voz e vídeo (C3.8): em aula com menor, só o professor liga câmera e microfone; alunos falam pelo chat.
+
+## Antes de abrir ao público
+
+- [ ] Código de conduta (G2.3) e guia do professor (G3.3) publicados.
+- [ ] Itens da C3.6 acima prontos.
+- [ ] Passada de segurança S4 (`docs/seguranca.md`).
