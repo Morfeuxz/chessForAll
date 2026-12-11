@@ -1,4 +1,4 @@
-# Contrato da API (v0.11)
+# Contrato da API (v0.12)
 
 _Dono: Claude. Os outros leem e seguem; mudanças passam por PR do Claude._
 
@@ -22,8 +22,12 @@ Os tipos de verdade ficam em [`packages/shared/src`](../packages/shared/src). Es
 | `POST /api/games` | corpo `CreateGameRequest` `{ timeControl, color }` → 201 `{ id }`; precisa de sessão (convidado serve) | v0.4 |
 | `GET /api/games/:id` | `GameState` ou 404 | v0.4 |
 | `GET /api/games/:id/pgn` | PGN da partida (`application/x-chess-pgn`, para baixar) ou 404 | v0.8 |
-| `GET /api/users/:username` | `PublicProfileResponse`: `{ user: { id, username, createdAt }, ratings, puzzle, stats: { games, wins, losses, draws } }`, perfil público de um membro (nome em qualquer caixa); 404 para nome desconhecido ou convidado; sem e-mail | v0.11 |
+| `GET /api/users/:username` | `PublicProfileResponse`: `{ user: { id, username, createdAt }, ratings, puzzle, stats: { games, wins, losses, draws }, friendship }`, perfil público de um membro (nome em qualquer caixa); 404 para nome desconhecido ou convidado; sem e-mail | v0.11 |
 | `GET /api/users/:username/games?before=&limit=` | `GamesResponse` com as partidas terminadas do membro, como `/api/me/games`; 404 como acima | v0.11 |
+| `GET /api/friends` | `FriendsResponse`: `{ friends, incoming, outgoing }`; amigos com `online` (online primeiro), pedidos recebidos e enviados; 401 sem conta (convidado também) | v0.12 |
+| `POST /api/friends/:username` | pede amizade, ou aceita se o outro já pediu → `{ status }` (`outgoing` ou `friends`); 400 para si mesmo, 404 nome desconhecido, 401 sem conta | v0.12 |
+| `DELETE /api/friends/:username` | desfaz a amizade, cancela ou recusa o pedido → `{ status: "none" }` | v0.12 |
+| `POST /api/friends/:username/challenge` | corpo `ChallengeRequest` `{ timeControl, color }` → 201 `{ id }` da partida criada; o amigo recebe `friend:challenge`; 403 `not_friends` se não forem amigos | v0.12 |
 | `GET /api/puzzles/next` | `PuzzleResponse`: `{ puzzle, rating }`, um puzzle perto do rating de puzzles do usuário (1500 sem sessão) que ele ainda não tentou; `rating` é null para convidado e visitante; 404 `no_puzzles` se o banco não tem puzzles | v0.9 |
 | `GET /api/puzzles/:id` | `PuzzleResponse` ou 404 | v0.9 |
 | `POST /api/puzzles/:id/attempt` | corpo `PuzzleAttemptRequest` `{ moves }` (lances do solucionador em UCI, até o primeiro errado, no máximo 32) → `PuzzleAttemptResponse` `{ solved, rating, ratingDiff }`; só a primeira tentativa de um membro mexe no rating; convidado tem a tentativa guardada sem rating; visitante sem sessão só recebe o veredito | v0.9 |
@@ -103,6 +107,7 @@ Tipagem: `ClientToServerEvents` e `ServerToClientEvents` em `packages/shared/src
 
 - `chat:send` `{ gameId, text }` → `ack`. Só os dois jogadores escrevem, e convidado não escreve (`unauthorized`). O texto é aparado e pode ter de 1 a 200 caracteres (`bad_request`). Cada jogador manda no máximo 5 mensagens a cada 10 s em cada partida (`rate_limited`). Palavrões da lista `BLOCKED_WORDS` viram asteriscos (`censorChat`). O texto original fica guardado só para moderação.
 - `chat:history` `{ gameId }` → `ack` com `ChatMessage[]`: as últimas 50 mensagens, as mais antigas primeiro. Só para os jogadores.
+- `friend:challenge` (`ChallengeEvent`: `{ gameId, from: { id, username }, timeControl }`) vai para todas as conexões do amigo desafiado; aceitar é abrir `/jogar/:gameId`. Enquanto um membro tem o site aberto, uma conexão fica aberta só para isso e para marcar que ele está online.
 - O servidor manda `chat:message` (`ChatMessage`: `{ id, gameId, userId, username, text, at }`) para todas as conexões dos dois jogadores.
 
 ### Códigos de erro
@@ -124,6 +129,7 @@ Tipagem: `ClientToServerEvents` e `ServerToClientEvents` em `packages/shared/src
 | Versão | Data | Mudança |
 | --- | --- | --- |
 | v0.1 | 11/12/2026 | Primeira versão: partida, relógio, eventos de partida e `/health` |
+| v0.12 | 11/12/2026 | Amigos: `FriendshipStatus`, `FriendInfo`, `FriendRequestInfo`, `FriendsResponse`, `FriendshipResponse`, `ChallengeRequest`, `ChallengeEvent`, rotas `/api/friends`, evento `friend:challenge`, `PublicProfileResponse.friendship`. A procura no pareamento termina quando fecha a conexão que procurou |
 | v0.11 | 11/12/2026 | Perfil público: `PublicProfileResponse`, `GET /api/users/:username`, `GET /api/users/:username/games` |
 | v0.10 | 11/12/2026 | Chat da partida: `ChatMessage`, `ChatSendPayload`, `censorChat`, `cleanChatText`, `BLOCKED_WORDS`, eventos `chat:send`, `chat:history` e `chat:message`; erro `rate_limited` no chat |
 | v0.9 | 11/12/2026 | Puzzles: `Puzzle`, `PuzzleResponse`, `PuzzleAttemptRequest`, `PuzzleAttemptResponse`, `PuzzleRatingInfo`, `puzzleVerdict`, `GET /api/puzzles/next`, `GET /api/puzzles/:id`, `POST /api/puzzles/:id/attempt`; `RatingsResponse.puzzle` |

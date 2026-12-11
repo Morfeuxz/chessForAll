@@ -4,6 +4,7 @@ import { ComingSoonPage } from './pages/ComingSoonPage'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { AnalysisPage } from './pages/AnalysisPage'
+import { FriendsPage } from './pages/FriendsPage'
 import { GamesPage } from './pages/GamesPage'
 import { OnlineGamePage } from './pages/OnlineGamePage'
 import { PlayPage } from './pages/PlayPage'
@@ -31,6 +32,7 @@ export const router = createBrowserRouter([
       { path: 'cadastro', element: <SignUpPage /> },
       { path: 'perfil', element: <ProfilePage /> },
       { path: '@/:username', element: <PublicProfilePage /> },
+      { path: 'amigos', element: <FriendsPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

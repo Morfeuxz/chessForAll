@@ -1,4 +1,5 @@
 import type { Color, GameResult, GameStatus, PlayerInfo, RatingDiff, Speed, TimeControl } from './game.ts'
+import type { FriendshipStatus } from './friends.ts'
 import type { PuzzleRatingInfo } from './puzzles.ts'
 
 /** POST /api/games: creates a game and seats the creator. Share /jogar/:id to invite. */
@@ -111,4 +112,6 @@ export interface PublicProfileResponse {
   puzzle: PuzzleRatingInfo | null
   /** Finished games (aborted ones left out). */
   stats: { games: number; wins: number; losses: number; draws: number }
+  /** How the signed-in member relates to this one; null for visitors, guests and oneself. */
+  friendship: FriendshipStatus | null
 }

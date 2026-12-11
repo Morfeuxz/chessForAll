@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Outlet } from 'react-router'
+import { ChallengeNotices } from '../../features/friends/ChallengeNotices'
 import { Footer } from './Footer'
 import { Header } from './Header'
 
@@ -21,6 +22,7 @@ export function Layout() {
         <Outlet />
       </main>
       <Footer />
+      <ChallengeNotices />
     </div>
   )
 }

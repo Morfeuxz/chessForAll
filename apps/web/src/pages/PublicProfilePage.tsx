@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 import { Button, Card, Container } from '../components/ui'
+import { FriendButton } from '../features/friends/FriendButton'
 import { GameHistory } from '../features/history/GameHistory'
 import { RatingGrid } from '../features/ratings/RatingCards'
 
@@ -65,6 +66,11 @@ export function PublicProfilePage() {
             <h1 className="text-2xl font-extrabold">{name}</h1>
             <p className="text-sm text-text-muted">{t('publicProfile.since', { date: since })}</p>
           </div>
+          {profile.friendship && (
+            <div className="ml-auto">
+              <FriendButton username={profile.user.username} initial={profile.friendship} />
+            </div>
+          )}
         </div>
 
         <RatingGrid ratings={profile.ratings} puzzle={profile.puzzle} />

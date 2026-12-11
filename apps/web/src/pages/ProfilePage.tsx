@@ -76,6 +76,11 @@ export function ProfilePage() {
           <Button to="/partidas" variant="secondary">
             {t('games.title')}
           </Button>
+          {!user.isGuest && (
+            <Button to="/amigos" variant="secondary">
+              {t('friends.title')}
+            </Button>
+          )}
           {user.username && (
             <Button to={`/@/${user.username}`} variant="ghost">
               {t('publicProfile.viewPublic')}
