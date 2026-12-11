@@ -57,6 +57,13 @@
       "when": 1797022981686,
       "tag": "0007_lesson_progress",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797023425955,
+      "tag": "0008_teachers",
+      "breakpoints": true
     }
   ]
 }

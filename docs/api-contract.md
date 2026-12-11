@@ -1,4 +1,4 @@
-# Contrato da API (v0.16)
+# Contrato da API (v0.17)
 
 _Dono: Claude. Os outros leem e seguem; mudanças passam por PR do Claude._
 
@@ -34,6 +34,9 @@ Os tipos de verdade ficam em [`packages/shared/src`](../packages/shared/src). Es
 | `GET /api/openings?fen=` | `ExplorerResponse`: `{ position, opening, white, draws, black, moves }`. `position` é `positionKey(fen)` (sem os contadores de lance); `opening` é o nome mais específico (`{ eco, name }`, base CC0 lichess-org/chess-openings) ou null; `moves` são até 20 lances (`ExplorerMove`: `{ uci, san, white, draws, black, opening }`), os mais jogados primeiro, das partidas terminadas da plataforma a partir da posição inicial, só nos primeiros 30 lances (`EXPLORER_MAX_PLIES`). Sem `fen`, a posição inicial; 400 `bad_request` para FEN inválida. Cache de 60 s | v0.15 |
 | `GET /api/lessons/progress` | `LessonProgressResponse`: `{ progress: LessonProgress[] }` (`{ lessonId, step, completed }`) das lições começadas; convidado também tem; 401 sem sessão | v0.16 |
 | `PUT /api/lessons/:id/progress` | corpo `LessonProgressRequest` `{ step }` (passos terminados, de 0 ao total) → `LessonProgress`. Nunca volta: guarda o maior passo e a conclusão. 404 lição desconhecida, 400 passo fora do intervalo, 401 sem sessão. O progresso de convidado passa para a conta criada | v0.16 |
+| `GET /api/teachers` | `TeachersResponse`: `{ teachers: TeacherInfo[] }` (`{ username, bio, languages, since }`), professores aprovados, mais antigos primeiro | v0.17 |
+| `GET /api/teachers/application` | `TeacherApplicationResponse`: `{ application }` do próprio membro (`{ status, bio, languages, createdAt, decidedAt, note }`) ou null; 401 sem conta ou convidado | v0.17 |
+| `POST /api/teachers/application` | corpo `TeacherApplicationRequest` `{ bio, languages }` (bio de 30 a 500 caracteres, `languages` sem repetir, de `TEACHER_LANGUAGES`) → `{ application }`. Pedido novo ou recusado vira `pending`; professor aprovado que edita continua `approved`. 400 dados inválidos, 401 sem conta. A moderação decide com `pnpm db:teachers` | v0.17 |
 | `GET /api/puzzles/next` | `PuzzleResponse`: `{ puzzle, rating }`, um puzzle perto do rating de puzzles do usuário (1500 sem sessão) que ele ainda não tentou; `rating` é null para convidado e visitante; 404 `no_puzzles` se o banco não tem puzzles | v0.9 |
 | `GET /api/puzzles/:id` | `PuzzleResponse` ou 404 | v0.9 |
 | `POST /api/puzzles/:id/attempt` | corpo `PuzzleAttemptRequest` `{ moves }` (lances do solucionador em UCI, até o primeiro errado, no máximo 32) → `PuzzleAttemptResponse` `{ solved, rating, ratingDiff }`; só a primeira tentativa de um membro mexe no rating; convidado tem a tentativa guardada sem rating; visitante sem sessão só recebe o veredito | v0.9 |
@@ -137,6 +140,7 @@ Tipagem: `ClientToServerEvents` e `ServerToClientEvents` em `packages/shared/src
 | Versão | Data | Mudança |
 | --- | --- | --- |
 | v0.1 | 11/12/2026 | Primeira versão: partida, relógio, eventos de partida e `/health` |
+| v0.17 | 11/12/2026 | Professores voluntários: `TeacherApplication`, `TeacherInfo`, `TEACHER_LANGUAGES`, `teacherApplicationError`, rotas `/api/teachers` e `/api/teachers/application`, `PublicProfileResponse.teacher` |
 | v0.16 | 11/12/2026 | Lições: `Lesson`, `LessonStep`, `LessonGoal`, `LESSONS`, `findLesson`, `lessonVerdict`, `lessonReply`, `lessonHint`, `LessonProgress`, rotas `/api/lessons/progress` e `/api/lessons/:id/progress` |
 | v0.15 | 11/12/2026 | Explorador de aberturas: `OpeningName`, `ExplorerMove`, `ExplorerResponse`, `positionKey`, `explorerTotal`, `EXPLORER_MAX_PLIES`, `EXPLORER_MAX_MOVES`, `GET /api/openings` |
 | v0.14 | 11/12/2026 | Limites: 429 `rate_limited` em `/api/*` e nos eventos do WebSocket, 413 para corpo acima de 64 KB |

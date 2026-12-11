@@ -482,6 +482,46 @@
     "backToTracks": "Voltar para as lições",
     "finished": "Lição concluída!",
     "finishedText": "Você terminou \"{{title}}\".",
-    "nextLesson": "Próxima: {{title}}"
+    "nextLesson": "Próxima: {{title}}",
+    "teachers": "Professores voluntários",
+    "teachersText": "Conheça quem vai dar aulas ao vivo, ou candidate-se."
+  },
+  "teachers": {
+    "title": "Professores voluntários",
+    "intro": "Jogadores que ensinam de graça. As aulas ao vivo estão chegando; por enquanto, conheça quem vai dar aula.",
+    "none": "Ainda não há professores aprovados.",
+    "unavailable": "Não deu para carregar a lista agora.",
+    "becomeTitle": "Quer ensinar?",
+    "becomeText": "Qualquer membro pode se candidatar. A moderação confere o pedido antes de liberar o selo.",
+    "becomeButton": "Candidatar-se no perfil",
+    "cardTitle": "Professor voluntário",
+    "pitch": "Gosta de ensinar? Candidate-se para dar aulas de graça no chessForAll.",
+    "status": {
+      "pending": "Seu pedido está com a moderação.",
+      "approved": "Você é professor voluntário. Obrigado!",
+      "rejected": "Seu pedido não foi aprovado desta vez."
+    },
+    "note": "Recado da moderação: {{note}}",
+    "applyAgain": "Candidatar-se de novo",
+    "edit": "Editar apresentação",
+    "bioLabel": "Apresente-se para os alunos",
+    "bioPlaceholder": "Há quanto tempo joga, seu nível, o que gosta de ensinar…",
+    "bioHint": "De {{min}} a {{max}} caracteres ({{count}} agora).",
+    "languagesLabel": "Idiomas das aulas",
+    "language": {
+      "pt": "Português",
+      "en": "Inglês",
+      "es": "Espanhol"
+    },
+    "problem": {
+      "bio": "A apresentação precisa ter de {{min}} a {{max}} caracteres.",
+      "languages": "Escolha pelo menos um idioma.",
+      "failed": "Não deu para enviar agora. Tente de novo."
+    },
+    "review": "A moderação lê cada pedido. Aulas com menores seguem regras próprias de segurança.",
+    "send": "Enviar",
+    "cancel": "Cancelar",
+    "badge": "Professor voluntário",
+    "since": "desde {{date}}"
   }
 }

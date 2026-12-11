@@ -41,3 +41,16 @@ Fechar uma denúncia já tratada: `update report set status = 'closed' where id 
 ## Depois
 
 Um painel de moderação, com papéis de moderador, avisos, silenciar e suspender, fica para a Fase 4, junto com a antitrapaça.
+
+## Professores voluntários
+
+Pedidos para ser professor chegam pelo perfil. Enquanto não há painel de moderação:
+
+```bash
+pnpm --filter @chessforall/server db:teachers                  # pedidos pendentes, com ratings
+pnpm --filter @chessforall/server db:teachers list approved    # professores aprovados
+pnpm --filter @chessforall/server db:teachers approve fulano
+pnpm --filter @chessforall/server db:teachers reject fulano "Conte mais sobre a sua experiência"
+```
+
+O recado da recusa aparece para a pessoa no perfil, e ela pode se candidatar de novo. Antes de aprovar, confira a apresentação, os ratings e se há denúncias contra a conta.

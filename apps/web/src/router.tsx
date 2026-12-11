@@ -3,6 +3,7 @@ import { Layout } from './components/layout/Layout'
 import { OpeningsPage } from './pages/OpeningsPage'
 import { LearnPage } from './pages/LearnPage'
 import { LessonPage } from './pages/LessonPage'
+import { TeachersPage } from './pages/TeachersPage'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { AnalysisPage } from './pages/AnalysisPage'
@@ -29,6 +30,7 @@ export const router = createBrowserRouter([
       { path: 'partidas', element: <GamesPage /> },
       { path: 'aprender', element: <LearnPage /> },
       { path: 'aprender/:id', element: <LessonPage /> },
+      { path: 'professores', element: <TeachersPage /> },
       { path: 'aberturas', element: <OpeningsPage /> },
       { path: 'puzzles', element: <PuzzlePage /> },
       { path: 'puzzles/:id', element: <PuzzlePage /> },

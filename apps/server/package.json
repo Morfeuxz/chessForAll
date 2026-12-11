@@ -13,7 +13,8 @@
     "db:migrate": "node src/db/migrate.ts",
     "db:studio": "drizzle-kit studio",
     "db:seed": "node src/db/seed.ts",
-    "db:puzzles": "node src/puzzles/cli.ts"
+    "db:puzzles": "node src/puzzles/cli.ts",
+    "db:teachers": "node src/teachers/cli.ts"
   },
   "dependencies": {
     "@chessforall/shared": "workspace:*",

@@ -338,3 +338,26 @@ export const lessonProgress = pgTable(
   },
   (t) => [primaryKey({ columns: [t.userId, t.lessonId] })],
 )
+
+// ---------------------------------------------------------------------------
+// Volunteer teachers (task C3.4)
+// ---------------------------------------------------------------------------
+
+/** A member's application to teach; status "approved" makes them a teacher. */
+export const teachers = pgTable(
+  'teacher',
+  {
+    userId: text('user_id')
+      .primaryKey()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** pending, approved or rejected (TeacherStatus). */
+    status: text('status').notNull().default('pending'),
+    bio: text('bio').notNull(),
+    languages: text('languages').array().notNull(),
+    /** Moderator's note to the applicant. */
+    note: text('note'),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [index('teacher_status_idx').on(t.status, t.decidedAt)],
+)

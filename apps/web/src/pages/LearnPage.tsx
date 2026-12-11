@@ -76,7 +76,7 @@ export function LearnPage() {
         )
       })}
 
-      <section className="grid gap-3 sm:grid-cols-2">
+      <section className="grid gap-3 sm:grid-cols-3">
         <Link to="/puzzles" className="rounded-xl">
           <Card className="h-full hover:border-primary">
             <h2 className="font-bold">{t('learn.morePuzzles')}</h2>
@@ -87,6 +87,12 @@ export function LearnPage() {
           <Card className="h-full hover:border-primary">
             <h2 className="font-bold">{t('learn.moreOpenings')}</h2>
             <p className="text-sm text-text-muted">{t('learn.moreOpeningsText')}</p>
+          </Card>
+        </Link>
+        <Link to="/professores" className="rounded-xl">
+          <Card className="h-full hover:border-primary">
+            <h2 className="font-bold">{t('learn.teachers')}</h2>
+            <p className="text-sm text-text-muted">{t('learn.teachersText')}</p>
           </Card>
         </Link>
       </section>

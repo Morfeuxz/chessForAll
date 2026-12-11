@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { Button, Card, Container } from '../components/ui'
 import { RatingCards } from '../features/ratings/RatingCards'
+import { TeacherApplicationCard } from '../features/teachers/TeacherApplicationCard'
 import { authClient } from '../features/auth/client'
 import { useCurrentUser } from '../features/auth/session'
 
@@ -71,6 +72,8 @@ export function ProfilePage() {
             <RatingCards />
           </div>
         )}
+
+        {!user.isGuest && <TeacherApplicationCard />}
 
         <div className="mt-6 flex flex-wrap gap-2">
           <Button to="/partidas" variant="secondary">

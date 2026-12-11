@@ -482,6 +482,46 @@
     "backToTracks": "Back to lessons",
     "finished": "Lesson complete!",
     "finishedText": "You finished \"{{title}}\".",
-    "nextLesson": "Next: {{title}}"
+    "nextLesson": "Next: {{title}}",
+    "teachers": "Volunteer teachers",
+    "teachersText": "Meet who will give live classes, or apply."
+  },
+  "teachers": {
+    "title": "Volunteer teachers",
+    "intro": "Players who teach for free. Live classes are coming; for now, meet who will teach.",
+    "none": "No approved teachers yet.",
+    "unavailable": "Could not load the list right now.",
+    "becomeTitle": "Want to teach?",
+    "becomeText": "Any member can apply. The moderators check each application before giving the badge.",
+    "becomeButton": "Apply on your profile",
+    "cardTitle": "Volunteer teacher",
+    "pitch": "Like teaching? Apply to give free classes on chessForAll.",
+    "status": {
+      "pending": "Your application is with the moderators.",
+      "approved": "You are a volunteer teacher. Thank you!",
+      "rejected": "Your application was not approved this time."
+    },
+    "note": "Note from the moderators: {{note}}",
+    "applyAgain": "Apply again",
+    "edit": "Edit introduction",
+    "bioLabel": "Introduce yourself to students",
+    "bioPlaceholder": "How long you have played, your level, what you like to teach…",
+    "bioHint": "{{min}} to {{max}} characters ({{count}} now).",
+    "languagesLabel": "Class languages",
+    "language": {
+      "pt": "Portuguese",
+      "en": "English",
+      "es": "Spanish"
+    },
+    "problem": {
+      "bio": "The introduction needs {{min}} to {{max}} characters.",
+      "languages": "Pick at least one language.",
+      "failed": "Could not send it now. Try again."
+    },
+    "review": "The moderators read every application. Classes with minors follow their own safety rules.",
+    "send": "Send",
+    "cancel": "Cancel",
+    "badge": "Volunteer teacher",
+    "since": "since {{date}}"
   }
 }
