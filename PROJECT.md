@@ -2,12 +2,14 @@
 
 Plataforma de xadrez 100% gratuita e open source: jogar online, análise de partidas com Stockfish no navegador, aulas ao vivo com professores voluntários e conteúdo para aprender.
 
-> Cole este arquivo no começo de toda conversa com uma IA (Claude, Kimi ou ChatGPT). Mantenha-o com no máximo uma página; detalhes vão para `docs/`.
+> Cole este arquivo no começo de toda conversa com uma IA (Claude ou ChatGPT). Mantenha-o com no máximo uma página; detalhes vão para `docs/`.
 
 ## Documentos
 
 - [docs/plano.md](docs/plano.md): visão, escopo, arquitetura, hospedagem e roadmap
 - [docs/guia-time-de-ias.md](docs/guia-time-de-ias.md): papéis das IAs, fluxo Git, templates de prompt e revisão
+- [docs/tarefas.md](docs/tarefas.md): lista de tarefas por fase, com dono (Claude ou ChatGPT) e status
+- [docs/prompt-chatgpt.md](docs/prompt-chatgpt.md): prompt inicial e prompts de tarefa para o ChatGPT
 
 ## Stack
 
@@ -20,7 +22,7 @@ Plataforma de xadrez 100% gratuita e open source: jogar online, análise de part
 
 ## Pastas
 
-- `apps/web` -> frontend (Kimi)
+- `apps/web` -> frontend (Claude)
 - `apps/server` -> backend (Claude principal, ChatGPT apoio)
 - `packages/shared` -> tipos e contrato da API (só o Claude altera)
 - `docs/` -> documentação
@@ -29,7 +31,7 @@ Plataforma de xadrez 100% gratuita e open source: jogar online, análise de part
 
 - Código e nomes em inglês; textos da interface em pt-BR com i18n
 - Commits no padrão Conventional Commits (`feat:`, `fix:`, `docs:`)
-- Uma branch por tarefa (`front/kimi/...`, `back/claude/...`, `back/gpt/...`) e um PR revisado antes do merge
+- Uma branch por tarefa (`claude/...` ou `gpt/...`) e um PR revisado antes do merge
 - Todo endpoint novo precisa de teste
 - Toda resposta de IA termina com a nota de passagem (modelo no guia)
 
@@ -37,4 +39,5 @@ Plataforma de xadrez 100% gratuita e open source: jogar online, análise de part
 
 - Feito: repositório criado; README, PROJECT.md, plano e guia em `docs/`; fundação do frontend em `apps/web` (layout, tema, i18n, páginas provisórias)
 - Em andamento: Fase 0 (Fundação)
-- Próximo: contrato inicial (tipos compartilhados e eventos do WebSocket), esqueleto do monorepo e Docker Compose, tabuleiro jogando contra o Stockfish
+- Próximo: monorepo na raiz, contrato inicial (tipos e eventos do WebSocket), servidor, CI e tabuleiro na tela (ver [docs/tarefas.md](docs/tarefas.md))
+- Time: o Kimi está fora por enquanto; o Claude faz frontend e backend, o ChatGPT faz tarefas curtas

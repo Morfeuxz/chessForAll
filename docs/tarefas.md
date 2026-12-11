@@ -1,0 +1,57 @@
+# Tarefas: Claude e ChatGPT
+
+_Atualizado em 11/12/2026. Kimi fora por enquanto: o Claude cuida do frontend e do backend._
+
+Cada linha vira uma branch e um Pull Request. O Morfeu revisa e faz o merge. Ao terminar uma tarefa, marque `[x]` aqui no mesmo PR.
+
+- **Claude** (Claude Code, escreve direto no repositório): arquitetura, contrato da API, frontend, backend, tempo real, segurança, revisão dos PRs do ChatGPT.
+- **ChatGPT** (gratuito, pelo chat): tarefas curtas e fechadas, sempre em cima de código ou contrato que já existe: testes, scripts, documentação, traduções, funções pequenas.
+
+Regra: uma tarefa do ChatGPT só começa quando a tarefa do Claude de que ela depende (coluna "Depende de") estiver no `main`.
+
+## Fase 0: Fundação
+
+Portão: esqueleto rodando localmente, tabuleiro na tela e CI verde.
+
+| # | Dono | Tarefa | Depende de | Status |
+| --- | --- | --- | --- | --- |
+| C0.1 | Claude | Fundação do frontend em `apps/web` (layout, tema, i18n) | – | PR #1 |
+| C0.2 | Claude | Lista de tarefas (este arquivo), prompts do ChatGPT e docs sem o Kimi | – | [x] |
+| C0.3 | Claude | Monorepo pnpm na raiz: `apps/web`, `apps/server`, `packages/shared`, scripts `dev`, `build`, `lint`, `typecheck`, `test` | C0.1 | [ ] |
+| C0.4 | Claude | `packages/shared`: tipos iniciais (usuário, partida, lance, ritmo) e eventos do Socket.IO; `docs/api-contract.md` v0.1 | C0.3 | [ ] |
+| C0.5 | Claude | `apps/server`: Fastify + Socket.IO, rota `/health`, configuração por variáveis de ambiente, Vitest | C0.4 | [ ] |
+| C0.6 | Claude | CI no GitHub Actions (lint, typecheck, testes, build) e `CLAUDE.md` | C0.5 | [ ] |
+| C0.7 | Claude | Tabuleiro na tela com chess.js: jogo local de dois jogadores no mesmo aparelho | C0.3 | [ ] |
+| G0.1 | ChatGPT | `CONTRIBUTING.md` e modelo de PR em `.github/pull_request_template.md` | – | [ ] |
+| G0.2 | ChatGPT | `docker-compose.yml` com PostgreSQL e Redis, `.env.example` e seção "Rodando localmente" no README | C0.5 | [ ] |
+| G0.3 | ChatGPT | Testes das regras com chess.js (roque, en passant, promoção, xeque-mate, afogamento, três repetições) | C0.7 | [ ] |
+
+## Fase 1: MVP
+
+Portão: MVP publicado e usado por alguém.
+
+| # | Dono | Tarefa | Depende de | Status |
+| --- | --- | --- | --- | --- |
+| C1.1 | Claude | Jogar contra o computador: Stockfish WASM num Web Worker, níveis 1 a 8 | C0.7 | [ ] |
+| C1.2 | Claude | Esquema do banco (PostgreSQL + Drizzle) e migrations: usuários, partidas, lances, ratings | C0.5, G0.2 | [ ] |
+| C1.3 | Claude | Contas: cadastro por e-mail e GitHub/Google com biblioteca pronta, sessão, jogar como convidado | C1.2 | [ ] |
+| C1.4 | Claude | Telas de login, cadastro e perfil | C1.3 | [ ] |
+| C1.5 | Claude | Partida online por link: servidor valida lances, relógio no servidor, reconexão | C1.2 | [ ] |
+| C1.6 | Claude | Tela da partida online: lobby, relógio, avisos de desconexão | C1.5 | [ ] |
+| C1.7 | Claude | Pareamento por ritmo (bullet, blitz, rápida) com Redis | C1.5 | [ ] |
+| C1.8 | Claude | Rating Glicko-2 por ritmo, atualizado ao fim da partida | C1.5 | [ ] |
+| C1.9 | Claude | Análise pós-partida: avaliação por lance no navegador, barra de vantagem, lista de lances com marcações, melhor lance | C1.1, G1.3 | [ ] |
+| C1.10 | Claude | Histórico de partidas, exportar e importar PGN (API e telas) | C1.5 | [ ] |
+| C1.11 | Claude | Publicação: front no Cloudflare Pages, servidor no Fly.io ou VM Oracle (pede aprovação antes de criar contas) | C1.3 a C1.10 | [ ] |
+| G1.1 | ChatGPT | Script de seed do banco com usuários e partidas de exemplo | C1.2 | [ ] |
+| G1.2 | ChatGPT | Esquemas de validação dos formulários de conta (zod) e testes | C1.3 | [ ] |
+| G1.3 | ChatGPT | Função que classifica cada lance (imprecisão, erro, capivarada) pela perda de centipeões, com testes. Assinatura definida pelo Claude no C1.1 | C1.1 | [ ] |
+| G1.4 | ChatGPT | Testes do Glicko-2 com os exemplos do artigo de Glickman | C1.8 | [ ] |
+| G1.5 | ChatGPT | Testes de importar e exportar PGN (cabeçalhos, comentários, variantes, PGN inválido) | C1.10 | [ ] |
+| G1.6 | ChatGPT | Revisar e completar as traduções `pt-BR.json` e `en.json` | C1.6 | [ ] |
+| G1.7 | ChatGPT | Notas da versão do MVP e atualização do README | C1.11 | [ ] |
+
+## Revisões
+
+- Cada PR do ChatGPT é revisado pelo Claude antes do merge.
+- Cada PR do Claude pode receber uma primeira leitura do ChatGPT com o prompt de revisão do [guia](guia-time-de-ias.md#ciclo-de-revisão).

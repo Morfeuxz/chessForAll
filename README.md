@@ -57,11 +57,12 @@ O chessForAll também é um experimento de como coordenar várias IAs como um ti
 
 | IA | Papel |
 |---|---|
-| **Kimi** (gratuito) | Front-end: telas, componentes e estilo |
-| **Claude** (Pro) | Back-end, arquitetura e revisão de código |
+| **Claude** (Pro) | Arquitetura, front-end, back-end e revisão de código |
 | **ChatGPT** (gratuito) | Back-end e tarefas mais simples (testes, scripts, documentação) |
 
 Cada tarefa vira uma branch e um Pull Request. Nada entra na `main` sem revisão.
+
+📋 Lista de tarefas por fase: [docs/tarefas.md](docs/tarefas.md)
 
 📘 Guia completo do fluxo de trabalho: [docs/guia-time-de-ias.md](docs/guia-time-de-ias.md)
 

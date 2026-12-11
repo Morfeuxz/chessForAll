@@ -1,25 +1,24 @@
 # Guia: equipe de IAs no chessForAll
 
-_Versão de 11/12/2026, copiada do documento original do projeto._
+_Versão de 11/12/2026. Atualização do mesmo dia: o Kimi saiu do time por enquanto e o Claude assumiu o frontend. A lista de tarefas está em [tarefas.md](tarefas.md)._
 
 ## Papéis da equipe
 
-Você é o gerente do projeto e o único que faz merge. As três IAs não conversam entre si: elas trocam trabalho por meio do repositório Git e de arquivos de contexto que você cola em cada conversa.
+Você é o gerente do projeto e o único que faz merge. As IAs não conversam entre si: elas trocam trabalho por meio do repositório Git e de arquivos de contexto que você cola em cada conversa.
 
 | Membro | Papel | Faz | Não faz |
 | --- | --- | --- | --- |
 | Você | Gerente e revisor final | Define prioridades, quebra tarefas, roda o código, faz merge | Aceitar código que não rodou na sua máquina |
-| Claude Pro | Arquiteto e backend principal | Arquitetura, API, banco, WebSocket, integração do Stockfish, revisão de PRs | Tarefas repetitivas que gastam limite à toa |
-| Kimi (grátis) | Frontend | Telas em React, tabuleiro, componentes, CSS, responsividade | Decidir formato da API (ele segue o contrato) |
+| Claude Pro | Arquiteto, frontend e backend principal | Arquitetura, API, banco, WebSocket, telas em React, tabuleiro, integração do Stockfish, revisão de PRs | Tarefas repetitivas que gastam limite à toa |
 | ChatGPT (grátis) | Backend auxiliar e tarefas simples | Testes, endpoints simples, scripts, docs, traduções, mensagens de commit, dúvidas rápidas | Mudanças grandes de arquitetura |
 
-A regra que faz isso funcionar: **o Claude escreve o contrato (API e tipos) antes, e o Kimi e o ChatGPT trabalham em cima dele.** Assim o frontend e o backend podem andar em paralelo sem se quebrar.
+A regra que faz isso funcionar: **o Claude escreve o contrato (API e tipos) antes, e o ChatGPT trabalha em cima dele.** Assim o ChatGPT não precisa conhecer o projeto inteiro para ajudar.
 
 Use o Claude onde o erro custa caro (desenho do sistema, segurança, lógica de partidas ao vivo) e as ferramentas gratuitas onde o volume é grande e o risco é baixo.
 
 ## Limites de uso e como economizar
 
-O recurso mais escasso é o Claude Pro: o limite dele é dividido entre o chat e o Claude Code. Por isso, as tarefas de alto volume vão para o ChatGPT e o Kimi.
+O recurso mais escasso é o Claude Pro: o limite dele é dividido entre o chat e o Claude Code. Por isso, as tarefas de alto volume e baixo risco vão para o ChatGPT.
 
 | Ferramenta | Limite atual (dez/2026) | Como economizar |
 | --- | --- | --- |
@@ -27,7 +26,7 @@ O recurso mais escasso é o Claude Pro: o limite dele é dividido entre o chat e
 | [ChatGPT Free](https://help.openai.com/en/articles/9275245-what-is-chatgpt) | Mensagens de texto ilimitadas com o GPT-5.6 Luna desde [agosto de 2026](https://www.pcworld.com/article/3208588/openai-is-finally-killing-chatgpt-text-chat-limits-for-free-users.html). Uploads de arquivos e imagens têm limite próprio. Cada conversa tem janela de contexto limitada | Cole só os arquivos relevantes em vez de subir o projeto. Use o botão "Think" só em problemas difíceis. Abra conversa nova quando ela ficar longa |
 | [Kimi Free](https://macaron.im/en/blog/is-kimi-ai-free) | Chat sem teto fixo publicado, mas o modelo K2.6, o modo agente e o Kimi Code consomem um saldo de créditos. Guias citam [30 a 50 mensagens por dia](https://dev.to/preecha/how-to-use-kimi-k26-for-free-23h1) com o K2.6 | Peça um componente por vez. Evite o modo agente para tarefas pequenas. Mande o contrato da API e o guia de estilo, não o repositório inteiro |
 
-Os números do Kimi vêm de sites de terceiros e mudam com frequência. Confira o aviso de limite dentro de cada ferramenta antes de planejar a semana.
+O Kimi fica na tabela caso volte ao time; os números dele vêm de sites de terceiros e mudam com frequência. Confira o aviso de limite dentro de cada ferramenta antes de planejar a semana.
 
 Três regras de economia valem para todas:
 
@@ -45,8 +44,8 @@ Como nenhuma IA lembra o que a outra fez, a memória da equipe mora no repositó
 | `CLAUDE.md` | Instruções que o Claude Code lê sozinho ao abrir o projeto (comandos de build e teste, regras) | Claude |
 | `docs/api-contract.md` ou `openapi.yaml` | Contrato entre frontend e backend: rotas, eventos WebSocket, formatos JSON | Só o Claude altera; os outros leem |
 | `shared/types.ts` | Tipos TypeScript compartilhados (Partida, Jogada, Usuário) | Claude |
-| `docs/style-guide.md` | Cores, fontes, componentes, tom de voz da interface | Kimi propõe, você aprova |
-| `TASKS.md` | Lista de tarefas com dono e status | Você |
+| `docs/style-guide.md` | Cores, fontes, componentes, tom de voz da interface | Claude propõe, você aprova |
+| [`docs/tarefas.md`](tarefas.md) | Lista de tarefas com dono e status | Você, com ajuda do Claude |
 | `docs/decisions.md` | Registro curto de decisões (data, decisão, motivo) | Quem decidiu |
 
 O [PROJECT.md](../PROJECT.md) na raiz do repositório já foi criado a partir deste modelo:
@@ -62,7 +61,7 @@ análise de partidas com Stockfish, aulas ao vivo com professores.
 - Banco: ...
 
 ## Pastas
-- /frontend  -> Kimi
+- /frontend  -> Claude
 - /backend   -> Claude (principal) e ChatGPT (apoio)
 - /shared    -> tipos e contrato da API (só Claude altera)
 - /docs      -> documentação
@@ -86,19 +85,18 @@ Cada tarefa vira uma branch e um Pull Request no GitHub, e nada entra na `main` 
 
 Nomes de branch dizem quem fez e o quê:
 
-- `back/claude/websocket-partidas`
-- `back/gpt/testes-elo`
-- `front/kimi/tabuleiro`
-- `docs/gpt/readme-contribuir`
+- `claude/websocket-partidas` (o Claude Code cria as próprias branches)
+- `gpt/testes-glicko`
+- `gpt/contributing`
 
 O ciclo de cada tarefa:
 
 1. Atualize a main: `git checkout main && git pull`
-2. Crie a branch: `git checkout -b front/kimi/tabuleiro`
+2. Crie a branch: `git checkout -b gpt/testes-glicko`
 3. Peça o código para a IA (templates abaixo) e cole nos arquivos, ou deixe o Claude Code escrever direto.
 4. Rode localmente: o app sobe? os testes passam?
-5. Commit pequeno e descritivo: `git commit -m "feat(front): tabuleiro arrastável"`
-6. `git push -u origin front/kimi/tabuleiro` e abra o PR no GitHub, com a descrição gerada pelo ChatGPT.
+5. Commit pequeno e descritivo: `git commit -m "test(server): casos do Glicko-2"`
+6. `git push -u origin gpt/testes-glicko` e abra o PR no GitHub, com a descrição gerada pelo ChatGPT.
 7. Revisão (seção de revisão abaixo) e merge feito por você.
 
 Configurações que valem o esforço no GitHub (todas gratuitas para repositório público):
@@ -108,7 +106,7 @@ Configurações que valem o esforço no GitHub (todas gratuitas para repositóri
 - **Issues com etiquetas** `frontend`, `backend`, `simples` para saber qual IA pega cada uma.
 - **Licença open source** (por exemplo AGPL-3.0, que exige que versões hospedadas também publiquem o código) e um `CONTRIBUTING.md` para atrair colaboradores humanos.
 
-O Claude Code, incluído no Pro, roda no seu terminal e faz os passos 2 a 6 sozinho no backend. O Kimi e o ChatGPT gratuitos trabalham pelo chat: você copia o código para os arquivos e faz o commit.
+O Claude Code, incluído no Pro, roda no seu terminal e faz os passos 2 a 6 sozinho, no frontend e no backend. O ChatGPT gratuito trabalha pelo chat: você copia o código para os arquivos e faz o commit.
 
 ## Passagem de tarefas entre as IAs
 
@@ -117,16 +115,16 @@ Toda tarefa passa por você e sai com uma nota de passagem escrita. A nota é o 
 Exemplo de uma funcionalidade completa, "jogar contra um amigo por link":
 
 1. **Claude** desenha a funcionalidade: atualiza `api-contract.md` e `shared/types.ts` com as rotas e eventos WebSocket (`game:move`, `game:over`). Você aprova e faz merge só do contrato.
-2. **Kimi** e **Claude** trabalham em paralelo, cada um na sua branch: Kimi faz a tela da partida usando dados falsos que seguem o contrato; Claude implementa o servidor.
+2. **Claude** implementa o servidor e a tela da partida, em PRs separados.
 3. **ChatGPT** escreve os testes do backend e a documentação da rota, a partir do contrato e do código do Claude.
-4. **Você** troca os dados falsos do frontend pela API real e testa as duas pontas juntas.
-5. **Claude** revisa os PRs do Kimi e do ChatGPT antes do merge (seção de revisão).
+4. **Você** roda as duas pontas juntas e testa no navegador.
+5. **Claude** revisa os PRs do ChatGPT antes do merge (seção de revisão).
 
 Modelo de nota de passagem. Peça para cada IA terminar a resposta com ela e cole no PR:
 
 ```markdown
 ## Passagem
-- Tarefa: tela de partida por link (TASKS.md #12)
+- Tarefa: tela de partida por link (docs/tarefas.md C1.6)
 - Feito: componente GameBoard, rota /play/:id, dados falsos em mocks/game.ts
 - Arquivos alterados: frontend/src/pages/Play.tsx, frontend/src/components/GameBoard.tsx
 - Contrato usado: api-contract.md v0.3 (evento game:move)
@@ -155,7 +153,7 @@ Restrições: só bibliotecas open source; nada de serviço pago; validação de
 Termine com a nota de passagem (modelo no PROJECT.md).
 ```
 
-### Kimi: frontend
+### Kimi: frontend (fora do time por enquanto; fica aqui para quando voltar)
 
 ```text
 Você é o desenvolvedor frontend do chessForAll, uma plataforma de xadrez gratuita e open source.
@@ -187,9 +185,8 @@ Nenhuma IA revisa o próprio código: quem escreveu não é quem aprova. A revis
 
 | Autor do PR | Quem revisa | O que olhar |
 | --- | --- | --- |
-| Kimi (frontend) | Claude, depois você no navegador | Segue o contrato? Trata erro e carregamento? Funciona no celular? |
 | ChatGPT (backend simples) | Claude | Testes cobrem casos de borda? Mudou algo que não devia? |
-| Claude (backend principal) | ChatGPT faz a primeira leitura; você roda os testes | Código legível? Falta teste? Há segredo ou senha no código? |
+| Claude (frontend e backend) | ChatGPT faz a primeira leitura; você roda os testes e abre no navegador | Código legível? Falta teste? Há segredo ou senha no código? |
 
 Prompt de revisão (use com o diff do PR, que o GitHub mostra em `https://github.com/<usuario>/<repo>/pull/<n>.diff`):
 
@@ -208,7 +205,7 @@ Checklist rápido antes de cada merge:
 - [ ] Os checks do GitHub Actions estão verdes
 - [ ] Nenhuma chave, senha ou token no código
 - [ ] Contrato e tipos continuam batendo entre frontend e backend
-- [ ] PROJECT.md e TASKS.md atualizados
+- [ ] PROJECT.md e docs/tarefas.md atualizados
 
 No xadrez, há pontos onde uma revisão a mais compensa: validar jogadas sempre no servidor (nunca confiar no navegador), controlar o relógio no servidor e limitar o uso do Stockfish para que a análise grátis não derrube o servidor.
 
@@ -216,20 +213,19 @@ No xadrez, há pontos onde uma revisão a mais compensa: validar jogadas sempre 
 
 Uma semana típica distribui o Claude nos momentos de decisão e deixa o volume para as ferramentas gratuitas.
 
-| Dia | Claude Pro | Kimi | ChatGPT | Você |
-| --- | --- | --- | --- | --- |
-| Segunda | Planeja a semana: quebra a funcionalidade em tarefas e atualiza o contrato | – | – | Aprova o contrato e preenche o TASKS.md |
-| Terça a quinta | Implementa o backend principal | Constrói as telas com dados falsos | Testes, scripts, docs | Roda, testa, faz commits e abre PRs |
-| Sexta | Revisa os PRs da semana | Corrige o que a revisão apontou | Escreve as notas da versão | Merge e atualiza o PROJECT.md |
+| Dia | Claude Pro | ChatGPT | Você |
+| --- | --- | --- | --- |
+| Segunda | Planeja a semana: quebra a funcionalidade em tarefas e atualiza o contrato | – | Aprova o contrato e confere o docs/tarefas.md |
+| Terça a quinta | Implementa telas e servidor | Testes, scripts, docs | Roda, testa e revisa os PRs |
+| Sexta | Revisa os PRs da semana | Escreve as notas da versão | Merge e atualiza o PROJECT.md |
 
 Primeiros passos, nesta ordem:
 
 - [x] Criar o repositório `chessforall` no GitHub com README (licença pendente)
 - [x] Escrever o PROJECT.md (modelo acima) com o stack do plano de arquitetura
 - [ ] Criar o Projeto chessForAll no claude.ai e anexar o PROJECT.md
-- [ ] Pedir ao Claude o primeiro contrato: login, criar partida, fazer jogada
-- [ ] Pedir ao Claude o CLAUDE.md e o workflow de CI
-- [ ] Pedir ao Kimi o guia de estilo e a tela do tabuleiro com dados falsos
+- [x] Fundação do frontend (PR #1)
+- [ ] Seguir as tarefas do Claude em [tarefas.md](tarefas.md): monorepo, contrato, servidor, CI, tabuleiro
 - [ ] Pedir ao ChatGPT o CONTRIBUTING.md e o modelo de descrição de PR
 - [ ] Fazer o primeiro ciclo completo de branch, PR, revisão e merge
 
