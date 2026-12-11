@@ -70,6 +70,33 @@ Cada tarefa vira uma branch e um Pull Request. Nada entra na `main` sem revisão
 
 🧭 Resumo de uma página para colar em toda conversa com uma IA: [PROJECT.md](PROJECT.md)
 
+## Rodando localmente
+
+### Pré-requisitos
+
+- Node.js 22.18 ou mais recente
+- pnpm
+- Docker com Docker Compose
+
+### Inicialização
+
+Na raiz do repositório:
+
+```bash
+cp .env.example .env
+docker compose up -d
+pnpm install
+pnpm dev
+```
+
+O frontend fica em http://localhost:5173 e o endpoint de saúde do servidor em http://127.0.0.1:3000/health.
+
+O Docker Compose inicia apenas PostgreSQL e Redis; o frontend e o servidor rodam diretamente na máquina com pnpm. Os dados do PostgreSQL ficam no volume nomeado `postgres_data`.
+
+Para encerrar os serviços de dados, execute `docker compose down`. Para apagar também os dados locais do banco, use `docker compose down -v`.
+
+As credenciais do `.env.example` são exclusivamente para desenvolvimento local. Não as reutilize em produção. O servidor ainda não consome `REDIS_URL`; a variável fica documentada para a integração futura.
+
 ## 🤝 Como contribuir
 
 Contribuições são bem-vindas, de pessoas e de IAs!
@@ -78,8 +105,6 @@ Contribuições são bem-vindas, de pessoas e de IAs!
 2. Crie uma branch para a sua tarefa: `git checkout -b feat/minha-feature`
 3. Faça commits pequenos e com mensagens claras
 4. Abra um Pull Request explicando o que mudou e por quê
-
-Instruções de instalação e execução local serão adicionadas quando o código da Fase 0 estiver pronto.
 
 ## 📜 Licença
 

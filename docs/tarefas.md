@@ -23,7 +23,7 @@ Portão: esqueleto rodando localmente, tabuleiro na tela e CI verde.
 | C0.6 | Claude | CI no GitHub Actions (lint, typecheck, testes, build) e `CLAUDE.md` | C0.5 | [x] |
 | C0.7 | Claude | Tabuleiro na tela com chess.js: jogo local de dois jogadores no mesmo aparelho | C0.3 | [x] |
 | G0.1 | ChatGPT | `CONTRIBUTING.md` e modelo de PR em `.github/pull_request_template.md` | – | [x] |
-| G0.2 | ChatGPT | `docker-compose.yml` com PostgreSQL e Redis, `.env.example` e seção "Rodando localmente" no README | C0.5 | [ ] |
+| G0.2 | ChatGPT | `docker-compose.yml` com PostgreSQL e Redis, `.env.example` e seção "Rodando localmente" no README | C0.5 | [x] |
 | G0.3 | ChatGPT | Testes das regras com chess.js (roque, en passant, promoção, xeque-mate, afogamento, três repetições) | C0.7 | [x] |
 
 ## Fase 1: MVP
@@ -36,7 +36,7 @@ Portão: MVP publicado e usado por alguém.
 | C1.2 | Claude | Esquema do banco (PostgreSQL + Drizzle) e migrations: usuários, partidas, lances, ratings | C0.5 | [x] |
 | C1.3 | Claude | Contas: cadastro por e-mail e GitHub/Google com biblioteca pronta, sessão, jogar como convidado | C1.2 | [x] |
 | C1.4 | Claude | Telas de login, cadastro e perfil | C1.3 | [x] |
-| C1.5 | Claude | Partida online por link: servidor valida lances, relógio no servidor, reconexão | C1.2 | [ ] |
+| C1.5 | Claude | Partida online por link: servidor valida lances, relógio no servidor, reconexão | C1.2 | [x] |
 | C1.6 | Claude | Tela da partida online: lobby, relógio, avisos de desconexão | C1.5 | [ ] |
 | C1.7 | Claude | Pareamento por ritmo (bullet, blitz, rápida) com Redis | C1.5 | [ ] |
 | C1.8 | Claude | Rating Glicko-2 por ritmo, atualizado ao fim da partida | C1.5 | [ ] |
@@ -45,7 +45,7 @@ Portão: MVP publicado e usado por alguém.
 | C1.11 | Claude | Publicação: front no Cloudflare Pages, servidor no Fly.io ou VM Oracle (pede aprovação antes de criar contas) | C1.3 a C1.10 | [ ] |
 | G1.1 | ChatGPT | Script de seed do banco com usuários e partidas de exemplo | C1.2 | [ ] |
 | G1.2 | ChatGPT | Esquemas de validação dos formulários de conta (zod) e testes | C1.3 | [ ] |
-| G1.3 | ChatGPT | Função que classifica cada lance (imprecisão, erro, capivarada) pela perda de centipeões, com testes. Assinatura definida pelo Claude no C1.1 | C1.1 | [ ] |
+| G1.3 | ChatGPT | Função que classifica cada lance (imprecisão, erro, capivarada) pela perda de centipeões, com testes. Assinatura definida pelo Claude no C1.1 | C1.1 | [x] |
 | G1.4 | ChatGPT | Testes do Glicko-2 com os exemplos do artigo de Glickman | C1.8 | [ ] |
 | G1.5 | ChatGPT | Testes de importar e exportar PGN (cabeçalhos, comentários, variantes, PGN inválido) | C1.10 | [ ] |
 | G1.6 | ChatGPT | Revisar e completar as traduções `pt-BR.json` e `en.json` | C1.6 | [ ] |

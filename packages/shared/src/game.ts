@@ -56,11 +56,16 @@ export type GameStatus = (typeof GAME_STATUSES)[number]
 export const GAME_RESULTS = ['1-0', '0-1', '1/2-1/2', '*'] as const
 export type GameResult = (typeof GAME_RESULTS)[number]
 
-/** Remaining time of each player, in milliseconds, at `updatedAt` (epoch ms, server time). */
+/**
+ * Remaining time of each player, in milliseconds, at `updatedAt` (epoch ms, server time).
+ * While `running`, the side to move loses time from `updatedAt` on. The clock only
+ * starts running after each side has made its first move.
+ */
 export interface ClockState {
   whiteMs: number
   blackMs: number
   updatedAt: number
+  running: boolean
 }
 
 /** Full state of a game, sent when a player joins or reconnects. */
@@ -81,10 +86,28 @@ export interface GameState {
   status: GameStatus
   result: GameResult
   winner: Color | null
+  /** Side with a pending draw offer, if any. */
+  drawOffer: Color | null
 }
 
 export const STANDARD_START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
 
 export function isFinished(status: GameStatus): boolean {
   return status !== 'waiting' && status !== 'started'
+}
+
+/** Limits for a game's clock: up to 3 hours plus 3 minutes per move, and never 0+0. */
+export const TIME_CONTROL_LIMITS = { maxInitialSeconds: 3 * 60 * 60, maxIncrementSeconds: 180 } as const
+
+export function isValidTimeControl(tc: TimeControl): boolean {
+  const { initialSeconds: initial, incrementSeconds: increment } = tc
+  return (
+    Number.isInteger(initial) &&
+    Number.isInteger(increment) &&
+    initial >= 0 &&
+    increment >= 0 &&
+    initial <= TIME_CONTROL_LIMITS.maxInitialSeconds &&
+    increment <= TIME_CONTROL_LIMITS.maxIncrementSeconds &&
+    initial + increment > 0
+  )
 }

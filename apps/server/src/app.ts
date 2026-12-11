@@ -1,26 +1,33 @@
 import cors from '@fastify/cors'
-import type {
-  ClientToServerEvents,
-  ConfigResponse,
-  HealthResponse,
-  MeResponse,
-  OAuthProvider,
-  ServerToClientEvents,
+import {
+  type ClientToServerEvents,
+  type ConfigResponse,
+  type CreateGameRequest,
+  type CreateGameResponse,
+  type ErrorResponse,
+  type GameState,
+  type HealthResponse,
+  isValidTimeControl,
+  type MeResponse,
+  type OAuthProvider,
+  type ServerToClientEvents,
 } from '@chessforall/shared'
 import Fastify, { type FastifyInstance, type FastifyRequest } from 'fastify'
 import { Server } from 'socket.io'
 import pkg from '../package.json' with { type: 'json' }
 import { createAuth, type AppDb, type Auth } from './auth.ts'
 import type { Config } from './config.ts'
-import { registerGameHandlers } from './socket/games.ts'
+import { GameService } from './games/service.ts'
+import { gameRoom, registerGameHandlers, type SocketData } from './socket/games.ts'
 
-export type IoServer = Server<ClientToServerEvents, ServerToClientEvents>
+export type IoServer = Server<ClientToServerEvents, ServerToClientEvents, Record<string, never>, SocketData>
 
 export interface App {
   http: FastifyInstance
   io: IoServer
   /** Null when the server runs without a database. */
   auth: Auth | null
+  games: GameService | null
 }
 
 export interface AppDeps {
@@ -58,16 +65,77 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<App>
   const io: IoServer = new Server(http.server, {
     cors: { origin: config.corsOrigins, credentials: true },
   })
+
+  const games =
+    deps.db && auth
+      ? new GameService(
+          deps.db,
+          {
+            state: (id, state) => io.to(gameRoom(id)).emit('game:state', state),
+            move: (id, event) => io.to(gameRoom(id)).emit('game:move', event),
+            over: (id, event) => io.to(gameRoom(id)).emit('game:over', event),
+            drawOffer: (id, by) => io.to(gameRoom(id)).emit('game:draw-offer', { gameId: id, by }),
+          },
+          http.log,
+        )
+      : null
+  if (games && auth) registerGameRoutes(http, auth, games)
+
+  // The session cookie comes with the WebSocket handshake (same origin through the Vite proxy).
+  io.use(async (socket, next) => {
+    socket.data.userId = null
+    if (auth) {
+      try {
+        const session = await auth.api.getSession({ headers: headersFrom(socket.handshake.headers) })
+        socket.data.userId = session?.user.id ?? null
+      } catch (error) {
+        http.log.warn({ err: error }, 'could not read the socket session')
+      }
+    }
+    next()
+  })
   io.on('connection', (socket) => {
-    http.log.debug({ socketId: socket.id }, 'socket connected')
-    registerGameHandlers(socket)
+    http.log.debug({ socketId: socket.id, userId: socket.data.userId }, 'socket connected')
+    registerGameHandlers(socket, games)
   })
 
   http.addHook('onClose', async () => {
     await io.close()
+    await games?.close()
   })
 
-  return { http, io, auth }
+  return { http, io, auth, games }
+}
+
+function registerGameRoutes(http: FastifyInstance, auth: Auth, games: GameService) {
+  const error = (code: string, message: string): ErrorResponse => ({ error: { code, message } })
+
+  http.post('/api/games', async (request, reply): Promise<CreateGameResponse | ErrorResponse> => {
+    const session = await auth.api.getSession({ headers: toHeaders(request) })
+    if (!session) return reply.status(401).send(error('unauthorized', 'Sign in or play as a guest first'))
+    const body = request.body as Partial<CreateGameRequest> | undefined
+    const color = body?.color
+    const timeControl = body?.timeControl
+    if (
+      !timeControl ||
+      typeof timeControl !== 'object' ||
+      !isValidTimeControl(timeControl) ||
+      (color !== 'white' && color !== 'black' && color !== 'random')
+    ) {
+      return reply.status(400).send(error('bad_request', 'Invalid time control or color'))
+    }
+    const id = await games.create(session.user.id, {
+      timeControl: { initialSeconds: timeControl.initialSeconds, incrementSeconds: timeControl.incrementSeconds },
+      color,
+    })
+    return reply.status(201).send({ id })
+  })
+
+  http.get<{ Params: { id: string } }>('/api/games/:id', async (request, reply): Promise<GameState | ErrorResponse> => {
+    const state = await games.getState(request.params.id)
+    if (!state) return reply.status(404).send(error('not_found', 'Game not found'))
+    return state
+  })
 }
 
 function registerAuthRoutes(http: FastifyInstance, auth: Auth) {
@@ -104,8 +172,12 @@ function registerAuthRoutes(http: FastifyInstance, auth: Auth) {
 }
 
 function toHeaders(request: FastifyRequest): Headers {
+  return headersFrom(request.headers)
+}
+
+function headersFrom(source: Record<string, string | string[] | undefined>): Headers {
   const headers = new Headers()
-  for (const [key, value] of Object.entries(request.headers)) {
+  for (const [key, value] of Object.entries(source)) {
     if (value === undefined) continue
     for (const v of Array.isArray(value) ? value : [value]) headers.append(key, v)
   }
