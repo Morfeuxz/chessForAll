@@ -150,3 +150,62 @@ export const ratings = pgTable(
   },
   (t) => [primaryKey({ columns: [t.userId, t.speed] })],
 )
+
+// ---------------------------------------------------------------------------
+// Puzzles (task C2.1). Imported from the open Lichess puzzle database (CC0)
+// or from the small starter set written for chessForAll.
+// ---------------------------------------------------------------------------
+
+export const puzzles = pgTable(
+  'puzzle',
+  {
+    id: text('id').primaryKey(),
+    /** Position before the opponent's move (Lichess format). */
+    fen: text('fen').notNull(),
+    /** UCI: the opponent's move, then the solution alternating with replies. */
+    moves: text('moves').array().notNull(),
+    rating: integer('rating').notNull(),
+    ratingDeviation: integer('rating_deviation').notNull(),
+    /** rating / 50, rounded down: puzzles are drawn from one bucket at a time. */
+    ratingBucket: integer('rating_bucket').notNull(),
+    popularity: integer('popularity').notNull().default(0),
+    plays: integer('plays').notNull().default(0),
+    themes: text('themes').array().notNull().default([]),
+    gameUrl: text('game_url'),
+    openingTags: text('opening_tags').array().notNull().default([]),
+    /** "lichess" or "chessforall" (starter set). */
+    source: text('source').notNull(),
+    ...timestamps,
+  },
+  (t) => [index('puzzle_bucket_id_idx').on(t.ratingBucket, t.id)],
+)
+
+/** First attempt of a user at a puzzle; later attempts are not stored and do not count. */
+export const puzzleAttempts = pgTable(
+  'puzzle_attempt',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    puzzleId: text('puzzle_id')
+      .notNull()
+      .references(() => puzzles.id, { onDelete: 'cascade' }),
+    solved: boolean('solved').notNull(),
+    /** Change of the rounded puzzle rating (null for guests). */
+    ratingDiff: integer('rating_diff'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.puzzleId] }), index('puzzle_attempt_user_created_idx').on(t.userId, t.createdAt)],
+)
+
+/** Glicko-2 puzzle rating of a member. */
+export const puzzleRatings = pgTable('puzzle_rating', {
+  userId: text('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  rating: real('rating').notNull().default(1500),
+  deviation: real('deviation').notNull().default(350),
+  volatility: real('volatility').notNull().default(0.06),
+  attempts: integer('attempts').notNull().default(0),
+  ...timestamps,
+})

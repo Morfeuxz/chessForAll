@@ -1,4 +1,5 @@
 import type { Color, GameResult, GameStatus, PlayerInfo, RatingDiff, Speed, TimeControl } from './game.ts'
+import type { PuzzleRatingInfo } from './puzzles.ts'
 
 /** POST /api/games: creates a game and seats the creator. Share /jogar/:id to invite. */
 export interface CreateGameRequest {
@@ -61,9 +62,13 @@ export interface RatingInfo {
   provisional: boolean
 }
 
-/** GET /api/me/ratings: one entry per speed played (none yet: empty list). */
+/**
+ * GET /api/me/ratings: one entry per speed played (none yet: empty list), and
+ * the puzzle rating (null before the first rated puzzle).
+ */
 export interface RatingsResponse {
   ratings: RatingInfo[]
+  puzzle: PuzzleRatingInfo | null
 }
 
 /** A finished game in a list (no moves). */

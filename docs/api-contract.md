@@ -1,4 +1,4 @@
-# Contrato da API (v0.8)
+# Contrato da API (v0.9)
 
 _Dono: Claude. Os outros leem e seguem; mudanças passam por PR do Claude._
 
@@ -18,10 +18,13 @@ Os tipos de verdade ficam em [`packages/shared/src`](../packages/shared/src). Es
 | `GET /health` | `HealthResponse`: `{ status: "ok", version, uptimeSeconds }` | v0.1 |
 | `GET /api/config` | `ConfigResponse`: `{ accounts: { enabled, providers } }` | v0.3 |
 | `GET /api/me` | `MeResponse`: `{ user: SessionUser \| null }` | v0.2 |
-| `GET /api/me/ratings` | `RatingsResponse`: `{ ratings: RatingInfo[] }`, um por ritmo já jogado; 401 sem sessão | v0.7 |
+| `GET /api/me/ratings` | `RatingsResponse`: `{ ratings: RatingInfo[], puzzle: PuzzleRatingInfo \| null }`, um por ritmo já jogado e o rating de puzzles (null antes do primeiro); 401 sem sessão | v0.9 |
 | `POST /api/games` | corpo `CreateGameRequest` `{ timeControl, color }` → 201 `{ id }`; precisa de sessão (convidado serve) | v0.4 |
 | `GET /api/games/:id` | `GameState` ou 404 | v0.4 |
 | `GET /api/games/:id/pgn` | PGN da partida (`application/x-chess-pgn`, para baixar) ou 404 | v0.8 |
+| `GET /api/puzzles/next` | `PuzzleResponse`: `{ puzzle, rating }`, um puzzle perto do rating de puzzles do usuário (1500 sem sessão) que ele ainda não tentou; `rating` é null para convidado e visitante; 404 `no_puzzles` se o banco não tem puzzles | v0.9 |
+| `GET /api/puzzles/:id` | `PuzzleResponse` ou 404 | v0.9 |
+| `POST /api/puzzles/:id/attempt` | corpo `PuzzleAttemptRequest` `{ moves }` (lances do solucionador em UCI, até o primeiro errado, no máximo 32) → `PuzzleAttemptResponse` `{ solved, rating, ratingDiff }`; só a primeira tentativa de um membro mexe no rating; convidado tem a tentativa guardada sem rating; visitante sem sessão só recebe o veredito | v0.9 |
 | `GET /api/me/games?before=&limit=` | `GamesResponse`: `{ games: GameSummary[], next }`, partidas terminadas do usuário (sem as abortadas), mais novas primeiro; `limit` de 1 a 50 (padrão 20); passe `next` como `before` para a próxima página; 401 sem sessão | v0.8 |
 | `GET /api/games/:id/pgn` | PGN em texto | planejado (C1.10) |
 
@@ -105,12 +108,15 @@ Tipagem: `ClientToServerEvents` e `ServerToClientEvents` em `packages/shared/src
 - `GameResult`: `1-0`, `0-1`, `1/2-1/2` ou `*` enquanto não acabou.
 - `ClockState`: `{ whiteMs, blackMs, updatedAt, running, now }`. Com `running`, o tempo de quem joga é `ms - (now - updatedAt)` no momento em que a mensagem chegou; daí em diante o cliente desconta pelo próprio relógio, só para exibir.
 - `GameState.drawOffer`: lado com oferta de empate pendente, ou `null`.
+- `Puzzle`: `{ id, fen, moves, rating, themes, gameUrl }` no formato da base aberta do Lichess: `fen` é a posição antes do lance do adversário, `moves[0]` é esse lance e o solucionador joga `moves[1]`, `moves[3]`... `puzzleVerdict(puzzle, lancesJogados)` dá `solved`, `correct` (certo até aqui) ou `wrong`; um xeque-mate diferente do esperado também resolve. O cliente usa para responder na hora; o servidor usa a mesma função para valer o rating.
+- `PuzzleRatingInfo`: `{ rating, deviation, attempts, provisional }`, Glicko-2 em que o puzzle é o adversário (resolver é vitória).
 
 ## Histórico
 
 | Versão | Data | Mudança |
 | --- | --- | --- |
 | v0.1 | 11/12/2026 | Primeira versão: partida, relógio, eventos de partida e `/health` |
+| v0.9 | 11/12/2026 | Puzzles: `Puzzle`, `PuzzleResponse`, `PuzzleAttemptRequest`, `PuzzleAttemptResponse`, `PuzzleRatingInfo`, `puzzleVerdict`, `GET /api/puzzles/next`, `GET /api/puzzles/:id`, `POST /api/puzzles/:id/attempt`; `RatingsResponse.puzzle` |
 | v0.8 | 11/12/2026 | Histórico e PGN: `GameSummary`, `GamesResponse`, `GET /api/me/games`, `GET /api/games/:id/pgn` |
 | v0.7 | 11/12/2026 | Rating: `PlayerInfo.provisional`, `GameState.ratingDiff`, `RatingDiff`, `RatingInfo`, `GET /api/me/ratings` |
 | v0.6 | 11/12/2026 | Pareamento: `SEEK_POOLS`, `findPool`, eventos `seek:start`, `seek:cancel` e `seek:matched` |

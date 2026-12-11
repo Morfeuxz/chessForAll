@@ -10,7 +10,11 @@ import {
   type HealthResponse,
   isValidTimeControl,
   type MeResponse,
+  MAX_PUZZLE_MOVES,
   type OAuthProvider,
+  type PuzzleAttemptRequest,
+  type PuzzleAttemptResponse,
+  type PuzzleResponse,
   type RatingsResponse,
   type ServerToClientEvents,
 } from '@chessforall/shared'
@@ -24,6 +28,15 @@ import { Matchmaker } from './matchmaking/service.ts'
 import { MemoryQueue, type MatchQueue } from './matchmaking/queue.ts'
 import { gamePgn, listGames, MAX_PAGE } from './games/history.ts'
 import { userRatings } from './ratings/store.ts'
+import {
+  getPuzzle,
+  loadPuzzleRating,
+  nextPuzzle,
+  recordAttempt,
+  toPuzzle,
+  toPuzzleRatingInfo,
+} from './puzzles/store.ts'
+import { DEFAULT_GLICKO } from './ratings/glicko2.ts'
 import { gameRoom, registerGameHandlers, type SocketData } from './socket/games.ts'
 import { registerSeekHandlers, userRoom } from './socket/matchmaking.ts'
 
@@ -92,6 +105,7 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<App>
         )
       : null
   if (games && auth && deps.db) registerGameRoutes(http, auth, games, deps.db, config.publicUrl)
+  if (auth && deps.db) registerPuzzleRoutes(http, auth, deps.db)
 
   const queue = deps.matchQueue ?? new MemoryQueue()
   const connections = (userId: string) => io.sockets.adapter.rooms.get(userRoom(userId))?.size ?? 0
@@ -188,6 +202,52 @@ function registerGameRoutes(http: FastifyInstance, auth: Auth, games: GameServic
   })
 }
 
+function registerPuzzleRoutes(http: FastifyInstance, auth: Auth, db: AppDb) {
+  const error = (code: string, message: string): ErrorResponse => ({ error: { code, message } })
+
+  /** The signed-in user (guests included), or null for visitors without a session. */
+  const userOf = async (request: FastifyRequest) => {
+    const session = await auth.api.getSession({ headers: toHeaders(request) })
+    return session ? { id: session.user.id, isGuest: session.user.isAnonymous === true } : null
+  }
+  const ratingOf = async (user: { id: string; isGuest: boolean } | null) => {
+    if (!user || user.isGuest) return null
+    return (await loadPuzzleRating(db, user.id)) ?? { ...DEFAULT_GLICKO, attempts: 0 }
+  }
+
+  http.get('/api/puzzles/next', async (request, reply): Promise<PuzzleResponse | ErrorResponse> => {
+    const user = await userOf(request)
+    const rating = await ratingOf(user)
+    const puzzle = await nextPuzzle(db, rating?.rating ?? DEFAULT_GLICKO.rating, user?.id ?? null)
+    if (!puzzle) return reply.status(404).send(error('no_puzzles', 'No puzzles yet: run pnpm db:puzzles'))
+    return { puzzle, rating: rating ? toPuzzleRatingInfo(rating) : null }
+  })
+
+  http.get<{ Params: { id: string } }>('/api/puzzles/:id', async (request, reply): Promise<PuzzleResponse | ErrorResponse> => {
+    const puzzle = await getPuzzle(db, request.params.id)
+    if (!puzzle) return reply.status(404).send(error('not_found', 'Puzzle not found'))
+    const rating = await ratingOf(await userOf(request))
+    return { puzzle: toPuzzle(puzzle), rating: rating ? toPuzzleRatingInfo(rating) : null }
+  })
+
+  http.post<{ Params: { id: string } }>(
+    '/api/puzzles/:id/attempt',
+    async (request, reply): Promise<PuzzleAttemptResponse | ErrorResponse> => {
+      const moves = (request.body as Partial<PuzzleAttemptRequest> | undefined)?.moves
+      if (
+        !Array.isArray(moves) ||
+        moves.length > MAX_PUZZLE_MOVES ||
+        !moves.every((m) => typeof m === 'string' && m.length <= 5)
+      ) {
+        return reply.status(400).send(error('bad_request', 'moves must be a list of UCI moves'))
+      }
+      const puzzle = await getPuzzle(db, request.params.id)
+      if (!puzzle) return reply.status(404).send(error('not_found', 'Puzzle not found'))
+      return recordAttempt(db, await userOf(request), puzzle, moves)
+    },
+  )
+}
+
 function registerAuthRoutes(http: FastifyInstance, auth: Auth, db: AppDb) {
   // Better Auth speaks the Fetch API: turn the Fastify request into a Request and back.
   http.route({
@@ -223,7 +283,8 @@ function registerAuthRoutes(http: FastifyInstance, auth: Auth, db: AppDb) {
   http.get('/api/me/ratings', async (request, reply): Promise<RatingsResponse | ErrorResponse> => {
     const session = await auth.api.getSession({ headers: toHeaders(request) })
     if (!session) return reply.status(401).send({ error: { code: 'unauthorized', message: 'Sign in first' } })
-    return { ratings: await userRatings(db, session.user.id) }
+    const puzzle = await loadPuzzleRating(db, session.user.id)
+    return { ratings: await userRatings(db, session.user.id), puzzle: puzzle ? toPuzzleRatingInfo(puzzle) : null }
   })
 }
 

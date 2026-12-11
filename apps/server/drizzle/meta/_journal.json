@@ -15,6 +15,13 @@
       "when": 1797013213815,
       "tag": "0001_game_clock",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797018494020,
+      "tag": "0002_puzzles",
+      "breakpoints": true
     }
   ]
 }

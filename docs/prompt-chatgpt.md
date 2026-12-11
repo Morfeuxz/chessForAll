@@ -326,6 +326,72 @@ Arquivo de referência:
 [cole apps/web/src/features/analysis/pgn.ts]
 ```
 
+## Tarefa G2.1: testes extras dos puzzles
+
+Só depois que os puzzles no servidor (C2.1) estiverem no `main`.
+
+```text
+Tarefa G2.1 (docs/tarefas.md).
+Escreva dois arquivos de teste Vitest, sem alterar o código testado:
+
+1. packages/shared/src/puzzles.cases.test.ts para puzzleVerdict e uciMove
+   (packages/shared/src/puzzles.ts, cole abaixo). Casos, cada um num it()
+   em inglês:
+   - Solução com promoção (o lance do solucionador é e7e8q); e7e8n quando
+     a solução é e7e8q dá "wrong", a não ser que também seja mate.
+   - Puzzle de 3 lances do solucionador (6 lances no total): "correct"
+     depois do 1º e do 2º, "solved" depois do 3º.
+   - Lance ilegal no meio dá "wrong"; lance do adversário (moves[0])
+     ilegal no FEN dá "wrong" logo de cara.
+   - Mate alternativo na última jogada resolve; mate alternativo numa
+     jogada do meio também resolve (a partida acabou).
+   - uciMove recusa "e2e9", "e7e8k" e "".
+   Monte as posições você mesmo e confira com chess.js que os lances são
+   legais (não copie puzzles de outros sites).
+
+2. apps/server/src/puzzles/import.cases.test.ts para parseLichessLine
+   (apps/server/src/puzzles/import.ts, cole abaixo):
+   - Linha com OpeningTags preenchido ("Sicilian_Defense Sicilian_Defense_Other").
+   - Linha com \r no fim (arquivo do Windows) é lida igual.
+   - Números quebrados (rating "abc", "1500.5") dão null.
+   - Lance que não é UCI ("e4") dá null.
+   - Só um lance em Moves dá null.
+   - bucketOf: 0 → 0, 49 → 0, 50 → 1, 1499 → 29.
+
+Regras: imports relativos com extensão .ts (é o servidor e o shared).
+Rode com: pnpm --filter @chessforall/shared test e
+pnpm --filter @chessforall/server test
+
+Arquivos de referência:
+[cole packages/shared/src/puzzles.ts]
+[cole apps/server/src/puzzles/import.ts]
+```
+
+## Tarefa G2.3: código de conduta
+
+Pode começar já.
+
+```text
+Tarefa G2.3 (docs/tarefas.md).
+Escreva CODE_OF_CONDUCT.md na raiz do chessForAll, em português do Brasil,
+com texto próprio (não copie o de outro site de xadrez). O site é gratuito,
+aberto e vai ter chat, amigos e, mais tarde, aulas ao vivo com
+professores voluntários, com menores de idade entre os alunos.
+
+Seções:
+- Para quem vale (jogadores, professores, quem contribui no código).
+- O que esperamos: respeito, jogo limpo, ajudar iniciantes.
+- O que não aceitamos: ofensas, assédio, discriminação, trapaça com
+  motor ou ajuda externa, contas múltiplas para manipular rating,
+  spam, contato privado com menores fora das salas da plataforma.
+- Como denunciar (botão de denúncia no perfil e na partida, que está
+  sendo feito; enquanto isso, issue no GitHub).
+- O que acontece depois: aviso, silenciar no chat, suspensão, banimento.
+- Contato: issue no GitHub ou e-mail a definir (deixe "<a definir>").
+
+Curto e direto, no máximo uns 80 linhas.
+```
+
 ## Revisar um PR do Claude
 
 ```text
@@ -339,4 +405,4 @@ máximo 3 sugestões opcionais.
 
 ## Próximas tarefas
 
-As outras tarefas do ChatGPT (Fase 1) estão em [tarefas.md](tarefas.md). Cada uma só começa quando a tarefa do Claude de que ela depende estiver no `main`; o Claude escreve o prompt de cada uma junto com o PR que a destrava.
+As outras tarefas do ChatGPT (Fases 1 e 2) estão em [tarefas.md](tarefas.md). Cada uma só começa quando a tarefa do Claude de que ela depende estiver no `main`; o Claude escreve o prompt de cada uma junto com o PR que a destrava.
