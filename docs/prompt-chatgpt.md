@@ -136,6 +136,37 @@ Arquivos de referência:
 [cole apps/web/src/features/local-game/outcome.ts e outcome.test.ts]
 ```
 
+## Tarefa G1.1: seed do banco
+
+Só depois que o esquema do banco (C1.2) e o Docker Compose (G0.2) estiverem no `main`.
+
+```text
+Tarefa G1.1 (docs/tarefas.md).
+Crie apps/server/src/db/seed.ts, um script que enche o banco local com
+dados de exemplo, e o script "db:seed": "node src/db/seed.ts" no
+apps/server/package.json.
+
+Regras:
+- TypeScript que roda direto no Node 22.18+: imports relativos com
+  extensão .ts, nada de enum nem namespace.
+- Use createDb de ./client.ts e as tabelas de ./schema.ts (não altere
+  esses arquivos). Leia DATABASE_URL de process.env e saia com erro claro
+  se faltar.
+- Recuse rodar se NODE_ENV for "production".
+- Apague antes só os dados de exemplo (ids começando com "seed-"), para
+  poder rodar o script várias vezes.
+- Crie: 5 usuários (ids seed-user-1 a seed-user-5, username e e-mail
+  @example.com, sem senha), 1 usuário anônimo (isAnonymous true),
+  ratings em blitz e rapid para os 5, e 10 partidas terminadas entre eles
+  com lances UCI válidos (use chess.js para gerar ou conferir os lances;
+  adicione chess.js como dependência de desenvolvimento do apps/server),
+  status e result coerentes com o fim da partida.
+- No fim, imprima quantos registros criou.
+
+Arquivos de referência:
+[cole apps/server/src/db/schema.ts, apps/server/src/db/client.ts e apps/server/package.json]
+```
+
 ## Tarefa G1.3: classificar lances pela perda de centipeões
 
 Só depois que o bot (C1.1) estiver no `main`.

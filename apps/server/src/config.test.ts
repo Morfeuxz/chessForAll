@@ -7,6 +7,7 @@ describe('loadConfig', () => {
       host: '127.0.0.1',
       port: 3000,
       corsOrigins: ['http://localhost:5173'],
+      databaseUrl: undefined,
       logLevel: 'info',
       prettyLogs: true,
     })

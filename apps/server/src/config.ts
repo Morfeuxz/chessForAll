@@ -3,6 +3,8 @@ export interface Config {
   port: number
   /** Origins allowed to call the API and open WebSocket connections. */
   corsOrigins: string[]
+  /** PostgreSQL connection string; optional until the server uses the database (C1.3). */
+  databaseUrl: string | undefined
   logLevel: string
   /** Pretty, human-readable logs (development only). */
   prettyLogs: boolean
@@ -23,6 +25,7 @@ export function loadConfig(env: Env = process.env): Config {
       .split(',')
       .map((origin) => origin.trim())
       .filter(Boolean),
+    databaseUrl: env.DATABASE_URL || undefined,
     logLevel: env.LOG_LEVEL ?? 'info',
     prettyLogs: !isProduction && env.LOG_PRETTY !== 'false',
   }
