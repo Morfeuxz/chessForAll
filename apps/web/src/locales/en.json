@@ -107,6 +107,12 @@
       "color": "Your pieces",
       "random": "Random",
       "error": "Could not load the chess engine in this browser."
+    },
+    "speed": {
+      "bullet": "Bullet",
+      "blitz": "Blitz",
+      "rapid": "Rapid",
+      "classical": "Classical"
     }
   },
   "auth": {
@@ -230,6 +236,12 @@
       "timeout": "on time.",
       "stalemate": "by stalemate.",
       "draw": "by agreement or by the rules."
-    }
+    },
+    "quick": "Find opponent",
+    "byLink": "Invite by link",
+    "seekHint": "Pick a time control. You will play the next person who picks the same one.",
+    "seeking": "Looking for an opponent for {{pool}}…",
+    "cancelSeek": "Cancel",
+    "seekFailed": "Could not look for an opponent. Please try again."
   }
 }

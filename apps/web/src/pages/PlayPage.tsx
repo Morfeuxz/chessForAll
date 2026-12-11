@@ -5,7 +5,7 @@ import { BOT_LEVELS, type BotLevel } from '../features/engine/levels'
 import { useBot } from '../features/engine/useBot'
 import { MoveList } from '../features/game-ui/MoveList'
 import { ChessBoard } from '../features/local-game/ChessBoard'
-import { CreateOnlineGame } from '../features/online/CreateOnlineGame'
+import { OnlinePanel } from '../features/online/OnlinePanel'
 import { useLocalGame } from '../features/local-game/useLocalGame'
 
 type Mode = 'computer' | 'local' | 'online'
@@ -128,7 +128,7 @@ export function PlayPage() {
               </label>
             </div>
           ) : mode === 'online' ? (
-            <CreateOnlineGame />
+            <OnlinePanel />
           ) : (
             <p className="text-sm text-text-muted">{t('game.local.subtitle')}</p>
           )}

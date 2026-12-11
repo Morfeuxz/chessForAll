@@ -94,7 +94,7 @@ O frontend fica em http://localhost:5173 e o endpoint de saúde do servidor em h
 
 O Docker Compose inicia apenas PostgreSQL e Redis; o frontend e o servidor rodam diretamente na máquina com pnpm. Os dados do PostgreSQL ficam no volume nomeado `postgres_data`.
 
-O servidor lê o `.env` da raiz sozinho em `pnpm dev`. Rode o `db:migrate` de novo sempre que puxar mudanças no banco (pasta `apps/server/drizzle`). Sem o `DATABASE_URL`, o servidor sobe sem contas e sem partidas online, e o resto funciona.
+O servidor lê o `.env` da raiz sozinho em `pnpm dev`. Rode o `db:migrate` de novo sempre que puxar mudanças no banco (pasta `apps/server/drizzle`). Sem o `DATABASE_URL`, o servidor sobe sem contas e sem partidas online, e o resto funciona. Sem Redis, as filas de pareamento ficam na memória do servidor, o que basta para desenvolver.
 
 Para encerrar os serviços de dados, execute `docker compose down`. Para apagar também os dados locais do banco, use `docker compose down -v`.
 

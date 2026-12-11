@@ -18,7 +18,10 @@ import pkg from '../package.json' with { type: 'json' }
 import { createAuth, type AppDb, type Auth } from './auth.ts'
 import type { Config } from './config.ts'
 import { GameService } from './games/service.ts'
+import { Matchmaker } from './matchmaking/service.ts'
+import { MemoryQueue, type MatchQueue } from './matchmaking/queue.ts'
 import { gameRoom, registerGameHandlers, type SocketData } from './socket/games.ts'
+import { registerSeekHandlers, userRoom } from './socket/matchmaking.ts'
 
 export type IoServer = Server<ClientToServerEvents, ServerToClientEvents, Record<string, never>, SocketData>
 
@@ -28,10 +31,14 @@ export interface App {
   /** Null when the server runs without a database. */
   auth: Auth | null
   games: GameService | null
+  matchmaker: Matchmaker | null
+  matchQueue: MatchQueue
 }
 
 export interface AppDeps {
   db?: AppDb
+  /** Matchmaking pools; in memory when not given. Closed with the app. */
+  matchQueue?: MatchQueue
 }
 
 export async function buildApp(config: Config, deps: AppDeps = {}): Promise<App> {
@@ -81,6 +88,18 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<App>
       : null
   if (games && auth) registerGameRoutes(http, auth, games)
 
+  const queue = deps.matchQueue ?? new MemoryQueue()
+  const connections = (userId: string) => io.sockets.adapter.rooms.get(userRoom(userId))?.size ?? 0
+  const matchmaker = games
+    ? new Matchmaker({
+        queue,
+        games,
+        isOnline: (userId) => connections(userId) > 0,
+        notify: (userId, event) => io.to(userRoom(userId)).emit('seek:matched', event),
+        log: http.log,
+      })
+    : null
+
   // The session cookie comes with the WebSocket handshake (same origin through the Vite proxy).
   io.use(async (socket, next) => {
     socket.data.userId = null
@@ -96,15 +115,18 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<App>
   })
   io.on('connection', (socket) => {
     http.log.debug({ socketId: socket.id, userId: socket.data.userId }, 'socket connected')
+    if (socket.data.userId !== null) void socket.join(userRoom(socket.data.userId))
     registerGameHandlers(socket, games)
+    registerSeekHandlers(socket, matchmaker, (userId) => connections(userId) === 0)
   })
 
   http.addHook('onClose', async () => {
     await io.close()
     await games?.close()
+    await queue.close()
   })
 
-  return { http, io, auth, games }
+  return { http, io, auth, games, matchmaker, matchQueue: queue }
 }
 
 function registerGameRoutes(http: FastifyInstance, auth: Auth, games: GameService) {
