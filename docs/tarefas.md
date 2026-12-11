@@ -44,7 +44,7 @@ Portão: MVP publicado e usado por alguém.
 | C1.10 | Claude | Histórico de partidas, exportar e importar PGN (API e telas) | C1.5 | [ ] |
 | C1.11 | Claude | Publicação: front no Cloudflare Pages, servidor no Fly.io ou VM Oracle (pede aprovação antes de criar contas) | C1.3 a C1.10 | [ ] |
 | G1.1 | ChatGPT | Script de seed do banco com usuários e partidas de exemplo | C1.2 | [ ] |
-| G1.2 | ChatGPT | Esquemas de validação dos formulários de conta (zod) e testes | C1.3 | [ ] |
+| G1.2 | ChatGPT | Esquemas de validação dos formulários de conta (zod) e testes | C1.3 | [x] |
 | G1.3 | ChatGPT | Função que classifica cada lance (imprecisão, erro, capivarada) pela perda de centipeões, com testes. Assinatura definida pelo Claude no C1.1 | C1.1 | [x] |
 | G1.4 | ChatGPT | Testes do Glicko-2 com os exemplos do artigo de Glickman | C1.8 | [ ] |
 | G1.5 | ChatGPT | Testes de importar e exportar PGN (cabeçalhos, comentários, variantes, PGN inválido) | C1.10 | [ ] |
