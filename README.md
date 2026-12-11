@@ -76,31 +76,47 @@ Cada tarefa vira uma branch e um Pull Request. Nada entra na `main` sem revisão
 
 - Node.js 22.18 ou mais recente
 - pnpm
-- Docker com Docker Compose
+- PostgreSQL: pelo Docker (Docker Desktop no Windows) ou instalado direto na máquina
+- Redis é opcional: sem ele, as filas de pareamento ficam na memória do servidor
 
-### Inicialização
+### Inicialização com Docker
 
-Na raiz do repositório:
+Na raiz do repositório (no Windows, troque `cp` por `copy`):
 
 ```bash
 cp .env.example .env
 docker compose up -d
 pnpm install
-pnpm --filter @chessforall/server db:migrate
 pnpm dev
 ```
 
-O frontend fica em http://localhost:5173 e o endpoint de saúde do servidor em http://127.0.0.1:3000/health.
+O servidor aplica as migrations do banco sozinho ao subir. Também dá para rodar à mão com `pnpm --filter @chessforall/server db:migrate`.
 
-O Docker Compose inicia apenas PostgreSQL e Redis; o frontend e o servidor rodam diretamente na máquina com pnpm. Os dados do PostgreSQL ficam no volume nomeado `postgres_data`.
+### Inicialização sem Docker (PostgreSQL instalado na máquina)
 
-O servidor lê o `.env` da raiz sozinho em `pnpm dev`. Rode o `db:migrate` de novo sempre que puxar mudanças no banco (pasta `apps/server/drizzle`). Sem o `DATABASE_URL`, o servidor sobe sem contas e sem partidas online, e o resto funciona. Sem Redis, as filas de pareamento ficam na memória do servidor, o que basta para desenvolver.
+1. Abra o `psql` como o usuário administrador (no Windows: menu Iniciar → "SQL Shell (psql)", aperte Enter nos campos e digite a senha do usuário `postgres` definida na instalação).
+2. Crie o usuário e o banco do projeto:
+
+   ```sql
+   CREATE ROLE chessforall WITH LOGIN PASSWORD 'chessforall';
+   CREATE DATABASE chessforall OWNER chessforall;
+   ```
+
+3. Na raiz do repositório: `copy .env.example .env` (ou `cp` no Linux e no macOS), depois `pnpm install` e `pnpm dev`.
+
+Se o seu PostgreSQL usa outra porta, usuário ou senha, ajuste o `DATABASE_URL` no `.env`.
+
+### Conferindo
+
+O frontend fica em http://localhost:5173 e o endpoint de saúde do servidor em http://127.0.0.1:3000/health. No terminal do `pnpm dev`, o servidor não deve mostrar "Could not use the database". Se mostrar, a mensagem diz o motivo (por exemplo, `role "chessforall" does not exist` quer dizer que falta o passo 2 acima) e o servidor sobe sem contas e sem partidas online; o resto funciona.
+
+O servidor lê o `.env` da raiz sozinho. Os dados do PostgreSQL do Docker ficam no volume `postgres_data`.
 
 Para ter usuários e partidas de exemplo, rode `pnpm --filter @chessforall/server db:seed` (só apaga e recria os dados com id `seed-`). As partidas ficam em `/jogar/seed-game-1` a `/jogar/seed-game-10`.
 
-Para encerrar os serviços de dados, execute `docker compose down`. Para apagar também os dados locais do banco, use `docker compose down -v`.
+Para encerrar os serviços do Docker, execute `docker compose down`. Para apagar também os dados locais do banco, use `docker compose down -v`.
 
-As credenciais do `.env.example` são exclusivamente para desenvolvimento local. Não as reutilize em produção. O servidor ainda não consome `REDIS_URL`; a variável fica documentada para a integração futura.
+As credenciais do `.env.example` são exclusivamente para desenvolvimento local. Não as reutilize em produção.
 
 ## 🤝 Como contribuir
 
