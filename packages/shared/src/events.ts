@@ -1,3 +1,4 @@
+import type { ChatMessage, ChatSendPayload } from './chat.ts'
 import type { ClockState, Color, GameResult, GameState, GameStatus } from './game.ts'
 
 /**
@@ -93,6 +94,14 @@ export interface ClientToServerEvents {
   'seek:start': (payload: SeekPayload, ack: Ack) => void
   /** Leaves the pool. Closing every connection of the user also leaves it. */
   'seek:cancel': (payload: Record<string, never>, ack: Ack) => void
+  /**
+   * Chat between the two players (members only: a guest reads but does not
+   * write). The text is filtered; at most CHAT_RATE_LIMIT messages per
+   * CHAT_RATE_WINDOW_MS, otherwise "rate_limited".
+   */
+  'chat:send': (payload: ChatSendPayload, ack: Ack) => void
+  /** The last CHAT_HISTORY_SIZE messages of the game, oldest first. Players only. */
+  'chat:history': (payload: GameIdPayload, ack: Ack<ChatMessage[]>) => void
 }
 
 export interface ServerToClientEvents {
@@ -103,4 +112,6 @@ export interface ServerToClientEvents {
   'game:over': (event: GameOverEvent) => void
   /** Sent to every connection of both paired players; open the game. */
   'seek:matched': (event: SeekMatchedEvent) => void
+  /** Sent to every connection of both players of the game. */
+  'chat:message': (message: ChatMessage) => void
 }

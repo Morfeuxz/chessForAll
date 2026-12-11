@@ -1,6 +1,7 @@
 import type {
   Ack,
   ApiError,
+  ChatMessage,
   ClientToServerEvents,
   Color,
   GameState,
@@ -35,6 +36,7 @@ export function useOnlineGame(gameId: string, userId: string | null) {
   const [snapshot, setSnapshot] = useState<ClockSnapshot | null>(null)
   const [error, setError] = useState<ApiError | null>(null)
   const [connection, setConnection] = useState<ConnectionStatus>('connecting')
+  const [messages, setMessages] = useState<ChatMessage[]>([])
   const socketRef = useRef<GameSocket | null>(null)
 
   const applyState = useCallback((next: GameState) => {
@@ -52,6 +54,10 @@ export function useOnlineGame(gameId: string, userId: string | null) {
         if (result.ok) {
           setError(null)
           applyState(result.data)
+          // Only the players get the chat; for spectators this answers "unauthorized".
+          socket.emit('chat:history', { gameId }, (history: AckResult<ChatMessage[]>) => {
+            if (history.ok) setMessages(history.data)
+          })
         } else setError(result.error)
       })
 
@@ -73,6 +79,10 @@ export function useOnlineGame(gameId: string, userId: string | null) {
         return current
       })
       if (event.clock) setSnapshot({ clock: event.clock, receivedAt: performance.now() })
+    })
+    socket.on('chat:message', (message) => {
+      if (message.gameId !== gameId) return
+      setMessages((current) => (current.some((m) => m.id === message.id) ? current : [...current, message]))
     })
     socket.on('game:draw-offer', (event) => {
       if (event.gameId === gameId) setState((s) => (s ? { ...s, drawOffer: event.by } : s))
@@ -133,6 +143,20 @@ export function useOnlineGame(gameId: string, userId: string | null) {
     [state, myColor, turn, chess, gameId, applyState],
   )
 
+  /** Sends a chat message; answers the error, or null when it was accepted. */
+  const sendChat = useCallback(
+    (text: string) =>
+      new Promise<ApiError | null>((resolve) => {
+        const socket = socketRef.current
+        if (!socket?.connected) {
+          resolve({ code: 'internal', message: 'Not connected' })
+          return
+        }
+        socket.emit('chat:send', { gameId, text }, (result: AckResult<undefined>) => resolve(result.ok ? null : result.error))
+      }),
+    [gameId],
+  )
+
   const board: BoardGame = {
     fen: chess.fen(),
     turn,
@@ -156,6 +180,8 @@ export function useOnlineGame(gameId: string, userId: string | null) {
     over,
     error,
     connection,
+    messages,
+    sendChat,
     resign: () => send('game:resign'),
     offerDraw: () => send('game:draw-offer'),
     declineDraw: () => send('game:draw-decline'),

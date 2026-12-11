@@ -37,7 +37,10 @@ export interface GameEvents {
   drawOffer(gameId: string, by: Color): void
 }
 
-export type ServiceError = { code: 'not_found' | 'bad_request' | 'not_your_turn' | 'illegal_move' | 'game_over' | 'unauthorized'; message: string }
+export type ServiceError = {
+  code: 'not_found' | 'bad_request' | 'not_your_turn' | 'illegal_move' | 'game_over' | 'unauthorized' | 'rate_limited'
+  message: string
+}
 export type Result<T = undefined> = { ok: true; data: T } | { ok: false; error: ServiceError }
 
 const ok = <T>(data: T): Result<T> => ({ ok: true, data })

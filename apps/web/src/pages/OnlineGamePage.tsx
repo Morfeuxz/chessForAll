@@ -8,6 +8,7 @@ import { useCurrentUser } from '../features/auth/session'
 import { MoveList } from '../features/game-ui/MoveList'
 import { ChessBoard } from '../features/local-game/ChessBoard'
 import { type ClockSnapshot, displayedMs, formatClock } from '../features/online/clock'
+import { GameChat } from '../features/online/GameChat'
 import { useOnlineGame } from '../features/online/useOnlineGame'
 
 /** /jogar/:id: an online game by link, as a player or a spectator. */
@@ -106,6 +107,10 @@ export function OnlineGamePage() {
           )}
 
           <MoveList sans={game.history.map((m) => m.san)} />
+
+          {myColor !== null && user && (
+            <GameChat messages={game.messages} myId={user.id} canWrite={!user.isGuest} send={game.sendChat} />
+          )}
 
           <div className="grid grid-cols-3 gap-2">
             {canAbort ? (

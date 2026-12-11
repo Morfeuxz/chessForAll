@@ -342,5 +342,16 @@
     "attempts_zero": "No puzzles",
     "attempts_one": "{{count}} puzzle",
     "attempts_other": "{{count}} puzzles"
+  },
+  "chat": {
+    "title": "Chat",
+    "show": "Show chat",
+    "hide": "Hide chat",
+    "empty": "No messages yet. Be kind: swear words are hidden.",
+    "placeholder": "Write a message",
+    "send": "Send",
+    "guest": "Create an account to write in the chat.",
+    "rateLimited": "Too many messages in a row. Wait a few seconds.",
+    "failed": "The message could not be sent."
   }
 }

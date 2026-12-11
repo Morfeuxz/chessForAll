@@ -209,3 +209,23 @@ export const puzzleRatings = pgTable('puzzle_rating', {
   attempts: integer('attempts').notNull().default(0),
   ...timestamps,
 })
+
+/** Chat between the two players of a game (task C2.3), kept for moderation. */
+export const chatMessages = pgTable(
+  'chat_message',
+  {
+    id: text('id').primaryKey(),
+    gameId: text('game_id')
+      .notNull()
+      .references(() => games.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** Text after the filter. */
+    text: text('text').notNull(),
+    /** Text as typed, for moderation (reports, task C2.6). Never sent to clients. */
+    original: text('original').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('chat_message_game_created_idx').on(t.gameId, t.createdAt)],
+)
