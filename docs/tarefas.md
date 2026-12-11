@@ -23,7 +23,7 @@ Portão: esqueleto rodando localmente, tabuleiro na tela e CI verde.
 | C0.6 | Claude | CI no GitHub Actions (lint, typecheck, testes, build) e `CLAUDE.md` | C0.5 | [x] |
 | C0.7 | Claude | Tabuleiro na tela com chess.js: jogo local de dois jogadores no mesmo aparelho | C0.3 | [x] |
 | G0.1 | ChatGPT | `CONTRIBUTING.md` e modelo de PR em `.github/pull_request_template.md` | – | [x] |
-| G0.2 | ChatGPT | `docker-compose.yml` com PostgreSQL e Redis, `.env.example` e seção "Rodando localmente" no README | C0.5 | [ ] |
+| G0.2 | ChatGPT | `docker-compose.yml` com PostgreSQL e Redis, `.env.example` e seção "Rodando localmente" no README | C0.5 | [x] |
 | G0.3 | ChatGPT | Testes das regras com chess.js (roque, en passant, promoção, xeque-mate, afogamento, três repetições) | C0.7 | [ ] |
 
 ## Fase 1: MVP
