@@ -47,6 +47,7 @@ export interface AppDeps {
 
 export async function buildApp(config: Config, deps: AppDeps = {}): Promise<App> {
   const http = Fastify({
+    trustProxy: config.trustProxy,
     logger: {
       level: config.logLevel,
       ...(config.prettyLogs ? { transport: { target: 'pino-pretty' } } : {}),

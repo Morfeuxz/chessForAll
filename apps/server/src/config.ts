@@ -24,6 +24,8 @@ export interface Config {
   authSecret: string
   /** OAuth apps; a provider is enabled only when both its id and secret are set. */
   oauth: { github: OAuthApp | null; google: OAuthApp | null }
+  /** Behind a reverse proxy (Caddy in production): trust its X-Forwarded-* headers. */
+  trustProxy: boolean
   logLevel: string
   /** Pretty, human-readable logs (development only). */
   prettyLogs: boolean
@@ -58,6 +60,7 @@ export function loadConfig(env: Env = process.env): Config {
       github: oauthApp(env.GITHUB_CLIENT_ID, env.GITHUB_CLIENT_SECRET),
       google: oauthApp(env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET),
     },
+    trustProxy: env.TRUST_PROXY === 'true',
     logLevel: env.LOG_LEVEL ?? 'info',
     prettyLogs: !isProduction && env.LOG_PRETTY !== 'false',
   }

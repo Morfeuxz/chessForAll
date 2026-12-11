@@ -120,6 +120,10 @@ Para encerrar os serviços do Docker, execute `docker compose down`. Para apagar
 
 As credenciais do `.env.example` são exclusivamente para desenvolvimento local. Não as reutilize em produção.
 
+## Publicação
+
+Para colocar o site no ar numa máquina com Docker (por exemplo, a VM grátis da Oracle Cloud), veja [docs/publicacao.md](docs/publicacao.md).
+
 ## 🤝 Como contribuir
 
 Contribuições são bem-vindas, de pessoas e de IAs!
