@@ -1,7 +1,7 @@
 import { buildApp } from './app.ts'
 import { loadConfig } from './config.ts'
 import { createDb } from './db/client.ts'
-import { databaseErrorMessage, runMigrations } from './db/migrations.ts'
+import { databaseErrorMessage, runMigrationsWhenReady } from './db/migrations.ts'
 import { loadRootEnv } from './env.ts'
 import { connectRedisQueue } from './matchmaking/redisQueue.ts'
 
@@ -24,7 +24,13 @@ http.addHook('onClose', async () => {
 /** Applies pending migrations; without a reachable database the server starts without accounts. */
 async function prepareDatabase(url: string): Promise<boolean> {
   try {
-    await runMigrations(url)
+    let warned = false
+    await runMigrationsWhenReady(url, {
+      onWait: (reason) => {
+        if (!warned) console.warn(`Waiting for the database to accept connections (${reason})...`)
+        warned = true
+      },
+    })
     return true
   } catch (error) {
     const reason = databaseErrorMessage(error)
