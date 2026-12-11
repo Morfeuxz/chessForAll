@@ -60,3 +60,4 @@ Tipagem: `ClientToServerEvents` e `ServerToClientEvents` em `packages/shared/src
 | Versão | Data | Mudança |
 | --- | --- | --- |
 | v0.1 | 11/12/2026 | Primeira versão: partida, relógio, eventos de partida e `/health` |
+| v0.1.1 | 11/12/2026 | Listas `COLORS`, `SPEEDS`, `GAME_STATUSES` e `GAME_RESULTS` exportadas (usadas pelos enums do banco); tipos iguais |

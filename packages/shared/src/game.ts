@@ -1,5 +1,6 @@
 /** Side to move or side of a player. */
-export type Color = 'white' | 'black'
+export const COLORS = ['white', 'black'] as const
+export type Color = (typeof COLORS)[number]
 
 /** Clock settings of a game, e.g. 3+2 is { initialSeconds: 180, incrementSeconds: 2 }. */
 export interface TimeControl {
@@ -8,9 +9,8 @@ export interface TimeControl {
 }
 
 /** Rating pools. Each speed has its own Glicko-2 rating. */
-export type Speed = 'bullet' | 'blitz' | 'rapid' | 'classical'
-
-export const SPEEDS: readonly Speed[] = ['bullet', 'blitz', 'rapid', 'classical']
+export const SPEEDS = ['bullet', 'blitz', 'rapid', 'classical'] as const
+export type Speed = (typeof SPEEDS)[number]
 
 /**
  * Speed of a time control, from the estimated length of a 40-move game
@@ -40,18 +40,21 @@ export interface PlayerInfo {
  * - started: moves are being played
  * - the rest are final states
  */
-export type GameStatus =
-  | 'waiting'
-  | 'started'
-  | 'aborted'
-  | 'checkmate'
-  | 'resign'
-  | 'timeout'
-  | 'stalemate'
-  | 'draw'
+export const GAME_STATUSES = [
+  'waiting',
+  'started',
+  'aborted',
+  'checkmate',
+  'resign',
+  'timeout',
+  'stalemate',
+  'draw',
+] as const
+export type GameStatus = (typeof GAME_STATUSES)[number]
 
 /** PGN result tag. '*' while the game is not over. */
-export type GameResult = '1-0' | '0-1' | '1/2-1/2' | '*'
+export const GAME_RESULTS = ['1-0', '0-1', '1/2-1/2', '*'] as const
+export type GameResult = (typeof GAME_RESULTS)[number]
 
 /** Remaining time of each player, in milliseconds, at `updatedAt` (epoch ms, server time). */
 export interface ClockState {
