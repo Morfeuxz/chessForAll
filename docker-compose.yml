@@ -6,7 +6,8 @@ services:
       POSTGRES_PASSWORD: chessforall
       POSTGRES_DB: chessforall
     ports:
-      - "5432:5432"
+      # Host port: change POSTGRES_PORT in .env if 5432 is taken (and DATABASE_URL with it).
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -18,7 +19,8 @@ services:
   redis:
     image: redis:8-alpine
     ports:
-      - "6379:6379"
+      # Host port: change REDIS_PORT in .env if 6379 is taken (and REDIS_URL with it).
+      - "${REDIS_PORT:-6379}:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
