@@ -280,7 +280,8 @@ export class GameService {
   private async load(gameId: string): Promise<LiveGame | null> {
     const cached = this.live.get(gameId)
     if (cached) return cached
-    if (!/^[A-Za-z0-9]{1,32}$/.test(gameId)) return null
+    // Generated ids are alphanumeric; "-" allows the seed ids (seed-game-1).
+    if (!/^[A-Za-z0-9-]{1,32}$/.test(gameId)) return null
     const row = await this.db.query.games.findFirst({ where: eq(schema.games.id, gameId) })
     if (!row) return null
     // Another request may have loaded it while we waited.

@@ -214,3 +214,24 @@ describe('resign, draw and abort', () => {
     expect(await emit(white, 'game:join', { gameId: 'does-not-exist' })).toMatchObject({ ok: false, error: { code: 'not_found' } })
   })
 })
+
+describe('GET /api/games/:id', () => {
+  it('loads a game with a hyphenated id (seed data) and 404s on bad ids', async () => {
+    await testDb.db.insert(schema.games).values({
+      id: 'seed-game-test',
+      initialSeconds: 300,
+      incrementSeconds: 3,
+      speed: 'blitz',
+      moves: ['e2e4'],
+      status: 'resign',
+      result: '1-0',
+      winner: 'white',
+    })
+    const found = await app.http.inject({ method: 'GET', url: '/api/games/seed-game-test' })
+    expect(found.statusCode).toBe(200)
+    expect(found.json<GameState>()).toMatchObject({ id: 'seed-game-test', moves: ['e2e4'], status: 'resign' })
+    for (const id of ['nope', 'a%20b', 'x'.repeat(40)]) {
+      expect((await app.http.inject({ method: 'GET', url: `/api/games/${id}` })).statusCode).toBe(404)
+    }
+  })
+})

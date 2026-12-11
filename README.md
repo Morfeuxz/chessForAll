@@ -96,6 +96,8 @@ O Docker Compose inicia apenas PostgreSQL e Redis; o frontend e o servidor rodam
 
 O servidor lê o `.env` da raiz sozinho em `pnpm dev`. Rode o `db:migrate` de novo sempre que puxar mudanças no banco (pasta `apps/server/drizzle`). Sem o `DATABASE_URL`, o servidor sobe sem contas e sem partidas online, e o resto funciona. Sem Redis, as filas de pareamento ficam na memória do servidor, o que basta para desenvolver.
 
+Para ter usuários e partidas de exemplo, rode `pnpm --filter @chessforall/server db:seed` (só apaga e recria os dados com id `seed-`). As partidas ficam em `/jogar/seed-game-1` a `/jogar/seed-game-10`.
+
 Para encerrar os serviços de dados, execute `docker compose down`. Para apagar também os dados locais do banco, use `docker compose down -v`.
 
 As credenciais do `.env.example` são exclusivamente para desenvolvimento local. Não as reutilize em produção. O servidor ainda não consome `REDIS_URL`; a variável fica documentada para a integração futura.

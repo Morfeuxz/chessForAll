@@ -57,7 +57,7 @@ const usersToInsert = [
     email: `player${index + 1}@example.com`,
     emailVerified: true,
     username: `seed_player_${index + 1}`,
-    displayUsername: `SeedPlayer${index + 1}`,
+    displayUsername: `seed_player_${index + 1}`,
     isAnonymous: false,
   })),
   {
