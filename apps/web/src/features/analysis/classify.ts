@@ -3,7 +3,7 @@ import type { ClassifyMove, Evaluation, MoveClassification } from './types'
 function toMoverPerspective(evaluation: Evaluation, mover: 'white' | 'black'): number {
   const sign = mover === 'white' ? 1 : -1
 
-  if ('mate' in evaluation) {
+  if (typeof evaluation.mate === 'number') {
     const mateScore = 10_000 - 10 * Math.abs(evaluation.mate)
     return sign * Math.sign(evaluation.mate) * mateScore
   }
