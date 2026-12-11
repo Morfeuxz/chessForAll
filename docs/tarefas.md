@@ -19,7 +19,7 @@ Portão: esqueleto rodando localmente, tabuleiro na tela e CI verde.
 | C0.2 | Claude | Lista de tarefas (este arquivo), prompts do ChatGPT e docs sem o Kimi | – | [x] |
 | C0.3 | Claude | Monorepo pnpm na raiz: `apps/web`, `apps/server`, `packages/shared`, scripts `dev`, `build`, `lint`, `typecheck`, `test` | C0.1 | [x] |
 | C0.4 | Claude | `packages/shared`: tipos iniciais (usuário, partida, lance, ritmo) e eventos do Socket.IO; `docs/api-contract.md` v0.1 | C0.3 | [x] |
-| C0.5 | Claude | `apps/server`: Fastify + Socket.IO, rota `/health`, configuração por variáveis de ambiente, Vitest | C0.4 | [ ] |
+| C0.5 | Claude | `apps/server`: Fastify + Socket.IO, rota `/health`, configuração por variáveis de ambiente, Vitest | C0.4 | [x] |
 | C0.6 | Claude | CI no GitHub Actions (lint, typecheck, testes, build) e `CLAUDE.md` | C0.5 | [ ] |
 | C0.7 | Claude | Tabuleiro na tela com chess.js: jogo local de dois jogadores no mesmo aparelho | C0.3 | [ ] |
 | G0.1 | ChatGPT | `CONTRIBUTING.md` e modelo de PR em `.github/pull_request_template.md` | – | [ ] |
