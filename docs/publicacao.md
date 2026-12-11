@@ -39,6 +39,16 @@ Arquivos: [`Dockerfile`](../Dockerfile), [`deploy/compose.yml`](../deploy/compos
    O primeiro build leva alguns minutos. O servidor aplica as migrations sozinho e o Caddy pede o certificado HTTPS.
 8. Confira: `https://SEU_DOMINIO/health` responde `{"status":"ok",...}` e o site abre em `https://SEU_DOMINIO`.
 
+## Puzzles
+
+Os 11 puzzles iniciais entram sozinhos. Para importar a base aberta do Lichess (CC0) no servidor publicado:
+
+```bash
+docker compose -f deploy/compose.yml --env-file deploy/.env exec server node apps/server/src/puzzles/cli.ts --lichess
+```
+
+Os 100 mil puzzles padrão ocupam algumas dezenas de MB no banco; `--limit 0` importa todos (uns 5 milhões, alguns GB).
+
 ## Atualizar
 
 ```bash

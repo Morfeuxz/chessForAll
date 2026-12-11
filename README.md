@@ -114,6 +114,8 @@ O frontend fica em http://localhost:5173 e o endpoint de saúde do servidor em h
 
 O servidor lê o `.env` da raiz sozinho. Os dados do PostgreSQL do Docker ficam no volume `postgres_data`.
 
+Os puzzles iniciais (11 xeques-mates feitos para o chessForAll) entram sozinhos quando o servidor sobe. Para importar a base aberta de puzzles do Lichess (licença CC0), rode `pnpm --filter @chessforall/server db:puzzles --lichess`: baixa uns 300 MB e guarda os 100 mil puzzles mais bem avaliados (`--limit 0` importa todos, uns 5 milhões; `--file arquivo.csv.zst` usa um arquivo já baixado).
+
 Para ter usuários e partidas de exemplo, rode `pnpm --filter @chessforall/server db:seed` (só apaga e recria os dados com id `seed-`). As partidas ficam em `/jogar/seed-game-1` a `/jogar/seed-game-10`.
 
 Para encerrar os serviços do Docker, execute `docker compose down`. Para apagar também os dados locais do banco, use `docker compose down -v`.

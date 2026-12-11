@@ -106,7 +106,7 @@ async function ratingsOf(cookie: string): Promise<RatingsResponse> {
 describe('ratings', () => {
   it('GET /api/me/ratings needs a session and starts empty', async () => {
     expect((await app.http.inject({ method: 'GET', url: '/api/me/ratings' })).statusCode).toBe(401)
-    expect(await ratingsOf(await member())).toEqual({ ratings: [] })
+    expect(await ratingsOf(await member())).toEqual({ ratings: [], puzzle: null })
   })
 
   it('a paired game between members is rated and updates both ratings', async () => {

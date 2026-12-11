@@ -51,6 +51,23 @@ Portão: MVP publicado e usado por alguém.
 | G1.6 | ChatGPT | Revisar e completar as traduções `pt-BR.json` e `en.json` | C1.6 | [ ] |
 | G1.7 | ChatGPT | Notas da versão do MVP e atualização do README | C1.11 | [ ] |
 
+## Fase 2: Comunidade
+
+Portão: puzzles, chat e amigos funcionando. O plano previa começar só com o MVP publicado; o Morfeu decidiu seguir antes e publicar depois.
+
+| # | Dono | Tarefa | Depende de | Status |
+| --- | --- | --- | --- | --- |
+| C2.1 | Claude | Puzzles no servidor: importação da base aberta do Lichess (CC0) e 11 puzzles iniciais, API e rating de puzzles | C1.8 | [x] |
+| C2.2 | Claude | Tela de puzzles em /puzzles: resolver no tabuleiro, dica, solução e rating de puzzles no perfil | C2.1 | [ ] |
+| C2.3 | Claude | Chat na partida, com filtro de palavrões e limite de mensagens | C1.6 | [ ] |
+| C2.4 | Claude | Perfil público em /@/:usuario, com ratings e partidas recentes | C1.10 | [ ] |
+| C2.5 | Claude | Amigos: pedir e aceitar amizade, lista com quem está online, desafiar um amigo | C2.4 | [ ] |
+| C2.6 | Claude | Bloquear e denunciar: o bloqueio corta chat, desafios e pareamento; denúncias guardadas para moderação | C2.3, C2.5 | [ ] |
+| G2.1 | ChatGPT | Testes extras de `parseLichessLine` e `puzzleVerdict` (promoção, linha quebrada, mate alternativo) | C2.1 | [ ] |
+| G2.2 | ChatGPT | Lista de palavras do filtro do chat (pt-BR e inglês) e testes da função de filtro | C2.3 | [ ] |
+| G2.3 | ChatGPT | Código de conduta (`CODE_OF_CONDUCT.md`) | – | [ ] |
+| G2.4 | ChatGPT | Revisar as traduções das telas da Fase 2 | C2.2 a C2.6 | [ ] |
+
 ## Revisões
 
 - Cada PR do ChatGPT é revisado pelo Claude antes do merge.

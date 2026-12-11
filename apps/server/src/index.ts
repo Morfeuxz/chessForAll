@@ -4,11 +4,14 @@ import { createDb } from './db/client.ts'
 import { databaseErrorMessage, runMigrationsWhenReady } from './db/migrations.ts'
 import { loadRootEnv } from './env.ts'
 import { connectRedisQueue } from './matchmaking/redisQueue.ts'
+import { importStarterPuzzles } from './puzzles/import.ts'
 
 loadRootEnv()
 
 const config = loadConfig()
 const database = config.databaseUrl && (await prepareDatabase(config.databaseUrl)) ? createDb(config.databaseUrl) : null
+// The starter puzzles are always there; the Lichess ones come from `pnpm db:puzzles --lichess`.
+if (database) await importStarterPuzzles(database.db)
 const matchQueue = config.redisUrl ? await openMatchQueue(config.redisUrl) : undefined
 const { http } = await buildApp(config, {
   ...(database ? { db: database.db } : {}),
