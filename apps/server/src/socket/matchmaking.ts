@@ -17,6 +17,7 @@ export function registerSeekHandlers(
   matchmaker: Matchmaker | null,
   isLastConnection: (userId: string) => boolean,
 ): void {
+  let seeking = false
   const reply = (ack: unknown, run: () => Promise<Parameters<Ack>[0]>) => {
     if (typeof ack !== 'function') return
     run().then(ack as Ack, () => (ack as Ack)(failed))
@@ -27,16 +28,23 @@ export function registerSeekHandlers(
       if (!matchmaker) return unavailable
       const pool = typeof payload === 'object' && payload !== null ? (payload as { pool?: unknown }).pool : undefined
       if (typeof pool !== 'string') return { ok: false, error: { code: 'bad_request', message: 'Invalid payload' } }
-      return matchmaker.seek(socket.data.userId, pool)
+      const result = await matchmaker.seek(socket.data.userId, pool)
+      if (result.ok) seeking = true
+      return result
     }),
   )
 
   socket.on('seek:cancel', (_payload, ack) =>
-    reply(ack, async () => (matchmaker ? matchmaker.cancel(socket.data.userId) : unavailable)),
+    reply(ack, async () => {
+      seeking = false
+      return matchmaker ? matchmaker.cancel(socket.data.userId) : unavailable
+    }),
   )
 
+  // Leaving the pool when the connection that seeks closes: the user may keep
+  // other connections open (other tabs, the presence connection of the site).
   socket.on('disconnect', () => {
     const { userId } = socket.data
-    if (matchmaker && userId !== null && isLastConnection(userId)) void matchmaker.cancel(userId).catch(() => {})
+    if (matchmaker && userId !== null && (seeking || isLastConnection(userId))) void matchmaker.cancel(userId).catch(() => {})
   })
 }

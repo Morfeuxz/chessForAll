@@ -229,3 +229,22 @@ export const chatMessages = pgTable(
   },
   (t) => [index('chat_message_game_created_idx').on(t.gameId, t.createdAt)],
 )
+
+/**
+ * Friendship between two members (task C2.5). One row per pair: `userId` asked
+ * `friendId`; `acceptedAt` is null while the request is pending.
+ */
+export const friendships = pgTable(
+  'friendship',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    friendId: text('friend_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    acceptedAt: timestamp('accepted_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.friendId] }), index('friendship_friend_id_idx').on(t.friendId)],
+)

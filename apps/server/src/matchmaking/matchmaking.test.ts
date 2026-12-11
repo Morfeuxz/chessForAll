@@ -103,18 +103,17 @@ describe('seek', () => {
     await cancel(c)
   })
 
-  it('drops a player who closed every connection', async () => {
+  it('drops a player when the seeking connection closes', async () => {
     const cookie = await guest()
     const leaving = await client(cookie)
     const otherTab = await client(cookie)
     await seek(leaving, '10+0')
     leaving.disconnect()
-    // Still connected in another tab: keeps waiting.
-    await new Promise((resolve) => setTimeout(resolve, 50))
-    otherTab.disconnect()
-
+    // The connection that sought closed: the seek ends even with another tab
+    // (or the site's presence connection) still open.
     const userId = (await app.auth!.api.getSession({ headers: new Headers({ cookie }) }))!.user.id
     await waitFor(async () => (await app.matchQueue.poolOf(userId)) === null)
+    otherTab.disconnect()
 
     const next = await client(await guest())
     let paired = false

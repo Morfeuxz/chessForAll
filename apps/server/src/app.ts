@@ -1,10 +1,14 @@
 import cors from '@fastify/cors'
 import {
+  type ChallengeEvent,
+  type ChallengeRequest,
   type ClientToServerEvents,
   type ConfigResponse,
   type CreateGameRequest,
   type CreateGameResponse,
   type ErrorResponse,
+  type FriendshipResponse,
+  type FriendsResponse,
   type GameState,
   type GamesResponse,
   type HealthResponse,
@@ -29,6 +33,7 @@ import { Matchmaker } from './matchmaking/service.ts'
 import { MemoryQueue, type MatchQueue } from './matchmaking/queue.ts'
 import { gamePgn, listGames, MAX_PAGE } from './games/history.ts'
 import { findMember, publicProfile } from './users/profile.ts'
+import { friendshipStatus, listFriends, removeFriendship, requestFriendship } from './friends/store.ts'
 import { userRatings } from './ratings/store.ts'
 import {
   getPuzzle,
@@ -113,6 +118,13 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<App>
 
   const queue = deps.matchQueue ?? new MemoryQueue()
   const connections = (userId: string) => io.sockets.adapter.rooms.get(userRoom(userId))?.size ?? 0
+  if (games && auth && deps.db) {
+    registerFriendRoutes(http, auth, deps.db, games, {
+      isOnline: (userId) => connections(userId) > 0,
+      challenge: (userId, event) => io.to(userRoom(userId)).emit('friend:challenge', event),
+    })
+  }
+
   const matchmaker = games
     ? new Matchmaker({
         queue,
@@ -186,6 +198,9 @@ function registerGameRoutes(http: FastifyInstance, auth: Auth, games: GameServic
     async (request, reply): Promise<PublicProfileResponse | ErrorResponse> => {
       const profile = await publicProfile(db, request.params.username)
       if (!profile) return reply.status(404).send(error('not_found', 'User not found'))
+      const session = await auth.api.getSession({ headers: toHeaders(request) })
+      const viewer = session && session.user.isAnonymous !== true ? session.user.id : null
+      if (viewer && viewer !== profile.user.id) profile.friendship = await friendshipStatus(db, viewer, profile.user.id)
       return profile
     },
   )
@@ -236,6 +251,89 @@ function registerGameRoutes(http: FastifyInstance, auth: Auth, games: GameServic
     if (!state) return reply.status(404).send(error('not_found', 'Game not found'))
     return state
   })
+}
+
+function registerFriendRoutes(
+  http: FastifyInstance,
+  auth: Auth,
+  db: AppDb,
+  games: GameService,
+  live: { isOnline: (userId: string) => boolean; challenge: (userId: string, event: ChallengeEvent) => void },
+) {
+  const error = (code: string, message: string): ErrorResponse => ({ error: { code, message } })
+
+  /** The signed-in member; guests and visitors get 401 (friends need an account). */
+  const memberOf = async (request: FastifyRequest) => {
+    const session = await auth.api.getSession({ headers: toHeaders(request) })
+    if (!session || session.user.isAnonymous === true) return null
+    return { id: session.user.id, username: session.user.displayUsername ?? session.user.username ?? session.user.name }
+  }
+  const needAccount = error('unauthorized', 'Create an account to have friends')
+
+  /** The other member, or an error answer. */
+  const otherOf = async (me: { id: string }, username: string) => {
+    const other = await findMember(db, username)
+    if (!other) return { fail: [404, error('not_found', 'User not found')] as const }
+    if (other.id === me.id) return { fail: [400, error('bad_request', 'You cannot befriend yourself')] as const }
+    return { other }
+  }
+
+  http.get('/api/friends', async (request, reply): Promise<FriendsResponse | ErrorResponse> => {
+    const me = await memberOf(request)
+    if (!me) return reply.status(401).send(needAccount)
+    return listFriends(db, me.id, live.isOnline)
+  })
+
+  http.post<{ Params: { username: string } }>(
+    '/api/friends/:username',
+    async (request, reply): Promise<FriendshipResponse | ErrorResponse> => {
+      const me = await memberOf(request)
+      if (!me) return reply.status(401).send(needAccount)
+      const found = await otherOf(me, request.params.username)
+      if (found.fail) return reply.status(found.fail[0]).send(found.fail[1])
+      return { status: await requestFriendship(db, me.id, found.other.id) }
+    },
+  )
+
+  http.delete<{ Params: { username: string } }>(
+    '/api/friends/:username',
+    async (request, reply): Promise<FriendshipResponse | ErrorResponse> => {
+      const me = await memberOf(request)
+      if (!me) return reply.status(401).send(needAccount)
+      const found = await otherOf(me, request.params.username)
+      if (found.fail) return reply.status(found.fail[0]).send(found.fail[1])
+      await removeFriendship(db, me.id, found.other.id)
+      return { status: 'none' }
+    },
+  )
+
+  http.post<{ Params: { username: string } }>(
+    '/api/friends/:username/challenge',
+    async (request, reply): Promise<CreateGameResponse | ErrorResponse> => {
+      const me = await memberOf(request)
+      if (!me) return reply.status(401).send(needAccount)
+      const found = await otherOf(me, request.params.username)
+      if (found.fail) return reply.status(found.fail[0]).send(found.fail[1])
+      const body = request.body as Partial<ChallengeRequest> | undefined
+      const timeControl = body?.timeControl
+      const color = body?.color
+      if (
+        !timeControl ||
+        typeof timeControl !== 'object' ||
+        !isValidTimeControl(timeControl) ||
+        (color !== 'white' && color !== 'black' && color !== 'random')
+      ) {
+        return reply.status(400).send(error('bad_request', 'Invalid time control or color'))
+      }
+      if ((await friendshipStatus(db, me.id, found.other.id)) !== 'friends') {
+        return reply.status(403).send(error('not_friends', 'You can only challenge friends'))
+      }
+      const tc = { initialSeconds: timeControl.initialSeconds, incrementSeconds: timeControl.incrementSeconds }
+      const id = await games.create(me.id, { timeControl: tc, color })
+      live.challenge(found.other.id, { gameId: id, from: { id: me.id, username: me.username }, timeControl: tc })
+      return reply.status(201).send({ id })
+    },
+  )
 }
 
 function registerPuzzleRoutes(http: FastifyInstance, auth: Auth, db: AppDb) {

@@ -1,4 +1,5 @@
 import type { ChatMessage, ChatSendPayload } from './chat.ts'
+import type { ChallengeEvent } from './friends.ts'
 import type { ClockState, Color, GameResult, GameState, GameStatus } from './game.ts'
 
 /**
@@ -114,4 +115,6 @@ export interface ServerToClientEvents {
   'seek:matched': (event: SeekMatchedEvent) => void
   /** Sent to every connection of both players of the game. */
   'chat:message': (message: ChatMessage) => void
+  /** A friend challenged this user (every connection of the user gets it). */
+  'friend:challenge': (event: ChallengeEvent) => void
 }

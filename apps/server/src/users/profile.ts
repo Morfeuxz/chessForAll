@@ -40,5 +40,6 @@ export async function publicProfile(db: AppDb, username: string): Promise<Public
     ratings: await userRatings(db, id),
     puzzle: puzzle ? toPuzzleRatingInfo(puzzle) : null,
     stats: { games, wins, losses: games - wins - draws, draws },
+    friendship: null,
   }
 }
