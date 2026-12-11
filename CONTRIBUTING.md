@@ -9,17 +9,14 @@ Toda contribuição deve ajudar a manter o projeto acessível, seguro e aberto �
 
 ## Rodando o projeto
 
-Por enquanto, apenas o frontend pode ser executado localmente:
+Pré-requisitos: Node.js 22.18 ou mais novo e pnpm. Da raiz do repositório:
 
 ```bash
-cd apps/web
 pnpm install
-pnpm dev
+pnpm dev        # frontend em http://localhost:5173 e servidor em http://127.0.0.1:3000
 ```
 
-Siga o endereço exibido pelo Vite no terminal para abrir a aplicação no navegador.
-
-> **Atenção:** esta seção é provisória. Quando o monorepo pnpm for configurado na raiz, os comandos de instalação e execução serão atualizados para refletir o workspace completo.
+Antes de abrir um PR, rode o mesmo que o CI: `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build`.
 
 ## Fluxo de contribuição
 
