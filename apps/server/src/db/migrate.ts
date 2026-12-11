@@ -1,9 +1,7 @@
 // Applies the SQL migrations in ./drizzle to the database in DATABASE_URL.
-// Usage: pnpm --filter @chessforall/server db:migrate
-import { drizzle } from 'drizzle-orm/postgres-js'
-import { migrate } from 'drizzle-orm/postgres-js/migrator'
-import postgres from 'postgres'
+// Usage: pnpm --filter @chessforall/server db:migrate (the server also runs them on startup)
 import { loadRootEnv } from '../env.ts'
+import { databaseErrorMessage, runMigrations } from './migrations.ts'
 
 loadRootEnv()
 
@@ -13,10 +11,10 @@ if (!url) {
   process.exit(1)
 }
 
-const client = postgres(url, { max: 1 })
 try {
-  await migrate(drizzle(client), { migrationsFolder: new URL('../../drizzle', import.meta.url).pathname })
+  await runMigrations(url)
   console.log('Migrations applied.')
-} finally {
-  await client.end()
+} catch (error) {
+  console.error(`Could not migrate the database: ${databaseErrorMessage(error)}`)
+  process.exit(1)
 }

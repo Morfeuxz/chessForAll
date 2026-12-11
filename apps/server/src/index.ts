@@ -1,13 +1,14 @@
 import { buildApp } from './app.ts'
 import { loadConfig } from './config.ts'
 import { createDb } from './db/client.ts'
+import { databaseErrorMessage, runMigrations } from './db/migrations.ts'
 import { loadRootEnv } from './env.ts'
 import { connectRedisQueue } from './matchmaking/redisQueue.ts'
 
 loadRootEnv()
 
 const config = loadConfig()
-const database = config.databaseUrl ? createDb(config.databaseUrl) : null
+const database = config.databaseUrl && (await prepareDatabase(config.databaseUrl)) ? createDb(config.databaseUrl) : null
 const matchQueue = config.redisUrl ? await openMatchQueue(config.redisUrl) : undefined
 const { http } = await buildApp(config, {
   ...(database ? { db: database.db } : {}),
@@ -19,6 +20,22 @@ else if (!matchQueue) http.log.warn(`Redis is not reachable at ${config.redisUrl
 http.addHook('onClose', async () => {
   await database?.close()
 })
+
+/** Applies pending migrations; without a reachable database the server starts without accounts. */
+async function prepareDatabase(url: string): Promise<boolean> {
+  try {
+    await runMigrations(url)
+    return true
+  } catch (error) {
+    const reason = databaseErrorMessage(error)
+    if (config.isProduction) throw error
+    console.error(
+      `\nCould not use the database in DATABASE_URL (${reason}).\n` +
+        'Starting without accounts and online games. See "Rodando localmente" in the README.\n',
+    )
+    return false
+  }
+}
 
 async function openMatchQueue(url: string) {
   try {
