@@ -5,3 +5,8 @@ packages:
 # Só instala versões publicadas há pelo menos 1 dia (proteção contra pacotes maliciosos).
 # É o padrão das versões novas do pnpm; fica explícito para todos resolverem igual.
 minimumReleaseAge: 1440
+
+# Pacotes que podem rodar scripts de instalação (o pnpm bloqueia o resto por segurança).
+# esbuild baixa o binário certo para o sistema; é usado pelo Vite e pelo drizzle-kit.
+allowBuilds:
+  esbuild: true
