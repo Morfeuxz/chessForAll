@@ -16,6 +16,8 @@ import { newGameId } from '../games/ids.ts'
 export interface ChatDeps {
   db: AppDb
   games: Pick<GameService, 'getState'>
+  /** Whether these two may chat (not when one blocked the other). */
+  canChat?: (a: string, b: string) => Promise<boolean>
   /** Delivers a message to every connection of these users. */
   notify: (userIds: string[], message: ChatMessage) => void
   now?: () => number
@@ -48,6 +50,7 @@ export class ChatService {
     const player = players.find((p) => p.id === userId)
     if (!player) return fail('unauthorized', 'Only the players can chat')
     if (player.isGuest) return fail('unauthorized', 'Guests cannot chat; create an account')
+    if (!(await this.#allowed(players))) return fail('unauthorized', 'The chat is off between these players')
 
     const now = (this.#deps.now ?? Date.now)()
     const key = `${player.id}:${gameId}`
@@ -84,6 +87,7 @@ export class ChatService {
     const players = await this.#players(gameId)
     if (!players) return fail('not_found', 'Game not found')
     if (!players.some((p) => p.id === userId)) return fail('unauthorized', 'Only the players can read the chat')
+    if (!(await this.#allowed(players))) return { ok: true, data: [] }
     const rows = await this.#deps.db
       .select()
       .from(schema.chatMessages)
@@ -102,6 +106,11 @@ export class ChatService {
         at: row.createdAt.getTime(),
       })),
     }
+  }
+
+  async #allowed(players: PlayerInfo[]): Promise<boolean> {
+    const [a, b] = players
+    return !a || !b || !this.#deps.canChat || this.#deps.canChat(a.id, b.id)
   }
 
   /** Drops rate-limit entries nobody needs any more, so the map does not grow forever. */

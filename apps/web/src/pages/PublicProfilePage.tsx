@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 import { Button, Card, Container } from '../components/ui'
 import { FriendButton } from '../features/friends/FriendButton'
+import { BlockButton } from '../features/moderation/BlockButton'
+import { ReportDialog } from '../features/moderation/ReportDialog'
 import { GameHistory } from '../features/history/GameHistory'
 import { RatingGrid } from '../features/ratings/RatingCards'
 
@@ -66,11 +68,7 @@ export function PublicProfilePage() {
             <h1 className="text-2xl font-extrabold">{name}</h1>
             <p className="text-sm text-text-muted">{t('publicProfile.since', { date: since })}</p>
           </div>
-          {profile.friendship && (
-            <div className="ml-auto">
-              <FriendButton username={profile.user.username} initial={profile.friendship} />
-            </div>
-          )}
+          {profile.friendship && <MemberActions profile={profile} />}
         </div>
 
         <RatingGrid ratings={profile.ratings} puzzle={profile.puzzle} />
@@ -94,5 +92,39 @@ export function PublicProfilePage() {
         </section>
       </Card>
     </Container>
+  )
+}
+
+/** Friendship, block and report, for a signed-in member looking at someone else. */
+function MemberActions({ profile }: { profile: PublicProfileResponse }) {
+  const { t } = useTranslation()
+  const [blocked, setBlocked] = useState(profile.blocked)
+  // Blocking ends the friendship; after that it starts again from nothing.
+  const [blockChanges, setBlockChanges] = useState(0)
+  const [reporting, setReporting] = useState(false)
+  const { username } = profile.user
+
+  return (
+    <div className="ml-auto flex flex-col items-end gap-1">
+      {blocked ? (
+        <span className="rounded-full bg-surface-muted px-3 py-1 text-sm font-semibold">{t('block.blocked')}</span>
+      ) : (
+        <FriendButton key={blockChanges} username={username} initial={blockChanges ? 'none' : (profile.friendship ?? 'none')} />
+      )}
+      <div className="flex gap-1">
+        <BlockButton
+          username={username}
+          initial={profile.blocked}
+          onChange={(next) => {
+            setBlocked(next)
+            setBlockChanges((n) => n + 1)
+          }}
+        />
+        <Button size="sm" variant="ghost" onClick={() => setReporting(true)}>
+          {t('report.open')}
+        </Button>
+      </div>
+      {reporting && <ReportDialog username={username} onClose={() => setReporting(false)} />}
+    </div>
   )
 }

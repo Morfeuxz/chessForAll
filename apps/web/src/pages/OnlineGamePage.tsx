@@ -8,6 +8,7 @@ import { useCurrentUser } from '../features/auth/session'
 import { MoveList } from '../features/game-ui/MoveList'
 import { ChessBoard } from '../features/local-game/ChessBoard'
 import { type ClockSnapshot, displayedMs, formatClock } from '../features/online/clock'
+import { ReportDialog } from '../features/moderation/ReportDialog'
 import { GameChat } from '../features/online/GameChat'
 import { useOnlineGame } from '../features/online/useOnlineGame'
 
@@ -20,6 +21,7 @@ export function OnlineGamePage() {
   const { state, myColor } = game
   const [flipped, setFlipped] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [reporting, setReporting] = useState(false)
 
   useEffect(() => {
     document.title = `${t('online.title')} · chessForAll`
@@ -42,6 +44,7 @@ export function OnlineGamePage() {
 
   const bottom: Color = (myColor ?? 'white') === 'white' ? (flipped ? 'black' : 'white') : flipped ? 'white' : 'black'
   const top: Color = bottom === 'white' ? 'black' : 'white'
+  const opponent = myColor === null ? null : state[myColor === 'white' ? 'black' : 'white']
   const link = `${window.location.origin}/jogar/${state.id}`
   const seatFree = state.status === 'waiting' && myColor === null
   const canAbort = myColor !== null && (state.status === 'waiting' || (state.status === 'started' && state.moves.length < 2))
@@ -139,6 +142,14 @@ export function OnlineGamePage() {
               {t('game.actions.flip')}
             </Button>
           </div>
+          {opponent && !opponent.isGuest && user && !user.isGuest && (
+            <button type="button" className="self-start text-xs text-text-muted hover:underline" onClick={() => setReporting(true)}>
+              {t('report.opponent', { name: opponent.username })}
+            </button>
+          )}
+          {reporting && opponent && (
+            <ReportDialog username={opponent.username} gameId={state.id} onClose={() => setReporting(false)} />
+          )}
           {game.over && (
             <div className="grid grid-cols-2 gap-2">
               <Button to={`/analisar/${state.id}`} size="sm" variant="secondary">

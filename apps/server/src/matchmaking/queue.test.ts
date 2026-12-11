@@ -37,6 +37,16 @@ describe.each(queues)('%s', (_name, make) => {
     expect(await queue.poolOf('b')).toBeNull()
   })
 
+  it('wait puts a user at the back without pairing', async () => {
+    const queue = await fresh()
+    expect(await queue.seek('5+0', 'a')).toBeNull()
+    await queue.wait('5+0', 'b')
+    await queue.wait('5+0', 'a')
+    expect(await queue.poolOf('b')).toBe('5+0')
+    expect(await queue.seek('5+0', 'c')).toBe('b')
+    expect(await queue.seek('5+0', 'd')).toBe('a')
+  })
+
   it('pairs only within the same pool', async () => {
     const queue = await fresh()
     expect(await queue.seek('1+0', 'a')).toBeNull()
