@@ -23,7 +23,7 @@ describe('classifyMove', () => {
   })
 
   it('evaluates the same loss from Black’s point of view', () => {
-    expect(classifyMove({ cp: -100 }, { cp: -130 }, 'black')).toBe('good')
+    expect(classifyMove({ cp: -100 }, { cp: -70 }, 'black')).toBe('good')
   })
 
   it('classifies letting a forced mate escape as a blunder', () => {
