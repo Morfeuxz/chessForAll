@@ -1,10 +1,11 @@
-import { CHAT_MAX_LENGTH, STANDARD_START_FEN } from '@chessforall/shared'
+import { CHAT_MAX_LENGTH, CLASS_REVIEW_MAX_LENGTH, STANDARD_START_FEN } from '@chessforall/shared'
 import { validateFen } from 'chess.js'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 import { Button, Card, Container } from '../components/ui'
 import { useCurrentUser } from '../features/auth/session'
+import { reviewClass } from '../features/classes/api'
 import { useClassroom } from '../features/classes/useClassroom'
 import { ChessBoard } from '../features/local-game/ChessBoard'
 import { ReportDialog } from '../features/moderation/ReportDialog'
@@ -30,8 +31,9 @@ function Room({ classId, username }: { classId: string; username: string | null 
     return (
       <Container className="py-10 sm:py-16">
         <Card className="mx-auto flex max-w-xl flex-col gap-3 text-center">
-          <h1 className="text-2xl font-extrabold">{t('classes.cannotEnter')}</h1>
+          <h1 className="text-2xl font-extrabold">{key === 'ended' ? t('classes.endedTitle') : t('classes.cannotEnter')}</h1>
           <p className="text-text-muted">{t(`classes.refused.${key}`, { defaultValue: t('classes.refused.other') })}</p>
+          {key === 'ended' && state && !room.teacher && <ReviewForm classId={classId} />}
           <div className="flex justify-center gap-2">
             {key === 'needs_birth_year' && <Button to="/perfil">{t('classes.goProfile')}</Button>}
             {key === 'unauthorized' && <Button to="/entrar">{t('auth.signIn.title')}</Button>}
@@ -211,5 +213,57 @@ function ClassChat({ messages, send }: { messages: { id: string; username: strin
       </form>
       {error && <p role="alert" className="text-red-600 dark:text-red-400">{error}</p>}
     </section>
+  )
+}
+
+/** After the class ends, a student rates it from 1 to 5, with an optional comment. */
+function ReviewForm({ classId }: { classId: string }) {
+  const { t } = useTranslation()
+  const [rating, setRating] = useState(0)
+  const [comment, setComment] = useState('')
+  const [result, setResult] = useState<'sent' | 'failed' | null>(null)
+
+  async function submit(event: FormEvent) {
+    event.preventDefault()
+    if (rating < 1) return
+    const error = await reviewClass(classId, { rating, ...(comment.trim() ? { comment } : {}) })
+    setResult(error ? 'failed' : 'sent')
+  }
+
+  if (result === 'sent') return <p className="text-sm text-primary">{t('classes.review.thanks')}</p>
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-2 text-left text-sm">
+      <fieldset className="flex flex-col items-center gap-1">
+        <legend className="mb-1 w-full text-center font-semibold">{t('classes.review.title')}</legend>
+        <div className="flex gap-1">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <label key={n} className="cursor-pointer text-2xl" title={t('classes.review.stars', { count: n })}>
+              <input type="radio" name="rating" value={n} checked={rating === n} onChange={() => setRating(n)} className="sr-only" />
+              <span aria-hidden="true" className={n <= rating ? 'text-amber-500' : 'text-text-muted'}>
+                ★
+              </span>
+              <span className="sr-only">{t('classes.review.stars', { count: n })}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <textarea
+        value={comment}
+        onChange={(e) => setComment(e.target.value)}
+        maxLength={CLASS_REVIEW_MAX_LENGTH}
+        rows={3}
+        aria-label={t('classes.review.commentLabel')}
+        placeholder={t('classes.review.commentPlaceholder')}
+        className="rounded-md border border-border bg-surface px-3 py-2"
+      />
+      {result === 'failed' && (
+        <p role="alert" className="text-red-600 dark:text-red-400">
+          {t('classes.review.failed')}
+        </p>
+      )}
+      <Button type="submit" size="sm" disabled={rating < 1}>
+        {t('classes.review.send')}
+      </Button>
+    </form>
   )
 }

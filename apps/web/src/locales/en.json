@@ -488,7 +488,7 @@
   },
   "teachers": {
     "title": "Volunteer teachers",
-    "intro": "Players who teach for free. Live classes are coming; for now, meet who will teach.",
+    "intro": "Players who teach for free, live. See the scheduled classes and the hours each one has given.",
     "none": "No approved teachers yet.",
     "unavailable": "Could not load the list right now.",
     "becomeTitle": "Want to teach?",
@@ -525,7 +525,17 @@
     "cancel": "Cancel",
     "badge": "Volunteer teacher",
     "since": "since {{date}}",
-    "seeClasses": "See live classes"
+    "seeClasses": "See live classes",
+    "stats": {
+      "classes_one": "{{count}} class",
+      "classes_other": "{{count}} classes",
+      "hours": "{{hours}} h taught",
+      "noReviews": "no reviews",
+      "ratingTitle": "Average of the students' reviews",
+      "reviews_one": "{{count}} review",
+      "reviews_other": "{{count}} reviews"
+    },
+    "reviewsTitle": "What students said"
   },
   "age": {
     "title": "Birth year",
@@ -572,7 +582,7 @@
     "invitedPlaceholder": "Usernames separated by commas",
     "start": "Start the class",
     "problem": {
-      "bad_request": "Check the title (3 to 80 characters).",
+      "bad_request": "Check the title (3 to 80 characters) and, when scheduling, the date (up to 60 days) and the length.",
       "not_found": "Some invited member does not exist. Check the names.",
       "forbidden": "Only approved teachers open classes.",
       "failed": "Could not open the class right now."
@@ -588,7 +598,8 @@
       "forbidden": "You cannot join this class.",
       "not_found": "The class does not exist or is over.",
       "ended": "The class is over. Thanks for joining!",
-      "other": "Try again later."
+      "other": "Try again later.",
+      "not_started": "The class has not started yet. Come back at the scheduled time."
     },
     "goProfile": "Go to profile",
     "backToList": "See classes",
@@ -617,6 +628,39 @@
     "chat": "Class chat",
     "chatEmpty": "Nobody wrote yet.",
     "chatLabel": "Message",
-    "chatPlaceholder": "Write to the group"
+    "chatPlaceholder": "Write to the group",
+    "liveNow": "Live now",
+    "coming": "Coming classes",
+    "noneComing": "No classes scheduled yet.",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "scheduledBy_one": "with {{teacher}} · {{count}} signed up",
+    "scheduledBy_other": "with {{teacher}} · {{count}} signed up",
+    "scheduledBy_zero": "with {{teacher}} · nobody signed up yet",
+    "startNow": "Open the room now",
+    "signUp": "Sign me up",
+    "cancelSignup": "Cancel sign-up",
+    "signedUp": "You are signed up",
+    "signInToSignUp": "Sign in to sign up",
+    "whenLabel": "When",
+    "when": {
+      "now": "Start now",
+      "later": "Schedule for later"
+    },
+    "startsAtLabel": "Date and time (your time zone)",
+    "durationLabel": "Length",
+    "schedule": "Schedule class",
+    "scheduled": "Class scheduled! It shows under \"Coming classes\".",
+    "review": {
+      "title": "How was the class?",
+      "stars_one": "{{count}} star",
+      "stars_other": "{{count}} stars",
+      "commentLabel": "Comment",
+      "commentPlaceholder": "Optional: tell what helped (up to 300 characters)",
+      "send": "Send review",
+      "thanks": "Thanks for the review!",
+      "failed": "Could not send the review right now."
+    },
+    "endedTitle": "The class is over"
   }
 }

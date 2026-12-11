@@ -1,11 +1,13 @@
 import type {
+  ClassReview,
+  TeacherStats,
   TeacherApplication,
   TeacherApplicationRequest,
   TeacherInfo,
   TeacherLanguage,
   TeacherStatus,
 } from '@chessforall/shared'
-import { and, asc, eq } from 'drizzle-orm'
+import { and, asc, avg, count, desc, eq, isNotNull, sql } from 'drizzle-orm'
 import type { AppDb } from '../auth.ts'
 import * as schema from '../db/schema.ts'
 
@@ -70,7 +72,12 @@ export async function teacherOf(db: AppDb, userId: string): Promise<Omit<Teacher
     .from(schema.teachers)
     .where(and(eq(schema.teachers.userId, userId), eq(schema.teachers.status, 'approved')))
   if (!row) return null
-  return { bio: row.bio, languages: row.languages as TeacherLanguage[], since: (row.decidedAt ?? row.createdAt).toISOString() }
+  return {
+    bio: row.bio,
+    languages: row.languages as TeacherLanguage[],
+    since: (row.decidedAt ?? row.createdAt).toISOString(),
+    stats: await teacherStats(db, userId),
+  }
 }
 
 /** Approved teachers, oldest first. */
@@ -81,12 +88,15 @@ export async function listTeachers(db: AppDb): Promise<TeacherInfo[]> {
     .innerJoin(schema.users, eq(schema.users.id, schema.teachers.userId))
     .where(eq(schema.teachers.status, 'approved'))
     .orderBy(asc(schema.teachers.decidedAt))
-  return rows.map(({ teacher, user }) => ({
-    username: user.displayUsername ?? user.username ?? user.name,
-    bio: teacher.bio,
-    languages: teacher.languages as TeacherLanguage[],
-    since: (teacher.decidedAt ?? teacher.createdAt).toISOString(),
-  }))
+  return Promise.all(
+    rows.map(async ({ teacher, user }) => ({
+      username: user.displayUsername ?? user.username ?? user.name,
+      bio: teacher.bio,
+      languages: teacher.languages as TeacherLanguage[],
+      since: (teacher.decidedAt ?? teacher.createdAt).toISOString(),
+      stats: await teacherStats(db, teacher.userId),
+    })),
+  )
 }
 
 /** Applications with the member's name, for the moderators' command line. */
@@ -104,4 +114,41 @@ export async function listApplications(db: AppDb, status: TeacherStatus) {
     .innerJoin(schema.users, eq(schema.users.id, schema.teachers.userId))
     .where(eq(schema.teachers.status, status))
     .orderBy(asc(schema.teachers.createdAt))
+}
+
+/** Hours count at most this much per class, so a room left open does not inflate them. */
+const MAX_HOURS_PER_CLASS = 4
+
+/** Classes given, hours taught and the average review. */
+export async function teacherStats(db: AppDb, userId: string): Promise<TeacherStats> {
+  const [given] = await db
+    .select({
+      classes: count(),
+      seconds: sql<number>`coalesce(sum(least(extract(epoch from ${schema.classes.endedAt} - ${schema.classes.startedAt}), ${MAX_HOURS_PER_CLASS * 3600})), 0)`.mapWith(Number),
+    })
+    .from(schema.classes)
+    .where(and(eq(schema.classes.teacherId, userId), eq(schema.classes.status, 'ended'), isNotNull(schema.classes.startedAt)))
+  const [reviews] = await db
+    .select({ n: count(), average: avg(schema.classReviews.rating) })
+    .from(schema.classReviews)
+    .where(eq(schema.classReviews.teacherId, userId))
+  const n = reviews?.n ?? 0
+  return {
+    classes: given?.classes ?? 0,
+    hours: Math.round(((given?.seconds ?? 0) / 3600) * 10) / 10,
+    rating: n > 0 ? Math.round(Number(reviews!.average) * 10) / 10 : null,
+    reviews: n,
+  }
+}
+
+/** The latest reviews of a teacher. */
+export async function teacherReviews(db: AppDb, userId: string, limit = 20): Promise<ClassReview[]> {
+  const rows = await db
+    .select({ r: schema.classReviews, title: schema.classes.title })
+    .from(schema.classReviews)
+    .innerJoin(schema.classes, eq(schema.classes.id, schema.classReviews.classId))
+    .where(eq(schema.classReviews.teacherId, userId))
+    .orderBy(desc(schema.classReviews.createdAt))
+    .limit(limit)
+  return rows.map(({ r, title }) => ({ rating: r.rating, comment: r.comment, createdAt: r.createdAt.toISOString(), classTitle: title }))
 }

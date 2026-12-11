@@ -3,6 +3,11 @@ import {
   CHAT_RATE_LIMIT,
   CHAT_RATE_WINDOW_MS,
   CLASS_CHAT_HISTORY,
+  CLASS_MAX_DAYS_AHEAD,
+  CLASS_MAX_MINUTES,
+  CLASS_MIN_MINUTES,
+  CLASS_REVIEW_MAX_LENGTH,
+  type ClassReviewRequest,
   CLASS_MAX_INVITES,
   CLASS_TITLE_MAX_LENGTH,
   CLASS_VISIBILITIES,
@@ -17,7 +22,7 @@ import {
   cleanChatText,
 } from '@chessforall/shared'
 import { Chess, validateFen } from 'chess.js'
-import { and, desc, eq, inArray } from 'drizzle-orm'
+import { and, asc, count, desc, eq, gt, inArray, or } from 'drizzle-orm'
 import type { AppDb } from '../auth.ts'
 import * as schema from '../db/schema.ts'
 import { newGameId } from '../games/ids.ts'
@@ -40,6 +45,8 @@ interface LiveClass {
   visibility: ClassVisibility
   teacher: Member
   createdAt: Date
+  startsAt: Date | null
+  durationMinutes: number | null
   invited: Set<string>
   removed: Set<string>
   chess: Chess
@@ -119,6 +126,8 @@ export class ClassroomService {
       visibility: row.visibility as ClassVisibility,
       teacher,
       createdAt: row.createdAt,
+      startsAt: row.startsAt,
+      durationMinutes: row.durationMinutes,
       invited: new Set(row.invited),
       removed: new Set(row.removed),
       chess: new Chess(row.fen),
@@ -141,6 +150,10 @@ export class ClassroomService {
       status: 'live',
       createdAt: live.createdAt.toISOString(),
       present: live.present.size,
+      startsAt: live.startsAt?.toISOString() ?? null,
+      durationMinutes: live.durationMinutes,
+      signups: 0,
+      signedUp: false,
     }
   }
 
@@ -194,6 +207,19 @@ export class ClassroomService {
       const known = new Set(found.map((f) => f.username))
       return fail('not_found', `Unknown members: ${lower.filter((n) => !known.has(n)).join(', ')}`)
     }
+    let startsAt: Date | null = null
+    let durationMinutes: number | null = null
+    if (request.startsAt !== undefined) {
+      startsAt = typeof request.startsAt === 'string' ? new Date(request.startsAt) : new Date(Number.NaN)
+      const ahead = startsAt.getTime() - this.#now()
+      if (Number.isNaN(ahead) || ahead < 0 || ahead > CLASS_MAX_DAYS_AHEAD * 24 * 60 * 60 * 1000) {
+        return fail('bad_request', `startsAt must be in the next ${CLASS_MAX_DAYS_AHEAD} days`)
+      }
+      durationMinutes = request.durationMinutes ?? 60
+      if (!Number.isInteger(durationMinutes) || durationMinutes < CLASS_MIN_MINUTES || durationMinutes > CLASS_MAX_MINUTES) {
+        return fail('bad_request', `durationMinutes must be from ${CLASS_MIN_MINUTES} to ${CLASS_MAX_MINUTES}`)
+      }
+    }
     const id = newGameId()
     await this.#deps.db.insert(schema.classes).values({
       id,
@@ -201,38 +227,136 @@ export class ClassroomService {
       title,
       visibility,
       invited: found.map((f) => f.id),
+      status: startsAt ? 'scheduled' : 'live',
+      startsAt,
+      durationMinutes,
+      startedAt: startsAt ? null : new Date(this.#now()),
     })
     await this.#log(id, teacher.id, 'create', { title, visibility, invited: found.map((f) => f.username) })
     return ok({ id })
   }
 
-  /** Live classes this user can see: open ones, plus closed ones they teach or were invited to. */
+  /**
+   * Live classes and the coming scheduled ones this user can see: open ones,
+   * plus closed ones they teach or were invited to. Live first, then by start.
+   */
   async list(userId: string | null): Promise<ClassInfo[]> {
+    const recent = new Date(this.#now() - 6 * 60 * 60 * 1000)
     const rows = await this.#deps.db
       .select({ c: schema.classes, teacher: schema.users })
       .from(schema.classes)
       .innerJoin(schema.users, eq(schema.users.id, schema.classes.teacherId))
-      .where(eq(schema.classes.status, 'live'))
-      .orderBy(desc(schema.classes.createdAt))
+      .where(or(eq(schema.classes.status, 'live'), and(eq(schema.classes.status, 'scheduled'), gt(schema.classes.startsAt, recent))))
+      .orderBy(desc(schema.classes.status), asc(schema.classes.startsAt), desc(schema.classes.createdAt))
       .limit(100)
-    return rows
-      .filter(({ c }) => c.visibility === 'open' || (userId !== null && (c.teacherId === userId || c.invited.includes(userId))))
-      .map(({ c, teacher }) => ({
-        id: c.id,
-        title: c.title,
-        teacher: teacher.displayUsername ?? teacher.username ?? teacher.name,
-        visibility: c.visibility as ClassVisibility,
-        status: 'live' as const,
-        createdAt: c.createdAt.toISOString(),
-        present: this.#live.get(c.id)?.present.size ?? 0,
-      }))
+    const visible = rows.filter(
+      ({ c }) => c.visibility === 'open' || (userId !== null && (c.teacherId === userId || c.invited.includes(userId))),
+    )
+    const ids = visible.map(({ c }) => c.id)
+    const counts = ids.length
+      ? await this.#deps.db
+          .select({ classId: schema.classSignups.classId, n: count() })
+          .from(schema.classSignups)
+          .where(inArray(schema.classSignups.classId, ids))
+          .groupBy(schema.classSignups.classId)
+      : []
+    const mine = ids.length && userId
+      ? await this.#deps.db
+          .select({ classId: schema.classSignups.classId })
+          .from(schema.classSignups)
+          .where(and(inArray(schema.classSignups.classId, ids), eq(schema.classSignups.userId, userId)))
+      : []
+    const countOf = new Map(counts.map((c) => [c.classId, c.n]))
+    const signed = new Set(mine.map((m) => m.classId))
+    return visible.map(({ c, teacher }) => ({
+      id: c.id,
+      title: c.title,
+      teacher: teacher.displayUsername ?? teacher.username ?? teacher.name,
+      visibility: c.visibility as ClassVisibility,
+      status: c.status as ClassInfo['status'],
+      createdAt: c.createdAt.toISOString(),
+      present: this.#live.get(c.id)?.present.size ?? 0,
+      startsAt: c.startsAt?.toISOString() ?? null,
+      durationMinutes: c.durationMinutes,
+      signups: countOf.get(c.id) ?? 0,
+      signedUp: signed.has(c.id),
+    }))
+  }
+
+  async #row(classId: unknown) {
+    if (typeof classId !== 'string' || !/^[A-Za-z0-9_-]{1,32}$/.test(classId)) return null
+    const [row] = await this.#deps.db.select().from(schema.classes).where(eq(schema.classes.id, classId))
+    return row ?? null
+  }
+
+  /** Signs up for a scheduled open class (closed classes already have their invited list). */
+  async signUp(classId: string, userId: string | null, signUp: boolean): Promise<ClassResult> {
+    const member = await this.#member(userId)
+    if (!member) return fail('unauthorized', 'Classes need an account')
+    const row = await this.#row(classId)
+    if (!row || row.status === 'ended') return fail('not_found', 'Class not found or already over')
+    if (!signUp) {
+      await this.#deps.db
+        .delete(schema.classSignups)
+        .where(and(eq(schema.classSignups.classId, row.id), eq(schema.classSignups.userId, member.id)))
+      return ok(undefined)
+    }
+    if (row.teacherId === member.id) return fail('bad_request', 'You teach this class')
+    if (row.removed.includes(member.id)) return fail('removed', 'The teacher removed you from this class')
+    const access = classAccess(await ageGroupOf(this.#deps.db, member.id), row.visibility as ClassVisibility)
+    if (access !== 'ok') return fail(access, 'You cannot join this class')
+    if (row.visibility === 'closed' && !row.invited.includes(member.id)) return fail('not_invited', 'This class is for invited students')
+    await this.#deps.db.insert(schema.classSignups).values({ classId: row.id, userId: member.id }).onConflictDoNothing()
+    return ok(undefined)
+  }
+
+  /** The teacher opens the room of a scheduled class. */
+  async start(classId: string, userId: string | null): Promise<ClassResult> {
+    const row = await this.#row(classId)
+    if (!row) return fail('not_found', 'Class not found')
+    if (row.teacherId !== userId) return fail('forbidden', 'Only the teacher can do this')
+    if (row.status !== 'scheduled') return fail('bad_request', 'The class is not scheduled')
+    await this.#deps.db
+      .update(schema.classes)
+      .set({ status: 'live', startedAt: new Date(this.#now()), updatedAt: new Date() })
+      .where(eq(schema.classes.id, row.id))
+    await this.#log(row.id, userId, 'start')
+    return ok(undefined)
+  }
+
+  /** A student who was in an ended class rates it (once; a new review replaces the old one). */
+  async review(classId: string, userId: string | null, request: Partial<ClassReviewRequest>): Promise<ClassResult> {
+    const member = await this.#member(userId)
+    if (!member) return fail('unauthorized', 'Classes need an account')
+    const row = await this.#row(classId)
+    if (!row) return fail('not_found', 'Class not found')
+    if (row.teacherId === member.id) return fail('forbidden', 'Teachers do not review their own class')
+    if (row.status !== 'ended') return fail('bad_request', 'Review the class after it ends')
+    if (!(await this.tookPart(row.id, member.id))) return fail('forbidden', 'Only students who were in the class review it')
+    const rating = request.rating
+    if (!Number.isInteger(rating) || rating! < 1 || rating! > 5) return fail('bad_request', 'rating must be 1 to 5')
+    const raw = typeof request.comment === 'string' ? request.comment.replace(/\s+/g, ' ').trim() : ''
+    if (raw.length > CLASS_REVIEW_MAX_LENGTH) return fail('bad_request', `comment must have up to ${CLASS_REVIEW_MAX_LENGTH} characters`)
+    const values = { classId: row.id, userId: member.id, teacherId: row.teacherId, rating: rating!, comment: censorChat(raw) }
+    await this.#deps.db
+      .insert(schema.classReviews)
+      .values(values)
+      .onConflictDoUpdate({
+        target: [schema.classReviews.classId, schema.classReviews.userId],
+        set: { rating: values.rating, comment: values.comment, createdAt: new Date() },
+      })
+    return ok(undefined)
   }
 
   async join(classId: string, userId: string | null, socketId: string): Promise<ClassResult<ClassroomState>> {
     const member = await this.#member(userId)
     if (!member) return fail('unauthorized', 'Classes need an account')
     const live = await this.#load(classId)
-    if (!live) return fail('not_found', 'Class not found or already over')
+    if (!live) {
+      const row = await this.#row(classId)
+      if (row?.status === 'scheduled') return fail('not_started', 'The class has not started yet')
+      return fail('not_found', 'Class not found or already over')
+    }
     if (member.id !== live.teacher.id) {
       if (live.removed.has(member.id)) return fail('removed', 'The teacher removed you from this class')
       const access = classAccess(await ageGroupOf(this.#deps.db, member.id), live.visibility)

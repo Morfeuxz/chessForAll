@@ -1,3 +1,5 @@
+import type { TeacherStats } from './classroom.ts'
+
 /** Languages a volunteer teacher can give classes in. */
 export const TEACHER_LANGUAGES = ['pt', 'en', 'es'] as const
 export type TeacherLanguage = (typeof TEACHER_LANGUAGES)[number]
@@ -39,6 +41,7 @@ export interface TeacherInfo {
   languages: TeacherLanguage[]
   /** Teacher since (ISO 8601). */
   since: string
+  stats: TeacherStats
 }
 
 /** GET /api/teachers */

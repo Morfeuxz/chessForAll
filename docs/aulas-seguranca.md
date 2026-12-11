@@ -36,6 +36,12 @@ Regras para as aulas com professores voluntários (tarefa C3.5). Elas valem ante
 - [x] Deixar o professor remover um aluno da sala (ele não volta para aquela aula).
 - [ ] Voz e vídeo (C3.8): em aula com menor, só o professor liga câmera e microfone; alunos falam pelo chat.
 
+## Agenda e avaliações (C3.7)
+
+- A inscrição numa aula marcada segue as mesmas regras de idade da sala: quem não pode entrar também não se inscreve.
+- O professor vê só quantos se inscreveram, não quem. A lista de inscritos não aparece para ninguém.
+- Só quem esteve na sala avalia, e só depois que a aula acaba. As avaliações aparecem no perfil do professor sem o nome do aluno, e o comentário passa pelo filtro do chat.
+
 ## Antes de abrir ao público
 
 - [ ] Código de conduta (G2.3) e guia do professor (G3.3) publicados.

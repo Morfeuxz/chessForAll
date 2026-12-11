@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Button, Card, Container } from '../components/ui'
 import { fetchTeachers } from '../features/teachers/api'
+import { TeacherStatsLine } from '../features/teachers/TeacherStatsLine'
 
 /** /professores: the approved volunteer teachers. */
 export function TeachersPage() {
@@ -41,6 +42,7 @@ export function TeachersPage() {
                   <h2 className="font-bold">{teacher.username}</h2>
                   <p className="flex-1 text-sm">{teacher.bio}</p>
                   <p className="text-xs text-text-muted">{teacher.languages.map((l) => t(`teachers.language.${l}`)).join(', ')}</p>
+                  <TeacherStatsLine stats={teacher.stats} />
                 </Card>
               </Link>
             </li>

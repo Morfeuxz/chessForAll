@@ -80,7 +80,7 @@ Portão: lições e explorador de aberturas no ar; aulas ao vivo só abrem ao p�
 | C3.4 | Claude | Professores voluntários: pedido para ser professor, aprovação pela moderação (linha de comando por enquanto), selo no perfil | C2.4 | [x] |
 | C3.5 | Claude | Segurança das aulas: ano de nascimento na conta, menores de 13 fora das aulas ao vivo, de 13 a 17 só em aulas abertas (qualquer membro pode assistir), só adultos dão aula, sem mensagem privada; regras em `docs/aulas-seguranca.md`, com a lista do que a sala (C3.6) precisa cumprir: registro da aula, denúncia na sala, filtro do chat | C3.4, C2.6 | [x] |
 | C3.6 | Claude | Sala de aula em tempo real: tabuleiro compartilhado (professor move, monta posição, desenha setas), alunos assistindo, chat com filtro, professor pode passar a vez a um aluno | C3.5 | [x] |
-| C3.7 | Claude | Agenda: professor marca aulas, alunos se inscrevem, lista em /aulas, horas dadas e avaliação dos alunos no perfil do professor | C3.6 | [ ] |
+| C3.7 | Claude | Agenda: professor marca aulas, alunos se inscrevem, lista em /aulas, horas dadas e avaliação dos alunos no perfil do professor | C3.6 | [x] |
 | C3.8 | Claude | Voz e vídeo nas aulas com LiveKit (open source). **Antes:** o Morfeu escolhe entre hospedar o LiveKit no próprio servidor ou criar conta no LiveKit Cloud (plano grátis) | C3.6 | [ ] |
 | G3.1 | ChatGPT | Textos da trilha de iniciante (pt-BR e inglês) no formato da C3.2: como cada peça anda, xeque, mate, roque, en passant, promoção | C3.2 | [ ] |
 | G3.2 | ChatGPT | Testes da árvore de aberturas (posições iguais por ordens diferentes de lances, contagem de resultados, nome da abertura mais específica) | C3.1 | [ ] |

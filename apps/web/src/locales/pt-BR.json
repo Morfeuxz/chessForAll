@@ -488,7 +488,7 @@
   },
   "teachers": {
     "title": "Professores voluntários",
-    "intro": "Jogadores que ensinam de graça. As aulas ao vivo estão chegando; por enquanto, conheça quem vai dar aula.",
+    "intro": "Jogadores que ensinam de graça, ao vivo. Veja as aulas marcadas e as horas que cada um já deu.",
     "none": "Ainda não há professores aprovados.",
     "unavailable": "Não deu para carregar a lista agora.",
     "becomeTitle": "Quer ensinar?",
@@ -525,7 +525,17 @@
     "cancel": "Cancelar",
     "badge": "Professor voluntário",
     "since": "desde {{date}}",
-    "seeClasses": "Ver aulas ao vivo"
+    "seeClasses": "Ver aulas ao vivo",
+    "stats": {
+      "classes_one": "{{count}} aula",
+      "classes_other": "{{count}} aulas",
+      "hours": "{{hours}} h dadas",
+      "noReviews": "sem avaliações",
+      "ratingTitle": "Média das avaliações dos alunos",
+      "reviews_one": "{{count}} avaliação",
+      "reviews_other": "{{count}} avaliações"
+    },
+    "reviewsTitle": "O que os alunos disseram"
   },
   "age": {
     "title": "Ano de nascimento",
@@ -572,7 +582,7 @@
     "invitedPlaceholder": "Nomes de usuário separados por vírgula",
     "start": "Começar a aula",
     "problem": {
-      "bad_request": "Confira o título (3 a 80 caracteres).",
+      "bad_request": "Confira o título (3 a 80 caracteres) e, se marcou para depois, a data (até 60 dias) e a duração.",
       "not_found": "Algum convidado não existe. Confira os nomes.",
       "forbidden": "Só professores aprovados abrem aulas.",
       "failed": "Não deu para abrir a aula agora."
@@ -588,7 +598,8 @@
       "forbidden": "Você não pode entrar nesta aula.",
       "not_found": "A aula não existe ou já acabou.",
       "ended": "A aula acabou. Obrigado por participar!",
-      "other": "Tente de novo mais tarde."
+      "other": "Tente de novo mais tarde.",
+      "not_started": "A aula ainda não começou. Volte no horário marcado."
     },
     "goProfile": "Ir para o perfil",
     "backToList": "Ver aulas",
@@ -617,6 +628,39 @@
     "chat": "Chat da aula",
     "chatEmpty": "Ninguém escreveu ainda.",
     "chatLabel": "Mensagem",
-    "chatPlaceholder": "Escreva para a turma"
+    "chatPlaceholder": "Escreva para a turma",
+    "liveNow": "Ao vivo agora",
+    "coming": "Próximas aulas",
+    "noneComing": "Nenhuma aula marcada por enquanto.",
+    "minutes_one": "{{count}} minuto",
+    "minutes_other": "{{count}} minutos",
+    "scheduledBy_one": "com {{teacher}} · {{count}} inscrito",
+    "scheduledBy_other": "com {{teacher}} · {{count}} inscritos",
+    "scheduledBy_zero": "com {{teacher}} · ninguém inscrito ainda",
+    "startNow": "Abrir a sala agora",
+    "signUp": "Quero participar",
+    "cancelSignup": "Cancelar inscrição",
+    "signedUp": "Você está inscrito",
+    "signInToSignUp": "Entre para se inscrever",
+    "whenLabel": "Quando",
+    "when": {
+      "now": "Começar agora",
+      "later": "Marcar para depois"
+    },
+    "startsAtLabel": "Data e hora (no seu fuso)",
+    "durationLabel": "Duração",
+    "schedule": "Marcar aula",
+    "scheduled": "Aula marcada! Ela aparece em \"Próximas aulas\".",
+    "review": {
+      "title": "Como foi a aula?",
+      "stars_one": "{{count}} estrela",
+      "stars_other": "{{count}} estrelas",
+      "commentLabel": "Comentário",
+      "commentPlaceholder": "Opcional: conte o que ajudou (até 300 caracteres)",
+      "send": "Enviar avaliação",
+      "thanks": "Obrigado pela avaliação!",
+      "failed": "Não deu para enviar a avaliação agora."
+    },
+    "endedTitle": "A aula acabou"
   }
 }

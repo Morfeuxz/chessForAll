@@ -20,6 +20,8 @@ import {
   teacherApplicationError,
   type TeachersResponse,
   type ClassesResponse,
+  type ClassReviewRequest,
+  type ClassReviewsResponse,
   type CreateClassRequest,
   type LessonProgress,
   type LessonProgressRequest,
@@ -45,7 +47,7 @@ import {
   type ServerToClientEvents,
 } from '@chessforall/shared'
 import { validateFen } from 'chess.js'
-import Fastify, { type FastifyInstance, type FastifyRequest } from 'fastify'
+import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify'
 import { Server } from 'socket.io'
 import pkg from '../package.json' with { type: 'json' }
 import { createAuth, type AppDb, type Auth } from './auth.ts'
@@ -60,7 +62,7 @@ import { block, createReport, eitherBlocked, hasBlocked, isReportReason, listBlo
 import { userRatings } from './ratings/store.ts'
 import { explore } from './openings/store.ts'
 import { listProgress, saveProgress } from './lessons/store.ts'
-import { apply, getApplication, listTeachers } from './teachers/store.ts'
+import { apply, getApplication, listTeachers, teacherReviews } from './teachers/store.ts'
 import { ageGroupOf, loadAge, setBirthYear } from './users/age.ts'
 import {
   getPuzzle,
@@ -485,7 +487,16 @@ function registerFriendRoutes(
 function registerClassRoutes(http: FastifyInstance, auth: Auth, classes: ClassroomService) {
   const userIdOf = async (request: FastifyRequest) =>
     (await auth.api.getSession({ headers: toHeaders(request) }))?.user.id ?? null
-  const STATUS: Record<string, number> = { unauthorized: 401, forbidden: 403, not_found: 404 }
+  const STATUS: Record<string, number> = {
+    unauthorized: 401,
+    forbidden: 403,
+    removed: 403,
+    not_invited: 403,
+    needs_birth_year: 403,
+    too_young: 403,
+    open_only: 403,
+    not_found: 404,
+  }
 
   http.get('/api/classes', async (request): Promise<ClassesResponse> => ({ classes: await classes.list(await userIdOf(request)) }))
 
@@ -494,6 +505,22 @@ function registerClassRoutes(http: FastifyInstance, auth: Auth, classes: Classro
     if (!result.ok) return reply.status(STATUS[result.error.code] ?? 400).send({ error: result.error })
     return reply.status(201).send(result.data)
   })
+
+  const answer = (reply: FastifyReply, result: { ok: true } | { ok: false; error: { code: string; message: string } }) =>
+    result.ok ? reply.status(204).send() : reply.status(STATUS[result.error.code] ?? 400).send({ error: result.error })
+
+  http.post<{ Params: { id: string } }>('/api/classes/:id/signup', async (request, reply) =>
+    answer(reply, await classes.signUp(request.params.id, await userIdOf(request), true)),
+  )
+  http.delete<{ Params: { id: string } }>('/api/classes/:id/signup', async (request, reply) =>
+    answer(reply, await classes.signUp(request.params.id, await userIdOf(request), false)),
+  )
+  http.post<{ Params: { id: string } }>('/api/classes/:id/start', async (request, reply) =>
+    answer(reply, await classes.start(request.params.id, await userIdOf(request))),
+  )
+  http.post<{ Params: { id: string } }>('/api/classes/:id/review', async (request, reply) =>
+    answer(reply, await classes.review(request.params.id, await userIdOf(request), (request.body ?? {}) as Partial<ClassReviewRequest>)),
+  )
 }
 
 function registerTeacherRoutes(http: FastifyInstance, auth: Auth, db: AppDb) {
@@ -506,6 +533,15 @@ function registerTeacherRoutes(http: FastifyInstance, auth: Auth, db: AppDb) {
   const needAccount = error('unauthorized', 'Create an account to teach')
 
   http.get('/api/teachers', async (): Promise<TeachersResponse> => ({ teachers: await listTeachers(db) }))
+
+  http.get<{ Params: { username: string } }>(
+    '/api/teachers/:username/reviews',
+    async (request, reply): Promise<ClassReviewsResponse | ErrorResponse> => {
+      const member = await findMember(db, request.params.username)
+      if (!member) return reply.status(404).send(error('not_found', 'User not found'))
+      return { reviews: await teacherReviews(db, member.id) }
+    },
+  )
 
   http.get('/api/me/age', async (request, reply): Promise<AgeResponse | ErrorResponse> => {
     const userId = await memberIdOf(request)
