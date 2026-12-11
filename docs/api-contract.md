@@ -1,4 +1,4 @@
-# Contrato da API (v0.2)
+# Contrato da API (v0.3)
 
 _Dono: Claude. Os outros leem e seguem; mudanças passam por PR do Claude._
 
@@ -16,6 +16,7 @@ Os tipos de verdade ficam em [`packages/shared/src`](../packages/shared/src). Es
 | Método e rota | Resposta | Estado |
 | --- | --- | --- |
 | `GET /health` | `HealthResponse`: `{ status: "ok", version, uptimeSeconds }` | v0.1 |
+| `GET /api/config` | `ConfigResponse`: `{ accounts: { enabled, providers } }` | v0.3 |
 | `GET /api/me` | `MeResponse`: `{ user: SessionUser \| null }` | v0.2 |
 | `POST /api/games` | cria um desafio por link | planejado (C1.5) |
 | `GET /api/games/:id` | `GameState` | planejado (C1.5) |
@@ -36,7 +37,7 @@ As rotas de conta são do [Better Auth](https://www.better-auth.com/docs) e resp
 
 `SessionUser`: `{ id, username, displayName, isGuest }`. Para convidados, `username` é `null` e `displayName` é o nome `GuestNNNN`.
 
-Sem `DATABASE_URL` o servidor sobe sem contas: `/api/auth/*` e `/api/me` respondem 404.
+Sem `DATABASE_URL` o servidor sobe sem contas: `/api/auth/*` e `/api/me` respondem 404 e `/api/config` traz `enabled: false`.
 
 ## WebSocket (Socket.IO)
 
@@ -78,5 +79,6 @@ Tipagem: `ClientToServerEvents` e `ServerToClientEvents` em `packages/shared/src
 | Versão | Data | Mudança |
 | --- | --- | --- |
 | v0.1 | 11/12/2026 | Primeira versão: partida, relógio, eventos de partida e `/health` |
+| v0.3 | 11/12/2026 | `GET /api/config` (contas ligadas e provedores de login) |
 | v0.2 | 11/12/2026 | Contas com Better Auth em `/api/auth/*`, `GET /api/me`, tipos `SessionUser` e `MeResponse` |
 | v0.1.1 | 11/12/2026 | Listas `COLORS`, `SPEEDS`, `GAME_STATUSES` e `GAME_RESULTS` exportadas (usadas pelos enums do banco); tipos iguais |

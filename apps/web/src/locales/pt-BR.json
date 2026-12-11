@@ -107,5 +107,60 @@
       "random": "Aleatório",
       "error": "Não foi possível carregar o motor de xadrez neste navegador."
     }
+  },
+  "auth": {
+    "unavailable": "As contas ainda não estão disponíveis neste servidor. Você pode jogar normalmente sem conta.",
+    "or": "ou",
+    "social": {
+      "github": "Continuar com GitHub",
+      "google": "Continuar com Google"
+    },
+    "fields": {
+      "login": "E-mail ou nome de usuário",
+      "username": "Nome de usuário",
+      "email": "E-mail",
+      "password": "Senha",
+      "confirmPassword": "Confirme a senha"
+    },
+    "hints": {
+      "username": "De 3 a 20 caracteres: letras, números, _ e .",
+      "password": "Pelo menos 8 caracteres."
+    },
+    "signIn": {
+      "title": "Entrar",
+      "submit": "Entrar",
+      "guest": "Jogar como convidado",
+      "noAccount": "Ainda não tem conta?"
+    },
+    "signUp": {
+      "title": "Criar conta",
+      "submit": "Criar conta",
+      "haveAccount": "Já tem conta?",
+      "fromGuest": "Você está jogando como convidado. Ao criar a conta, suas partidas vêm junto."
+    },
+    "signOut": "Sair",
+    "errors": {
+      "generic": "Algo deu errado. Tente de novo em instantes.",
+      "INVALID_EMAIL_OR_PASSWORD": "E-mail ou senha incorretos.",
+      "INVALID_USERNAME_OR_PASSWORD": "Nome de usuário ou senha incorretos.",
+      "USER_ALREADY_EXISTS": "Já existe uma conta com este e-mail.",
+      "USERNAME_IS_ALREADY_TAKEN": "Este nome de usuário já está em uso.",
+      "USERNAME_TOO_SHORT": "O nome de usuário precisa de pelo menos 3 caracteres.",
+      "USERNAME_TOO_LONG": "O nome de usuário pode ter no máximo 20 caracteres.",
+      "INVALID_USERNAME": "Use só letras, números, _ e . no nome de usuário.",
+      "PASSWORD_TOO_SHORT": "A senha precisa de pelo menos 8 caracteres.",
+      "PASSWORD_TOO_LONG": "A senha pode ter no máximo 128 caracteres.",
+      "INVALID_EMAIL": "Este e-mail não parece válido.",
+      "PASSWORD_MISMATCH": "As senhas não são iguais.",
+      "TOO_MANY_REQUESTS": "Muitas tentativas. Espere um pouco e tente de novo."
+    }
+  },
+  "profile": {
+    "title": "Perfil",
+    "guest": "Convidado",
+    "guestHint": "Crie uma conta para guardar suas partidas e ter rating. As partidas que você jogou como convidado vêm junto.",
+    "comingSoon": "Histórico de partidas e rating chegam em breve.",
+    "open": "Abrir o perfil de {{name}}",
+    "signedOut": "Entre para ver o seu perfil."
   }
 }

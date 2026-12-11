@@ -35,7 +35,7 @@ Portão: MVP publicado e usado por alguém.
 | C1.1 | Claude | Jogar contra o computador: Stockfish WASM num Web Worker, níveis 1 a 8 | C0.7 | [x] |
 | C1.2 | Claude | Esquema do banco (PostgreSQL + Drizzle) e migrations: usuários, partidas, lances, ratings | C0.5 | [x] |
 | C1.3 | Claude | Contas: cadastro por e-mail e GitHub/Google com biblioteca pronta, sessão, jogar como convidado | C1.2 | [x] |
-| C1.4 | Claude | Telas de login, cadastro e perfil | C1.3 | [ ] |
+| C1.4 | Claude | Telas de login, cadastro e perfil | C1.3 | [x] |
 | C1.5 | Claude | Partida online por link: servidor valida lances, relógio no servidor, reconexão | C1.2 | [ ] |
 | C1.6 | Claude | Tela da partida online: lobby, relógio, avisos de desconexão | C1.5 | [ ] |
 | C1.7 | Claude | Pareamento por ritmo (bullet, blitz, rápida) com Redis | C1.5 | [ ] |

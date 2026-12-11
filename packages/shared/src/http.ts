@@ -19,3 +19,15 @@ export interface SessionUser {
 export interface MeResponse {
   user: SessionUser | null
 }
+
+export type OAuthProvider = 'github' | 'google'
+
+/** GET /api/config: what this server offers, so the frontend shows only what works. */
+export interface ConfigResponse {
+  accounts: {
+    /** False when the server runs without a database. */
+    enabled: boolean
+    /** Social sign-in providers with keys configured. */
+    providers: OAuthProvider[]
+  }
+}

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink } from 'react-router'
 import { Container } from '../ui'
+import { AccountMenu } from './AccountMenu'
 import { NAV_ITEMS } from './navItems'
 import { ThemeToggle } from './ThemeToggle'
 
@@ -47,6 +48,9 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-1">
+          <div className="hidden md:block">
+            <AccountMenu />
+          </div>
           <ThemeToggle />
 
           {/* Botão hambúrguer (só no celular) */}
@@ -78,6 +82,9 @@ export function Header() {
                   </NavLink>
                 </li>
               ))}
+              <li className="border-t border-border pt-1">
+                <AccountMenu onNavigate={() => setMenuOpen(false)} />
+              </li>
             </ul>
           </Container>
         </nav>

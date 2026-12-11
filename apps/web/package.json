@@ -12,6 +12,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@chessforall/shared": "workspace:*",
+    "better-auth": "^1.7.30",
     "chess.js": "^1.4.0",
     "i18next": "^27.2.11",
     "react": "^19.3.1",

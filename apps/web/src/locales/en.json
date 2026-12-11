@@ -107,5 +107,60 @@
       "random": "Random",
       "error": "Could not load the chess engine in this browser."
     }
+  },
+  "auth": {
+    "unavailable": "Accounts are not available on this server yet. You can still play without an account.",
+    "or": "or",
+    "social": {
+      "github": "Continue with GitHub",
+      "google": "Continue with Google"
+    },
+    "fields": {
+      "login": "E-mail or username",
+      "username": "Username",
+      "email": "E-mail",
+      "password": "Password",
+      "confirmPassword": "Confirm password"
+    },
+    "hints": {
+      "username": "3 to 20 characters: letters, numbers, _ and .",
+      "password": "At least 8 characters."
+    },
+    "signIn": {
+      "title": "Sign in",
+      "submit": "Sign in",
+      "guest": "Play as a guest",
+      "noAccount": "No account yet?"
+    },
+    "signUp": {
+      "title": "Create account",
+      "submit": "Create account",
+      "haveAccount": "Already have an account?",
+      "fromGuest": "You are playing as a guest. Your games come along when you create the account."
+    },
+    "signOut": "Sign out",
+    "errors": {
+      "generic": "Something went wrong. Please try again in a moment.",
+      "INVALID_EMAIL_OR_PASSWORD": "Wrong e-mail or password.",
+      "INVALID_USERNAME_OR_PASSWORD": "Wrong username or password.",
+      "USER_ALREADY_EXISTS": "There is already an account with this e-mail.",
+      "USERNAME_IS_ALREADY_TAKEN": "This username is already taken.",
+      "USERNAME_TOO_SHORT": "The username needs at least 3 characters.",
+      "USERNAME_TOO_LONG": "The username can have at most 20 characters.",
+      "INVALID_USERNAME": "Use only letters, numbers, _ and . in the username.",
+      "PASSWORD_TOO_SHORT": "The password needs at least 8 characters.",
+      "PASSWORD_TOO_LONG": "The password can have at most 128 characters.",
+      "INVALID_EMAIL": "This e-mail does not look valid.",
+      "PASSWORD_MISMATCH": "The passwords do not match.",
+      "TOO_MANY_REQUESTS": "Too many attempts. Wait a bit and try again."
+    }
+  },
+  "profile": {
+    "title": "Profile",
+    "guest": "Guest",
+    "guestHint": "Create an account to keep your games and get a rating. The games you played as a guest come along.",
+    "comingSoon": "Game history and rating are coming soon.",
+    "open": "Open {{name}}'s profile",
+    "signedOut": "Sign in to see your profile."
   }
 }
