@@ -5,7 +5,7 @@ import {
   signInSchema,
   signUpSchema,
   usernameSchema,
-} from './accountForms'
+} from './accountForms.ts'
 
 describe('usernameSchema', () => {
   it('accepts usernames with letters, numbers, dots, and underscores', () => {
