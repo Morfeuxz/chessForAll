@@ -428,6 +428,37 @@ Seções:
 Curto e direto, no máximo uns 80 linhas.
 ```
 
+## Tarefa G2.4: traduções da Fase 2
+
+Só depois que as telas da Fase 2 (C2.2 a C2.6) estiverem no `main`.
+
+```text
+Tarefa G2.4 (docs/tarefas.md).
+Revise as traduções novas da Fase 2 em apps/web/src/locales/pt-BR.json e
+en.json (cole os dois abaixo): as seções "puzzles", "chat", "publicProfile",
+"friends", "report" e "block".
+
+1. pt-BR: português do Brasil natural, frases curtas, "você", sem
+   jargão. en: inglês simples. As duas línguas com as mesmas chaves.
+2. Confira os plurais (_zero, _one, _other) e as variáveis {{name}},
+   {{count}}, {{tc}}, {{date}}: não mude o nome delas.
+3. Crie a seção "puzzleThemes" nos dois arquivos com o nome de cada tema
+   de puzzle do Lichess que aparece mais: mate, mateIn1, mateIn2,
+   mateIn3, backRankMate, smotheredMate, arabianMate, bodenMate, fork,
+   pin, skewer, sacrifice, discoveredAttack, doubleCheck, hangingPiece,
+   trappedPiece, promotion, endgame, middlegame, opening, short, long,
+   crushing, advantage, equality, kingsideAttack, queensideAttack,
+   defensiveMove, deflection, attraction, clearance, interference,
+   quietMove, zugzwang, xRayAttack. Ex.: "fork": "Garfo" / "Fork".
+   (O Claude liga essa seção na tela depois.)
+
+Devolva os dois arquivos JSON inteiros, válidos, com 2 espaços.
+Rode pnpm --filter @chessforall/web test e lint antes do PR.
+
+[cole apps/web/src/locales/pt-BR.json]
+[cole apps/web/src/locales/en.json]
+```
+
 ## Revisar um PR do Claude
 
 ```text
