@@ -52,6 +52,14 @@ import { gameRoom, registerGameHandlers, type SocketData } from './socket/games.
 import { registerSeekHandlers, userRoom } from './socket/matchmaking.ts'
 import { registerChatHandlers } from './socket/chat.ts'
 import { ChatService } from './chat/service.ts'
+import {
+  AUTH_SENSITIVE,
+  HTTP_BODY_LIMIT,
+  HTTP_LIMITS,
+  RateLimiter,
+  SOCKET_LIMIT,
+  SOCKET_MAX_BYTES,
+} from './security/rateLimit.ts'
 
 export type IoServer = Server<ClientToServerEvents, ServerToClientEvents, Record<string, never>, SocketData>
 
@@ -74,6 +82,7 @@ export interface AppDeps {
 export async function buildApp(config: Config, deps: AppDeps = {}): Promise<App> {
   const http = Fastify({
     trustProxy: config.trustProxy,
+    bodyLimit: HTTP_BODY_LIMIT,
     logger: {
       level: config.logLevel,
       ...(config.prettyLogs ? { transport: { target: 'pino-pretty' } } : {}),
@@ -81,6 +90,7 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<App>
   })
 
   await http.register(cors, { origin: config.corsOrigins, credentials: true })
+  if (config.rateLimit) registerHttpLimits(http)
 
   http.get('/health', async (): Promise<HealthResponse> => ({
     status: 'ok',
@@ -102,7 +112,19 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<App>
 
   const io: IoServer = new Server(http.server, {
     cors: { origin: config.corsOrigins, credentials: true },
+    maxHttpBufferSize: SOCKET_MAX_BYTES,
   })
+  if (config.rateLimit) {
+    io.on('connection', (socket) => {
+      const limiter = new RateLimiter(SOCKET_LIMIT.limit, SOCKET_LIMIT.windowMs)
+      // Events over the limit are dropped; one that waits for an answer gets rate_limited.
+      socket.use((packet, next) => {
+        if (limiter.hit('socket') === 0) return next()
+        const ack: unknown = packet.at(-1)
+        if (typeof ack === 'function') ack({ ok: false, error: RATE_LIMITED.error })
+      })
+    })
+  }
 
   const games =
     deps.db && auth
@@ -495,6 +517,22 @@ function headersFrom(source: Record<string, string | string[] | undefined>): Hea
     for (const v of Array.isArray(value) ? value : [value]) headers.append(key, v)
   }
   return headers
+}
+
+const RATE_LIMITED: ErrorResponse = { error: { code: 'rate_limited', message: 'Too many requests, try again soon' } }
+
+/** Per-IP limits on /api: a general one and a strict one for sign-in and sign-up. */
+function registerHttpLimits(http: FastifyInstance) {
+  const api = new RateLimiter(HTTP_LIMITS.api.limit, HTTP_LIMITS.api.windowMs)
+  const auth = new RateLimiter(HTTP_LIMITS.auth.limit, HTTP_LIMITS.auth.windowMs)
+  http.addHook('onRequest', async (request, reply) => {
+    const path = request.url.split('?')[0] ?? ''
+    if (!path.startsWith('/api/')) return
+    let waitMs = api.hit(request.ip)
+    if (!waitMs && request.method === 'POST' && AUTH_SENSITIVE.test(path)) waitMs = auth.hit(request.ip)
+    if (!waitMs) return
+    return reply.status(429).header('retry-after', Math.ceil(waitMs / 1000)).send(RATE_LIMITED)
+  })
 }
 
 function toFetchRequest(request: FastifyRequest): Request {

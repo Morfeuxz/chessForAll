@@ -118,6 +118,8 @@ O MVP fica no ar em cerca de 2 a 3 meses; aulas ao vivo chegam na Fase 3, depois
 | 3 | Aprender | Professores ao vivo, lições, explorador de aberturas | Código de conduta e segurança de menores prontos |
 | 4 | Escala | Torneios, antitrapaça, PWA | – |
 
+Segurança não é uma fase só: ao fim de cada fase, e sempre antes de publicar, há uma passada de segurança (tarefas S em `docs/tarefas.md`) com o checklist de `docs/seguranca.md`.
+
 As durações são estimativas para uma pessoa trabalhando meio período com as IAs, e os portões são sugestões: ajuste à sua disponibilidade.
 
 ## Divisão de tarefas entre as IAs

@@ -25,5 +25,6 @@ Instruções para o Claude Code neste repositório. Contexto do projeto em [PROJ
 - Código e nomes em inglês; docs e textos do projeto em pt-BR. Conventional Commits.
 - Todo endpoint ou evento novo precisa de teste.
 - Nada de serviço pago, nem assets ou textos copiados de outros sites de xadrez.
+- Segurança: siga `docs/seguranca.md` (sem SQL concatenado, sem script inline por causa da CSP, segredos só no `.env`).
 - Ao terminar uma tarefa, marque `[x]` em `docs/tarefas.md` e atualize "Estado atual" no `PROJECT.md`.
 - Ao destravar uma tarefa do ChatGPT, escreva o prompt dela em `docs/prompt-chatgpt.md`.
