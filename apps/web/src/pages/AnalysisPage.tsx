@@ -8,16 +8,9 @@ import { AnalysisMoveList } from '../features/analysis/AnalysisMoveList'
 import { MARKS } from '../features/analysis/marks'
 import { EvalBar } from '../features/analysis/EvalBar'
 import { type AnalyzedPosition, classifyAt, countMistakes, formatEvaluation, positionsOf } from '../features/analysis/game'
+import { type AnalysisSource, downloadText, parsePgn, toPgn } from '../features/analysis/pgn'
 import { useGameAnalysis } from '../features/analysis/useGameAnalysis'
 import { type BoardGame, ChessBoard } from '../features/local-game/ChessBoard'
-
-/** A game to analyse, handed over by the play page (local and computer games are not stored). */
-export interface AnalysisSource {
-  initialFen: string
-  moves: string[]
-  white?: string
-  black?: string
-}
 
 export function AnalysisPage() {
   const { t } = useTranslation()
@@ -49,7 +42,7 @@ export function AnalysisPage() {
   const source = id ? (loaded?.id === id ? loaded.source : undefined) : fromState
   if (source === undefined) return <Container className="py-10 text-center text-text-muted">{t('online.loading')}</Container>
   if (source === null) return <PickGame notFound={id !== undefined} />
-  return <Analysis key={id ?? location.key} source={source} />
+  return <Analysis key={id ?? location.key} source={source} gameId={id ?? null} />
 }
 
 /** Without a game: explain where games come from and accept a game link. */
@@ -57,11 +50,20 @@ function PickGame({ notFound }: { notFound: boolean }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [value, setValue] = useState('')
+  const [pgn, setPgn] = useState('')
+  const [pgnInvalid, setPgnInvalid] = useState(false)
 
   function submit(event: FormEvent) {
     event.preventDefault()
     const gameId = value.trim().split('/').filter(Boolean).at(-1)
     if (gameId) void navigate(`/analisar/${gameId}`)
+  }
+
+  function importPgn(event: FormEvent) {
+    event.preventDefault()
+    const analysis = parsePgn(pgn)
+    setPgnInvalid(analysis === null)
+    if (analysis) void navigate('/analisar', { state: { analysis } })
   }
 
   return (
@@ -83,6 +85,27 @@ function PickGame({ notFound }: { notFound: boolean }) {
             className="min-h-10 flex-1 rounded-md border border-border bg-surface px-3 text-sm"
           />
           <Button type="submit">{t('analysis.open')}</Button>
+        </form>
+        <form onSubmit={importPgn} className="flex flex-col gap-2">
+          <label htmlFor="pgn" className="text-sm font-semibold text-text-muted">
+            {t('analysis.pgnLabel')}
+          </label>
+          <textarea
+            id="pgn"
+            value={pgn}
+            onChange={(e) => setPgn(e.target.value)}
+            rows={5}
+            placeholder={'[White "…"]\n\n1. e4 e5 2. Nf3 …'}
+            className="rounded-md border border-border bg-surface p-2 font-mono text-xs"
+          />
+          {pgnInvalid && (
+            <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+              {t('analysis.pgnInvalid')}
+            </p>
+          )}
+          <Button type="submit" variant="secondary" disabled={pgn.trim() === ''}>
+            {t('analysis.pgnImport')}
+          </Button>
         </form>
         <Button to="/jogar" variant="secondary">
           {t('analysis.playFirst')}
@@ -108,7 +131,7 @@ function viewOf(position: AnalyzedPosition): BoardGame {
   }
 }
 
-function Analysis({ source }: { source: AnalysisSource }) {
+function Analysis({ source, gameId }: { source: AnalysisSource; gameId: string | null }) {
   const { t } = useTranslation()
   const positions = useMemo(() => positionsOf(source.initialFen, source.moves), [source])
   const analysis = useGameAnalysis(positions)
@@ -234,6 +257,16 @@ function Analysis({ source }: { source: AnalysisSource }) {
               </p>
             )}
           </div>
+
+          {gameId ? (
+            <Button href={`/api/games/${encodeURIComponent(gameId)}/pgn`} download variant="secondary" size="sm">
+              {t('analysis.downloadPgn')}
+            </Button>
+          ) : (
+            <Button variant="secondary" size="sm" onClick={() => downloadText('chessforall.pgn', toPgn(source))}>
+              {t('analysis.downloadPgn')}
+            </Button>
+          )}
 
           <AnalysisMoveList positions={positions} classifications={classifications} current={index} onSelect={setIndex} />
 

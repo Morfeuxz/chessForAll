@@ -1,4 +1,4 @@
-# Contrato da API (v0.7)
+# Contrato da API (v0.8)
 
 _Dono: Claude. Os outros leem e seguem; mudanças passam por PR do Claude._
 
@@ -21,6 +21,8 @@ Os tipos de verdade ficam em [`packages/shared/src`](../packages/shared/src). Es
 | `GET /api/me/ratings` | `RatingsResponse`: `{ ratings: RatingInfo[] }`, um por ritmo já jogado; 401 sem sessão | v0.7 |
 | `POST /api/games` | corpo `CreateGameRequest` `{ timeControl, color }` → 201 `{ id }`; precisa de sessão (convidado serve) | v0.4 |
 | `GET /api/games/:id` | `GameState` ou 404 | v0.4 |
+| `GET /api/games/:id/pgn` | PGN da partida (`application/x-chess-pgn`, para baixar) ou 404 | v0.8 |
+| `GET /api/me/games?before=&limit=` | `GamesResponse`: `{ games: GameSummary[], next }`, partidas terminadas do usuário (sem as abortadas), mais novas primeiro; `limit` de 1 a 50 (padrão 20); passe `next` como `before` para a próxima página; 401 sem sessão | v0.8 |
 | `GET /api/games/:id/pgn` | PGN em texto | planejado (C1.10) |
 
 ## Contas (`/api/auth/*`)
@@ -109,6 +111,7 @@ Tipagem: `ClientToServerEvents` e `ServerToClientEvents` em `packages/shared/src
 | Versão | Data | Mudança |
 | --- | --- | --- |
 | v0.1 | 11/12/2026 | Primeira versão: partida, relógio, eventos de partida e `/health` |
+| v0.8 | 11/12/2026 | Histórico e PGN: `GameSummary`, `GamesResponse`, `GET /api/me/games`, `GET /api/games/:id/pgn` |
 | v0.7 | 11/12/2026 | Rating: `PlayerInfo.provisional`, `GameState.ratingDiff`, `RatingDiff`, `RatingInfo`, `GET /api/me/ratings` |
 | v0.6 | 11/12/2026 | Pareamento: `SEEK_POOLS`, `findPool`, eventos `seek:start`, `seek:cancel` e `seek:matched` |
 | v0.5 | 11/12/2026 | `ClockState.now` (hora do servidor no envio) |

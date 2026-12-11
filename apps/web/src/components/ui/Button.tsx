@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react'
 import { Link, type LinkProps } from 'react-router'
 
 type Variant = 'primary' | 'secondary' | 'ghost'
@@ -12,13 +12,17 @@ type CommonProps = {
 }
 
 // Com `to`, o Button vira um link do React Router (<a>), mantendo o mesmo visual.
-type ButtonAsLink = CommonProps & Omit<LinkProps, keyof CommonProps | 'to'> & { to: LinkProps['to'] }
+type ButtonAsLink = CommonProps & Omit<LinkProps, keyof CommonProps | 'to'> & { to: LinkProps['to']; href?: undefined }
+
+// Com `href`, vira um <a> comum: para baixar arquivos ou sair do app.
+type ButtonAsAnchor = CommonProps &
+  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, keyof CommonProps> & { href: string; to?: undefined }
 
 // Sem `to`, é um <button> normal.
 type ButtonAsButton = CommonProps &
-  Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof CommonProps> & { to?: undefined }
+  Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof CommonProps> & { to?: undefined; href?: undefined }
 
-export type ButtonProps = ButtonAsLink | ButtonAsButton
+export type ButtonProps = ButtonAsLink | ButtonAsAnchor | ButtonAsButton
 
 const base =
   'inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors ' +
@@ -44,6 +48,15 @@ export function Button(props: ButtonProps) {
       <Link className={`${base} ${variants[variant]} ${sizes[size]} ${className}`} {...linkProps}>
         {children}
       </Link>
+    )
+  }
+
+  if (props.href !== undefined) {
+    const { variant = 'primary', size = 'md', className = '', children, ...anchorProps } = props
+    return (
+      <a className={`${base} ${variants[variant]} ${sizes[size]} ${className}`} {...anchorProps}>
+        {children}
+      </a>
     )
   }
 
