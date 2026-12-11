@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isFinished, speedOf } from './game.ts'
+import { isFinished, isValidTimeControl, speedOf } from './game.ts'
 
 describe('speedOf', () => {
   it.each([
@@ -22,5 +22,17 @@ describe('isFinished', () => {
     expect(isFinished('started')).toBe(false)
     expect(isFinished('checkmate')).toBe(true)
     expect(isFinished('draw')).toBe(true)
+  })
+})
+
+describe('isValidTimeControl', () => {
+  it('accepts normal clocks and rejects impossible ones', () => {
+    expect(isValidTimeControl({ initialSeconds: 180, incrementSeconds: 2 })).toBe(true)
+    expect(isValidTimeControl({ initialSeconds: 0, incrementSeconds: 5 })).toBe(true)
+    expect(isValidTimeControl({ initialSeconds: 0, incrementSeconds: 0 })).toBe(false)
+    expect(isValidTimeControl({ initialSeconds: -1, incrementSeconds: 2 })).toBe(false)
+    expect(isValidTimeControl({ initialSeconds: 1.5, incrementSeconds: 2 })).toBe(false)
+    expect(isValidTimeControl({ initialSeconds: 99999, incrementSeconds: 0 })).toBe(false)
+    expect(isValidTimeControl({ initialSeconds: 60, incrementSeconds: 999 })).toBe(false)
   })
 })

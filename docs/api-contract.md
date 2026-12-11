@@ -1,4 +1,4 @@
-# Contrato da API (v0.3)
+# Contrato da API (v0.4)
 
 _Dono: Claude. Os outros leem e seguem; mudanças passam por PR do Claude._
 
@@ -18,8 +18,8 @@ Os tipos de verdade ficam em [`packages/shared/src`](../packages/shared/src). Es
 | `GET /health` | `HealthResponse`: `{ status: "ok", version, uptimeSeconds }` | v0.1 |
 | `GET /api/config` | `ConfigResponse`: `{ accounts: { enabled, providers } }` | v0.3 |
 | `GET /api/me` | `MeResponse`: `{ user: SessionUser \| null }` | v0.2 |
-| `POST /api/games` | cria um desafio por link | planejado (C1.5) |
-| `GET /api/games/:id` | `GameState` | planejado (C1.5) |
+| `POST /api/games` | corpo `CreateGameRequest` `{ timeControl, color }` → 201 `{ id }`; precisa de sessão (convidado serve) | v0.4 |
+| `GET /api/games/:id` | `GameState` ou 404 | v0.4 |
 | `GET /api/games/:id/pgn` | PGN em texto | planejado (C1.10) |
 
 ## Contas (`/api/auth/*`)
@@ -63,6 +63,16 @@ Tipagem: `ClientToServerEvents` e `ServerToClientEvents` em `packages/shared/src
 | `game:draw-offer` | `{ gameId, by }` | Um jogador ofereceu empate |
 | `game:over` | `{ gameId, status, result, winner }` | Fim da partida |
 
+### Regras da partida online
+
+- Quem cria a partida escolhe a cor (`white`, `black` ou `random`) e compartilha o link `/jogar/:id`. A primeira pessoa com sessão que entra pelo link senta no lugar vago e a partida começa. Os demais assistem.
+- O relógio só corre depois que cada lado fez o primeiro lance (`clock.running`). Até lá, qualquer jogador pode abortar.
+- Cada lance desconta o tempo pensado e soma o incremento. Lance que chega depois de o tempo acabar não vale: a partida termina por tempo.
+- Quem fica sem tempo perde, exceto se o adversário tiver só o rei: aí é empate.
+- Oferecer empate quando o adversário já ofereceu é aceitar. Jogar um lance recusa a oferta do adversário.
+- Fim pelo tabuleiro: xeque-mate, afogamento, material insuficiente, repetição tripla e regra dos 50 lances.
+- Erros HTTP fora de `/api/auth` vêm como `ErrorResponse`: `{ error: { code, message } }`.
+
 ### Códigos de erro
 
 `bad_request`, `unauthorized`, `not_found`, `not_your_turn`, `illegal_move`, `game_over`, `rate_limited`, `internal`.
@@ -72,13 +82,15 @@ Tipagem: `ClientToServerEvents` e `ServerToClientEvents` em `packages/shared/src
 - `TimeControl`: `{ initialSeconds, incrementSeconds }`. `speedOf(tc)` classifica em `bullet` (< 3 min), `blitz` (< 8 min), `rapid` (< 25 min) ou `classical`, pela duração estimada de 40 lances (tempo inicial + 40 × incremento).
 - `GameStatus`: `waiting`, `started` e os finais `aborted`, `checkmate`, `resign`, `timeout`, `stalemate`, `draw`.
 - `GameResult`: `1-0`, `0-1`, `1/2-1/2` ou `*` enquanto não acabou.
-- `ClockState`: `{ whiteMs, blackMs, updatedAt }`. O cliente desconta localmente o tempo de quem joga a partir de `updatedAt`, só para exibir.
+- `ClockState`: `{ whiteMs, blackMs, updatedAt, running }`. Com `running`, o cliente desconta localmente o tempo de quem joga a partir de `updatedAt`, só para exibir.
+- `GameState.drawOffer`: lado com oferta de empate pendente, ou `null`.
 
 ## Histórico
 
 | Versão | Data | Mudança |
 | --- | --- | --- |
 | v0.1 | 11/12/2026 | Primeira versão: partida, relógio, eventos de partida e `/health` |
+| v0.4 | 11/12/2026 | Partida online por link: `POST /api/games`, `GET /api/games/:id`, `ClockState.running`, `GameState.drawOffer`, `ErrorResponse`, `isValidTimeControl` |
 | v0.3 | 11/12/2026 | `GET /api/config` (contas ligadas e provedores de login) |
 | v0.2 | 11/12/2026 | Contas com Better Auth em `/api/auth/*`, `GET /api/me`, tipos `SessionUser` e `MeResponse` |
 | v0.1.1 | 11/12/2026 | Listas `COLORS`, `SPEEDS`, `GAME_STATUSES` e `GAME_RESULTS` exportadas (usadas pelos enums do banco); tipos iguais |
