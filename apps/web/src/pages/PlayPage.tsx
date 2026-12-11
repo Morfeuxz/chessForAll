@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Card, Container } from '../components/ui'
 import { BOT_LEVELS, type BotLevel } from '../features/engine/levels'
 import { useBot } from '../features/engine/useBot'
+import { MoveList } from '../features/game-ui/MoveList'
 import { ChessBoard } from '../features/local-game/ChessBoard'
+import { CreateOnlineGame } from '../features/online/CreateOnlineGame'
 import { useLocalGame } from '../features/local-game/useLocalGame'
 
-type Mode = 'computer' | 'local'
+type Mode = 'computer' | 'local' | 'online'
 type Side = 'white' | 'black'
 type ColorChoice = Side | 'random'
 
@@ -21,7 +23,6 @@ export function PlayPage() {
   const [colorChoice, setColorChoice] = useState<ColorChoice>('white')
   const [playerSide, setPlayerSide] = useState<Side>('white')
   const [orientation, setOrientation] = useState<Side>('white')
-  const movesEnd = useRef<HTMLLIElement>(null)
 
   const botSide = mode === 'computer' ? otherSide(playerSide) : null
   const bot = useBot(game, botSide, level)
@@ -32,10 +33,6 @@ export function PlayPage() {
       document.title = 'chessForAll'
     }
   }, [t])
-
-  useEffect(() => {
-    movesEnd.current?.scrollIntoView({ block: 'nearest' })
-  }, [game.history.length])
 
   function newGame(nextMode: Mode = mode, nextColor: ColorChoice = colorChoice) {
     const side: Side =
@@ -68,13 +65,6 @@ export function PlayPage() {
         ? t('game.status.check', { side: sideName(game.turn) })
         : t('game.status.toMove', { side: sideName(game.turn) })
 
-  // Pairs of moves: 1. e4 e5, 2. Nf3 Nc6...
-  const rows: { number: number; white: string; black?: string }[] = []
-  game.history.forEach((move, index) => {
-    if (index % 2 === 0) rows.push({ number: index / 2 + 1, white: move.san })
-    else rows[rows.length - 1]!.black = move.san
-  })
-
   const canUndo = mode === 'computer' ? game.history.length >= 1 && !bot.thinking : game.history.length > 0
 
   return (
@@ -82,12 +72,17 @@ export function PlayPage() {
       <h1 className="sr-only">{t('pages.play.title')}</h1>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="mx-auto w-full max-w-[min(100%,80vh)]">
-          <ChessBoard game={game} orientation={orientation} playerSide={mode === 'computer' ? playerSide : null} />
+          <ChessBoard
+            game={game}
+            orientation={orientation}
+            playerSide={mode === 'computer' ? playerSide : null}
+            disabled={mode === 'online'}
+          />
         </div>
 
         <Card className="flex flex-col gap-4">
-          <div role="tablist" aria-label={t('game.mode.label')} className="grid grid-cols-2 gap-1 rounded-lg bg-surface-muted p-1">
-            {(['computer', 'local'] as const).map((m) => (
+          <div role="tablist" aria-label={t('game.mode.label')} className="grid grid-cols-3 gap-1 rounded-lg bg-surface-muted p-1">
+            {(['computer', 'online', 'local'] as const).map((m) => (
               <button
                 key={m}
                 type="button"
@@ -132,48 +127,38 @@ export function PlayPage() {
                 </select>
               </label>
             </div>
+          ) : mode === 'online' ? (
+            <CreateOnlineGame />
           ) : (
             <p className="text-sm text-text-muted">{t('game.local.subtitle')}</p>
           )}
 
-          <p role="status" aria-live="polite" className="rounded-lg bg-surface-muted px-3 py-2 font-semibold">
-            {status}
-          </p>
-          {bot.error && (
-            <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-              {t('game.bot.error')}
+          {mode !== 'online' && (
+            <>
+            <p role="status" aria-live="polite" className="rounded-lg bg-surface-muted px-3 py-2 font-semibold">
+              {status}
             </p>
-          )}
-
-          <div className="min-h-32 flex-1">
-            <h2 className="mb-1 text-sm font-semibold text-text-muted">{t('game.moves')}</h2>
-            {rows.length === 0 ? (
-              <p className="text-sm text-text-muted">{t('game.noMoves')}</p>
-            ) : (
-              <ol className="max-h-72 overflow-y-auto font-mono text-sm">
-                {rows.map((row) => (
-                  <li key={row.number} className="grid grid-cols-[2.5rem_1fr_1fr] px-1 py-0.5 odd:bg-surface-muted">
-                    <span className="text-text-muted">{row.number}.</span>
-                    <span>{row.white}</span>
-                    <span>{row.black ?? ''}</span>
-                  </li>
-                ))}
-                <li ref={movesEnd} aria-hidden="true" />
-              </ol>
+            {bot.error && (
+              <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+                {t('game.bot.error')}
+              </p>
             )}
-          </div>
 
-          <div className="grid grid-cols-3 gap-2">
-            <Button variant="secondary" size="sm" onClick={undo} disabled={!canUndo}>
-              {t('game.actions.undo')}
-            </Button>
-            <Button variant="secondary" size="sm" onClick={() => setOrientation(otherSide)}>
-              {t('game.actions.flip')}
-            </Button>
-            <Button size="sm" onClick={() => newGame()}>
-              {t('game.actions.newGame')}
-            </Button>
-          </div>
+            <MoveList sans={game.history.map((m) => m.san)} />
+
+            <div className="grid grid-cols-3 gap-2">
+              <Button variant="secondary" size="sm" onClick={undo} disabled={!canUndo}>
+                {t('game.actions.undo')}
+              </Button>
+              <Button variant="secondary" size="sm" onClick={() => setOrientation(otherSide)}>
+                {t('game.actions.flip')}
+              </Button>
+              <Button size="sm" onClick={() => newGame()}>
+                {t('game.actions.newGame')}
+              </Button>
+            </div>
+            </>
+          )}
         </Card>
       </div>
     </Container>
