@@ -1,6 +1,9 @@
 import { buildApp } from './app.ts'
 import { loadConfig } from './config.ts'
 import { createDb } from './db/client.ts'
+import { loadRootEnv } from './env.ts'
+
+loadRootEnv()
 
 const config = loadConfig()
 const database = config.databaseUrl ? createDb(config.databaseUrl) : null
