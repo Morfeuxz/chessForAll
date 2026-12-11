@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { loadConfig } from './config.ts'
 
+/** A production environment that passes every check. */
+const production = {
+  NODE_ENV: 'production',
+  BETTER_AUTH_SECRET: 'q3J8vL0pZ2mW7rT5yU1iO9aS4dF6gH8k',
+  DATABASE_URL: 'postgres://chessforall:9f2c4e7a1b3d5f8e0a6c2b4d@postgres:5432/chessforall',
+  REDIS_URL: 'redis://:7d1e9b3f5a2c8e4b6f0a1d3c@redis:6379',
+  PUBLIC_URL: 'https://xadrez.org',
+  CORS_ORIGINS: 'https://xadrez.org',
+}
+
 describe('loadConfig', () => {
   it('has development defaults', () => {
     expect(loadConfig({})).toMatchObject({
@@ -19,10 +29,9 @@ describe('loadConfig', () => {
 
   it('reads production settings', () => {
     const config = loadConfig({
-      NODE_ENV: 'production',
+      ...production,
       PORT: '8080',
       CORS_ORIGINS: 'https://a.example, https://b.example',
-      BETTER_AUTH_SECRET: 'x'.repeat(32),
       GITHUB_CLIENT_ID: 'id',
       GITHUB_CLIENT_SECRET: 'secret',
       TRUST_PROXY: 'true',
@@ -38,6 +47,23 @@ describe('loadConfig', () => {
   it('requires a real auth secret in production', () => {
     expect(() => loadConfig({ NODE_ENV: 'production' })).toThrow('BETTER_AUTH_SECRET')
     expect(() => loadConfig({ NODE_ENV: 'production', BETTER_AUTH_SECRET: 'short' })).toThrow('BETTER_AUTH_SECRET')
+  })
+
+  it('refuses development values in production, listing every problem', () => {
+    const unsafe = (overrides: Record<string, string | undefined>) => () => loadConfig({ ...production, ...overrides })
+    expect(unsafe({ BETTER_AUTH_SECRET: 'dev-only-secret-change-me-dev-only-secret' })).toThrow('BETTER_AUTH_SECRET')
+    expect(unsafe({ DATABASE_URL: undefined })).toThrow('DATABASE_URL must be set')
+    expect(unsafe({ DATABASE_URL: 'postgres://chessforall:chessforall@db:5432/chessforall' })).toThrow('strong password')
+    expect(unsafe({ DATABASE_URL: 'postgres://postgres:9f2c4e7a1b3d5f8e0a6c2b4d@db:5432/x' })).toThrow('superuser')
+    expect(unsafe({ REDIS_URL: 'redis://redis:6379' })).toThrow('REDIS_URL')
+    expect(unsafe({ PUBLIC_URL: 'http://xadrez.org' })).toThrow('PUBLIC_URL')
+    expect(unsafe({ CORS_ORIGINS: '*' })).toThrow('CORS_ORIGINS')
+    expect(loadConfig({ ...production, REDIS_URL: undefined }).redisUrl).toBeUndefined()
+    try {
+      loadConfig({ ...production, PUBLIC_URL: 'http://a', REDIS_URL: 'redis://r' })
+    } catch (error) {
+      expect(String(error)).toMatch(/REDIS_URL[\s\S]*PUBLIC_URL/)
+    }
   })
 
   it('rejects an invalid port', () => {
