@@ -1,3 +1,7 @@
+packages:
+  - apps/*
+  - packages/*
+
 # Só instala versões publicadas há pelo menos 1 dia (proteção contra pacotes maliciosos).
 # É o padrão das versões novas do pnpm; fica explícito para todos resolverem igual.
 minimumReleaseAge: 1440
