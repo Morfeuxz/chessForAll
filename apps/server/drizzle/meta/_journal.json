@@ -50,6 +50,13 @@
       "when": 1797022414333,
       "tag": "0006_opening_explorer",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797022981686,
+      "tag": "0007_lesson_progress",
+      "breakpoints": true
     }
   ]
 }

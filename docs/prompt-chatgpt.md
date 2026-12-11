@@ -493,6 +493,40 @@ Rode pnpm --filter @chessforall/server test e pnpm lint antes do PR.
 [cole apps/server/src/openings/store.ts]
 ```
 
+## Tarefa G3.1: textos da trilha de iniciante
+
+Só depois que a C3.2 (formato das lições) estiver no `main`.
+
+```text
+Tarefa G3.1 (docs/tarefas.md).
+Escreva lições novas para a trilha de iniciante do chessForAll, no
+formato de docs/licoes.md (cole abaixo docs/licoes.md e
+packages/shared/src/lessonContent.ts). Já existem "goal-checkmate"
+(order 1) e "rook-moves" (order 2).
+
+Lições novas, nesta ordem (order 3 em diante), cada uma com 2 a 4 passos:
+bishop-moves (bispo), queen-moves (dama), king-moves (rei),
+knight-moves (cavalo), pawn-moves (peão, incluindo o primeiro lance de
+duas casas), check (sair do xeque: fugir, bloquear, capturar), castling
+(roque), en-passant, promotion (promoção).
+
+Regras:
+1. Textos próprios, curtos, com "você", em pt-BR e em inglês simples.
+   Nada copiado de outro site ou livro.
+2. Use os goals "read", "reach", "mate" e "line" como no docs/licoes.md.
+   Em "reach" a peça não pode dar xeque no rei adversário. O cavalo pode
+   precisar de vários lances: tudo bem.
+3. Toda posição precisa ter os dois reis e ser legal.
+4. Ids em inglês com letras minúsculas e "-".
+
+Acrescente as lições no fim da lista LESSONS, sem mudar as que existem.
+Rode pnpm --filter @chessforall/shared test (ele confere cada passo) e
+pnpm lint antes do PR.
+
+[cole docs/licoes.md]
+[cole packages/shared/src/lessonContent.ts]
+```
+
 ## Revisar um PR do Claude
 
 ```text
