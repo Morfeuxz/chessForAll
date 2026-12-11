@@ -1,3 +1,4 @@
+import type { TeacherInfo } from './teachers.ts'
 import type { Color, GameResult, GameStatus, PlayerInfo, RatingDiff, Speed, TimeControl } from './game.ts'
 import type { FriendshipStatus } from './friends.ts'
 import type { PuzzleRatingInfo } from './puzzles.ts'
@@ -116,4 +117,6 @@ export interface PublicProfileResponse {
   friendship: FriendshipStatus | null
   /** The signed-in member blocked this one (false for visitors, guests and oneself). */
   blocked: boolean
+  /** Present when this member is an approved volunteer teacher. */
+  teacher: Omit<TeacherInfo, 'username'> | null
 }

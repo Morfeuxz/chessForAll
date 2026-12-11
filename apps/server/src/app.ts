@@ -9,6 +9,12 @@ import {
   type ErrorResponse,
   type ExplorerResponse,
   findLesson,
+  TEACHER_BIO_MAX_LENGTH,
+  TEACHER_BIO_MIN_LENGTH,
+  type TeacherApplicationRequest,
+  type TeacherApplicationResponse,
+  teacherApplicationError,
+  type TeachersResponse,
   type LessonProgress,
   type LessonProgressRequest,
   type LessonProgressResponse,
@@ -48,6 +54,7 @@ import { block, createReport, eitherBlocked, hasBlocked, isReportReason, listBlo
 import { userRatings } from './ratings/store.ts'
 import { explore } from './openings/store.ts'
 import { listProgress, saveProgress } from './lessons/store.ts'
+import { apply, getApplication, listTeachers } from './teachers/store.ts'
 import {
   getPuzzle,
   loadPuzzleRating,
@@ -152,6 +159,7 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<App>
   if (auth && deps.db) registerPuzzleRoutes(http, auth, deps.db)
   if (deps.db) registerOpeningRoutes(http, deps.db)
   if (auth && deps.db) registerLessonRoutes(http, auth, deps.db)
+  if (auth && deps.db) registerTeacherRoutes(http, auth, deps.db)
 
   const queue = deps.matchQueue ?? new MemoryQueue()
   const connections = (userId: string) => io.sockets.adapter.rooms.get(userRoom(userId))?.size ?? 0
@@ -429,6 +437,42 @@ function registerFriendRoutes(
     if (!report) return reply.status(429).send(error('rate_limited', 'Too many reports today'))
     return reply.status(201).send(report)
   })
+}
+
+function registerTeacherRoutes(http: FastifyInstance, auth: Auth, db: AppDb) {
+  const error = (code: string, message: string): ErrorResponse => ({ error: { code, message } })
+  /** Only members (not guests) can teach. */
+  const memberIdOf = async (request: FastifyRequest) => {
+    const session = await auth.api.getSession({ headers: toHeaders(request) })
+    return session && session.user.isAnonymous !== true ? session.user.id : null
+  }
+  const needAccount = error('unauthorized', 'Create an account to teach')
+
+  http.get('/api/teachers', async (): Promise<TeachersResponse> => ({ teachers: await listTeachers(db) }))
+
+  http.get('/api/teachers/application', async (request, reply): Promise<TeacherApplicationResponse | ErrorResponse> => {
+    const userId = await memberIdOf(request)
+    if (!userId) return reply.status(401).send(needAccount)
+    return { application: await getApplication(db, userId) }
+  })
+
+  http.post<{ Body: TeacherApplicationRequest }>(
+    '/api/teachers/application',
+    async (request, reply): Promise<TeacherApplicationResponse | ErrorResponse> => {
+      const userId = await memberIdOf(request)
+      if (!userId) return reply.status(401).send(needAccount)
+      const body = (request.body ?? {}) as Partial<TeacherApplicationRequest>
+      const invalid = teacherApplicationError(body)
+      if (invalid === 'bio') {
+        return reply
+          .status(400)
+          .send(error('bad_request', `bio must have ${TEACHER_BIO_MIN_LENGTH} to ${TEACHER_BIO_MAX_LENGTH} characters`))
+      }
+      if (invalid === 'languages') return reply.status(400).send(error('bad_request', 'languages must list TEACHER_LANGUAGES'))
+      const application = await apply(db, userId, { bio: body.bio!, languages: body.languages! })
+      return reply.status(200).send({ application })
+    },
+  )
 }
 
 function registerLessonRoutes(http: FastifyInstance, auth: Auth, db: AppDb) {

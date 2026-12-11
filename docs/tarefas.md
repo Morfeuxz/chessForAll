@@ -77,7 +77,7 @@ Portão: lições e explorador de aberturas no ar; aulas ao vivo só abrem ao p�
 | C3.1 | Claude | Explorador de aberturas: árvore de lances das partidas da plataforma (contagem e resultados por posição), nomes das aberturas da base aberta `lichess-org/chess-openings` (CC0), API e tela em /aberturas, também no /analisar | C1.10 | [x] |
 | C3.2 | Claude | Lições: formato das lições (passos com texto, posição e lances esperados), progresso por conta, API | C1.3 | [x] |
 | C3.3 | Claude | Tela /aprender: trilhas iniciante, intermediário e avançado, exercícios no tabuleiro, progresso; primeira trilha de iniciante | C3.2 | [x] |
-| C3.4 | Claude | Professores voluntários: pedido para ser professor, aprovação pela moderação (linha de comando por enquanto), selo no perfil | C2.4 | [ ] |
+| C3.4 | Claude | Professores voluntários: pedido para ser professor, aprovação pela moderação (linha de comando por enquanto), selo no perfil | C2.4 | [x] |
 | C3.5 | Claude | Segurança das aulas: ano de nascimento na conta, menores só em aulas abertas (qualquer membro pode assistir), sem mensagem privada entre professor e menor, registro da aula (lances e chat) guardado, denúncia dentro da sala; `docs/aulas-seguranca.md` | C3.4, C2.6 | [ ] |
 | C3.6 | Claude | Sala de aula em tempo real: tabuleiro compartilhado (professor move, monta posição, desenha setas), alunos assistindo, chat com filtro, professor pode passar a vez a um aluno | C3.5 | [ ] |
 | C3.7 | Claude | Agenda: professor marca aulas, alunos se inscrevem, lista em /aulas, horas dadas e avaliação dos alunos no perfil do professor | C3.6 | [ ] |

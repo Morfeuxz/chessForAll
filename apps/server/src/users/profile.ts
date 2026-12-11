@@ -4,6 +4,7 @@ import type { AppDb } from '../auth.ts'
 import * as schema from '../db/schema.ts'
 import { loadPuzzleRating, toPuzzleRatingInfo } from '../puzzles/store.ts'
 import { userRatings } from '../ratings/store.ts'
+import { teacherOf } from '../teachers/store.ts'
 
 const UNFINISHED = ['waiting', 'started', 'aborted'] as const
 
@@ -42,5 +43,6 @@ export async function publicProfile(db: AppDb, username: string): Promise<Public
     stats: { games, wins, losses: games - wins - draws, draws },
     friendship: null,
     blocked: false,
+    teacher: await teacherOf(db, id),
   }
 }

@@ -5,6 +5,7 @@ import { useParams } from 'react-router'
 import { Button, Card, Container } from '../components/ui'
 import { FriendButton } from '../features/friends/FriendButton'
 import { BlockButton } from '../features/moderation/BlockButton'
+import { TeacherBadge } from '../features/teachers/TeacherBadge'
 import { ReportDialog } from '../features/moderation/ReportDialog'
 import { GameHistory } from '../features/history/GameHistory'
 import { RatingGrid } from '../features/ratings/RatingCards'
@@ -70,6 +71,8 @@ export function PublicProfilePage() {
           </div>
           {profile.friendship && <MemberActions profile={profile} />}
         </div>
+
+        {profile.teacher && <TeacherBadge teacher={profile.teacher} />}
 
         <RatingGrid ratings={profile.ratings} puzzle={profile.puzzle} />
 
