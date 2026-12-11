@@ -23,14 +23,12 @@ http.addHook('onClose', async () => {
 
 /** Applies pending migrations; without a reachable database the server starts without accounts. */
 async function prepareDatabase(url: string): Promise<boolean> {
+  console.log(`Connecting to the database at ${url.replace(/\/\/[^@/]*@/, '//***@')}...`)
   try {
-    let warned = false
     await runMigrationsWhenReady(url, {
-      onWait: (reason) => {
-        if (!warned) console.warn(`Waiting for the database to accept connections (${reason})...`)
-        warned = true
-      },
+      onWait: (reason, attempt) => console.warn(`Database not ready (${reason}); retrying (attempt ${attempt}, up to 30 s)...`),
     })
+    console.log('Database ready, migrations applied.')
     return true
   } catch (error) {
     const reason = databaseErrorMessage(error)
