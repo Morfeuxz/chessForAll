@@ -1,4 +1,4 @@
-# Contrato da API (v0.1)
+# Contrato da API (v0.2)
 
 _Dono: Claude. Os outros leem e seguem; mudanças passam por PR do Claude._
 
@@ -16,9 +16,27 @@ Os tipos de verdade ficam em [`packages/shared/src`](../packages/shared/src). Es
 | Método e rota | Resposta | Estado |
 | --- | --- | --- |
 | `GET /health` | `HealthResponse`: `{ status: "ok", version, uptimeSeconds }` | v0.1 |
+| `GET /api/me` | `MeResponse`: `{ user: SessionUser \| null }` | v0.2 |
 | `POST /api/games` | cria um desafio por link | planejado (C1.5) |
 | `GET /api/games/:id` | `GameState` | planejado (C1.5) |
 | `GET /api/games/:id/pgn` | PGN em texto | planejado (C1.10) |
+
+## Contas (`/api/auth/*`)
+
+As rotas de conta são do [Better Auth](https://www.better-auth.com/docs) e respondem JSON. A sessão vai num cookie `HttpOnly`; o frontend usa o cliente `better-auth/react` em vez de chamar as rotas na mão. As principais:
+
+| Rota | Corpo | Para quê |
+| --- | --- | --- |
+| `POST /api/auth/sign-up/email` | `{ email, password, name, username }` | Cria conta (senha de 8 a 128 caracteres, username de 3 a 20). Se houver sessão de convidado, as partidas dele passam para a conta nova |
+| `POST /api/auth/sign-in/email` | `{ email, password }` | Entra com e-mail |
+| `POST /api/auth/sign-in/username` | `{ username, password }` | Entra com username |
+| `POST /api/auth/sign-in/anonymous` | `{}` | Entra como convidado (nome `GuestNNNN`) |
+| `POST /api/auth/sign-in/social` | `{ provider: "github" \| "google", callbackURL }` | Login com GitHub ou Google, só quando as chaves estão configuradas |
+| `POST /api/auth/sign-out` | `{}` | Sai |
+
+`SessionUser`: `{ id, username, displayName, isGuest }`. Para convidados, `username` é `null` e `displayName` é o nome `GuestNNNN`.
+
+Sem `DATABASE_URL` o servidor sobe sem contas: `/api/auth/*` e `/api/me` respondem 404.
 
 ## WebSocket (Socket.IO)
 
@@ -60,4 +78,5 @@ Tipagem: `ClientToServerEvents` e `ServerToClientEvents` em `packages/shared/src
 | Versão | Data | Mudança |
 | --- | --- | --- |
 | v0.1 | 11/12/2026 | Primeira versão: partida, relógio, eventos de partida e `/health` |
+| v0.2 | 11/12/2026 | Contas com Better Auth em `/api/auth/*`, `GET /api/me`, tipos `SessionUser` e `MeResponse` |
 | v0.1.1 | 11/12/2026 | Listas `COLORS`, `SPEEDS`, `GAME_STATUSES` e `GAME_RESULTS` exportadas (usadas pelos enums do banco); tipos iguais |

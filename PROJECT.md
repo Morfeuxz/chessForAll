@@ -38,7 +38,7 @@ Plataforma de xadrez 100% gratuita e open source: jogar online, análise de part
 
 ## Estado atual
 
-- Feito: docs e lista de tarefas; monorepo pnpm; frontend em `apps/web` (layout, tema, i18n, partida local e contra o computador em /jogar, com Stockfish no navegador); `packages/shared` com o contrato v0.1; servidor em `apps/server` (`/health`, Socket.IO, esquema do banco com Drizzle); CI
+- Feito: docs e lista de tarefas; monorepo pnpm; frontend em `apps/web` (layout, tema, i18n, partida local e contra o computador em /jogar, com Stockfish no navegador); `packages/shared` com o contrato v0.1; servidor em `apps/server` (`/health`, Socket.IO, esquema do banco com Drizzle, contas com Better Auth); CI
 - Em andamento: fechar a Fase 0 (G0.2 e G0.3 do ChatGPT)
-- Próximo: Fase 1, contas (C1.3) e partida online por link (C1.5)
+- Próximo: Fase 1, telas de conta (C1.4) e partida online por link (C1.5)
 - Time: o Kimi está fora por enquanto; o Claude faz frontend e backend, o ChatGPT faz tarefas curtas
