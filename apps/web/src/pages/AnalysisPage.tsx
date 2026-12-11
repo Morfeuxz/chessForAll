@@ -1,4 +1,4 @@
-import type { GameState } from '@chessforall/shared'
+import { EXPLORER_MAX_PLIES, type GameState } from '@chessforall/shared'
 import { Chess, type Square } from 'chess.js'
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -11,6 +11,7 @@ import { type AnalyzedPosition, classifyAt, countMistakes, formatEvaluation, pos
 import { type AnalysisSource, downloadText, parsePgn, toPgn } from '../features/analysis/pgn'
 import { useGameAnalysis } from '../features/analysis/useGameAnalysis'
 import { type BoardGame, ChessBoard } from '../features/local-game/ChessBoard'
+import { ExplorerPanel } from '../features/openings/ExplorerPanel'
 
 export function AnalysisPage() {
   const { t } = useTranslation()
@@ -267,6 +268,8 @@ function Analysis({ source, gameId }: { source: AnalysisSource; gameId: string |
               {t('analysis.downloadPgn')}
             </Button>
           )}
+
+          {index < EXPLORER_MAX_PLIES && !position.terminal && <ExplorerPanel fen={position.fen} compact />}
 
           <AnalysisMoveList positions={positions} classifications={classifications} current={index} onSelect={setIndex} />
 

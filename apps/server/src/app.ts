@@ -7,6 +7,8 @@ import {
   type CreateGameRequest,
   type CreateGameResponse,
   type ErrorResponse,
+  type ExplorerResponse,
+  STANDARD_START_FEN,
   type FriendshipResponse,
   type FriendsResponse,
   type BlocksResponse,
@@ -26,6 +28,7 @@ import {
   type RatingsResponse,
   type ServerToClientEvents,
 } from '@chessforall/shared'
+import { validateFen } from 'chess.js'
 import Fastify, { type FastifyInstance, type FastifyRequest } from 'fastify'
 import { Server } from 'socket.io'
 import pkg from '../package.json' with { type: 'json' }
@@ -39,6 +42,7 @@ import { findMember, publicProfile } from './users/profile.ts'
 import { friendshipStatus, listFriends, removeFriendship, requestFriendship } from './friends/store.ts'
 import { block, createReport, eitherBlocked, hasBlocked, isReportReason, listBlocked, unblock } from './moderation/store.ts'
 import { userRatings } from './ratings/store.ts'
+import { explore } from './openings/store.ts'
 import {
   getPuzzle,
   loadPuzzleRating,
@@ -141,6 +145,7 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<App>
       : null
   if (games && auth && deps.db) registerGameRoutes(http, auth, games, deps.db, config.publicUrl)
   if (auth && deps.db) registerPuzzleRoutes(http, auth, deps.db)
+  if (deps.db) registerOpeningRoutes(http, deps.db)
 
   const queue = deps.matchQueue ?? new MemoryQueue()
   const connections = (userId: string) => io.sockets.adapter.rooms.get(userRoom(userId))?.size ?? 0
@@ -418,6 +423,21 @@ function registerFriendRoutes(
     if (!report) return reply.status(429).send(error('rate_limited', 'Too many reports today'))
     return reply.status(201).send(report)
   })
+}
+
+function registerOpeningRoutes(http: FastifyInstance, db: AppDb) {
+  http.get<{ Querystring: { fen?: string } }>(
+    '/api/openings',
+    async (request, reply): Promise<ExplorerResponse | ErrorResponse> => {
+      const fen = request.query.fen ?? STANDARD_START_FEN
+      if (fen.length > 100 || !validateFen(fen).ok) {
+        return reply.status(400).send({ error: { code: 'bad_request', message: 'Invalid FEN' } })
+      }
+      // Same answer for everyone and changes slowly: let browsers keep it a minute.
+      reply.header('cache-control', 'public, max-age=60')
+      return explore(db, fen)
+    },
+  )
 }
 
 function registerPuzzleRoutes(http: FastifyInstance, auth: Auth, db: AppDb) {

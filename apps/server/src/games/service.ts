@@ -17,6 +17,7 @@ import type { AppDb } from '../auth.ts'
 import * as schema from '../db/schema.ts'
 import { isProvisional } from '../ratings/glicko2.ts'
 import { applyRatedGame, loadRatings } from '../ratings/store.ts'
+import { addGameToExplorer, countsInExplorer } from '../openings/store.ts'
 import { newGameId } from './ids.ts'
 import {
   checkFlag,
@@ -243,6 +244,7 @@ export class GameService {
     this.events.over(game.id, event)
     this.save(game, { endedAt: new Date(this.now()) })
     if (game.rated && game.status !== 'aborted') this.rate(game)
+    this.addToExplorer(game)
     // Finished games are served from the database from now on.
     void this.saving.get(game.id)?.finally(() => this.live.delete(game.id))
   }
@@ -260,6 +262,17 @@ export class GameService {
         this.events.state(game.id, toGameState(game, this.now()))
       })
       .catch((error: unknown) => this.log.error({ err: error, gameId: game.id }, 'failed to update ratings'))
+    this.saving.set(game.id, next)
+  }
+
+  /** Counts the finished game in the opening explorer, after its final save. */
+  private addToExplorer(game: LiveGame): void {
+    if (!countsInExplorer(game)) return
+    const previous = this.saving.get(game.id) ?? Promise.resolve()
+    const next = previous
+      .then(() => addGameToExplorer(this.db, game))
+      .then(() => undefined)
+      .catch((error: unknown) => this.log.error({ err: error, gameId: game.id }, 'failed to add game to the explorer'))
     this.saving.set(game.id, next)
   }
 

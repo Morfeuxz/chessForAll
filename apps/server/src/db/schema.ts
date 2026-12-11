@@ -289,3 +289,32 @@ export const reports = pgTable(
     index('report_reporter_created_idx').on(t.reporterId, t.createdAt),
   ],
 )
+
+// ---------------------------------------------------------------------------
+// Opening explorer (task C3.1)
+// ---------------------------------------------------------------------------
+
+/**
+ * How often each move was played from each position in the platform's games,
+ * and how those games ended. Only the first EXPLORER_MAX_PLIES plies count.
+ */
+export const openingMoves = pgTable(
+  'opening_move',
+  {
+    /** positionKey() of the position before the move. */
+    position: text('position').notNull(),
+    uci: text('uci').notNull(),
+    san: text('san').notNull(),
+    white: integer('white').notNull().default(0),
+    draws: integer('draws').notNull().default(0),
+    black: integer('black').notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.position, t.uci] })],
+)
+
+/** Games already counted in the explorer, so a rebuild or a retry never counts one twice. */
+export const openingGames = pgTable('opening_game', {
+  gameId: text('game_id')
+    .primaryKey()
+    .references(() => games.id, { onDelete: 'cascade' }),
+})

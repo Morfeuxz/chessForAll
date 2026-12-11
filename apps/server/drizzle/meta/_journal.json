@@ -43,6 +43,13 @@
       "when": 1797020588043,
       "tag": "0005_block_report",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797022414333,
+      "tag": "0006_opening_explorer",
+      "breakpoints": true
     }
   ]
 }

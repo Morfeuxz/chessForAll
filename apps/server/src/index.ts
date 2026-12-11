@@ -5,6 +5,7 @@ import { databaseErrorMessage, runMigrationsWhenReady } from './db/migrations.ts
 import { loadRootEnv } from './env.ts'
 import { connectRedisQueue } from './matchmaking/redisQueue.ts'
 import { importStarterPuzzles } from './puzzles/import.ts'
+import { backfillExplorer } from './openings/store.ts'
 
 loadRootEnv()
 
@@ -26,6 +27,13 @@ const { http } = await buildApp(config, {
 })
 if (!config.redisUrl) http.log.info('No REDIS_URL: matchmaking pools live in memory')
 else if (!matchQueue) http.log.warn(`Redis is not reachable at ${config.redisUrl}: matchmaking pools live in memory`)
+
+// Games finished before the explorer existed (or while it failed) are counted in the background.
+if (database) {
+  backfillExplorer(database.db)
+    .then((added) => added > 0 && http.log.info(`Opening explorer: ${added} games added`))
+    .catch((error: unknown) => http.log.error({ err: error }, 'failed to fill the opening explorer'))
+}
 
 http.addHook('onClose', async () => {
   await database?.close()
