@@ -450,5 +450,38 @@
     "back": "Voltar",
     "reset": "Início",
     "credits": "Nomes das aberturas: base aberta lichess-org/chess-openings (domínio público)."
+  },
+  "learn": {
+    "title": "Aprender",
+    "intro": "Lições curtas com exercícios no tabuleiro. Seu progresso fica salvo neste navegador e, se você entrou (até como convidado), na sua conta.",
+    "level": {
+      "beginner": "Iniciante",
+      "intermediate": "Intermediário",
+      "advanced": "Avançado"
+    },
+    "levelProgress": "{{done}} de {{total}} concluídas",
+    "done": "Concluída",
+    "steps": "{{done}} de {{total}} passos",
+    "morePuzzles": "Puzzles",
+    "morePuzzlesText": "Treine táticas com puzzles do seu nível.",
+    "moreOpenings": "Explorador de aberturas",
+    "moreOpeningsText": "Veja o que mais se joga em cada posição.",
+    "stepOf": "Passo {{step}} de {{total}}",
+    "wrong": "Esse não é o lance. Tente outro.",
+    "right": "Muito bem!",
+    "goal": {
+      "mate": "Dê xeque-mate em um lance.",
+      "line": "Encontre o melhor lance.",
+      "reach": "Leve a peça até as casas marcadas."
+    },
+    "continue": "Continuar",
+    "finish": "Terminar",
+    "hint": "Dica",
+    "retry": "Recomeçar o passo",
+    "previous": "Passo anterior",
+    "backToTracks": "Voltar para as lições",
+    "finished": "Lição concluída!",
+    "finishedText": "Você terminou \"{{title}}\".",
+    "nextLesson": "Próxima: {{title}}"
   }
 }

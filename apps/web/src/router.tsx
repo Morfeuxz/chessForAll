@@ -1,7 +1,8 @@
 import { createBrowserRouter } from 'react-router'
 import { Layout } from './components/layout/Layout'
-import { ComingSoonPage } from './pages/ComingSoonPage'
 import { OpeningsPage } from './pages/OpeningsPage'
+import { LearnPage } from './pages/LearnPage'
+import { LessonPage } from './pages/LessonPage'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { AnalysisPage } from './pages/AnalysisPage'
@@ -26,7 +27,8 @@ export const router = createBrowserRouter([
       { path: 'analisar', element: <AnalysisPage /> },
       { path: 'analisar/:id', element: <AnalysisPage /> },
       { path: 'partidas', element: <GamesPage /> },
-      { path: 'aprender', element: <ComingSoonPage titleKey="pages.learn.title" /> },
+      { path: 'aprender', element: <LearnPage /> },
+      { path: 'aprender/:id', element: <LessonPage /> },
       { path: 'aberturas', element: <OpeningsPage /> },
       { path: 'puzzles', element: <PuzzlePage /> },
       { path: 'puzzles/:id', element: <PuzzlePage /> },

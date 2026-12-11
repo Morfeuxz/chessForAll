@@ -450,5 +450,38 @@
     "back": "Back",
     "reset": "Start",
     "credits": "Opening names: open lichess-org/chess-openings data (public domain)."
+  },
+  "learn": {
+    "title": "Learn",
+    "intro": "Short lessons with exercises on the board. Your progress is saved in this browser and, if you are signed in (even as a guest), in your account.",
+    "level": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "levelProgress": "{{done}} of {{total}} done",
+    "done": "Done",
+    "steps": "{{done}} of {{total}} steps",
+    "morePuzzles": "Puzzles",
+    "morePuzzlesText": "Train tactics with puzzles at your level.",
+    "moreOpenings": "Opening explorer",
+    "moreOpeningsText": "See what is played most in each position.",
+    "stepOf": "Step {{step}} of {{total}}",
+    "wrong": "That is not the move. Try another one.",
+    "right": "Well done!",
+    "goal": {
+      "mate": "Give checkmate in one move.",
+      "line": "Find the best move.",
+      "reach": "Take the piece to the marked squares."
+    },
+    "continue": "Continue",
+    "finish": "Finish",
+    "hint": "Hint",
+    "retry": "Restart step",
+    "previous": "Previous step",
+    "backToTracks": "Back to lessons",
+    "finished": "Lesson complete!",
+    "finishedText": "You finished \"{{title}}\".",
+    "nextLesson": "Next: {{title}}"
   }
 }
