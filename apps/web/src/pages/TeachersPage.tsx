@@ -25,6 +25,9 @@ export function TeachersPage() {
       <div>
         <h1 className="text-3xl font-extrabold">{t('teachers.title')}</h1>
         <p className="mt-2 max-w-2xl text-text-muted">{t('teachers.intro')}</p>
+        <Button to="/aulas" size="sm" className="mt-3">
+          {t('teachers.seeClasses')}
+        </Button>
       </div>
       {teachers === undefined && <p className="text-text-muted">{t('online.loading')}</p>}
       {teachers === null && <p className="text-text-muted">{t('teachers.unavailable')}</p>}

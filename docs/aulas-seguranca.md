@@ -29,15 +29,25 @@ Regras para as aulas com professores voluntários (tarefa C3.5). Elas valem ante
 
 ## O que a sala de aula (C3.6) precisa fazer
 
-- [ ] Recusar a entrada conforme `classAccess(grupo, visibilidade)`: `needs_birth_year`, `too_young` ou `open_only`.
-- [ ] Guardar o registro da aula (lances, posições montadas e chat, com o texto original) por pelo menos 180 dias, para a moderação.
-- [ ] Ter um botão de denúncia dentro da sala, usando `POST /api/reports` com a aula.
-- [ ] Filtrar o chat da sala como o da partida (`censorChat`), com o mesmo limite de mensagens.
-- [ ] Deixar o professor remover um aluno da sala.
+- [x] Recusar a entrada conforme `classAccess(grupo, visibilidade)`: `needs_birth_year`, `too_young` ou `open_only`.
+- [x] Guardar o registro da aula (lances, posições montadas e chat, com o texto original) na tabela `class_event`, para a moderação. Manter por pelo menos 180 dias (a limpeza automática fica para a Fase 4).
+- [x] Ter um botão de denúncia dentro da sala, usando `POST /api/reports` com a aula.
+- [x] Filtrar o chat da sala como o da partida (`censorChat`), com o mesmo limite de mensagens.
+- [x] Deixar o professor remover um aluno da sala (ele não volta para aquela aula).
 - [ ] Voz e vídeo (C3.8): em aula com menor, só o professor liga câmera e microfone; alunos falam pelo chat.
 
 ## Antes de abrir ao público
 
 - [ ] Código de conduta (G2.3) e guia do professor (G3.3) publicados.
-- [ ] Itens da C3.6 acima prontos.
+- [x] Itens da C3.6 acima prontos (menos voz e vídeo, que é a C3.8).
 - [ ] Passada de segurança S4 (`docs/seguranca.md`).
+
+## Ver o registro de uma aula
+
+Enquanto não há painel de moderação, consulte o banco:
+
+```sql
+select created_at, kind, data from class_event where class_id = 'ID_DA_AULA' order by created_at;
+```
+
+`data.original` guarda o texto do chat antes do filtro.

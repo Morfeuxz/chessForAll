@@ -66,7 +66,14 @@ export const isReportReason = (value: unknown): value is ReportReason =>
  */
 export async function createReport(
   db: AppDb,
-  report: { reporterId: string; reportedId: string; gameId: string | null; reason: ReportReason; details: string },
+  report: {
+    reporterId: string
+    reportedId: string
+    gameId: string | null
+    classId?: string | null
+    reason: ReportReason
+    details: string
+  },
   now = new Date(),
 ): Promise<{ id: string } | null> {
   const [same] = await db
@@ -78,6 +85,7 @@ export async function createReport(
         eq(schema.reports.reportedId, report.reportedId),
         eq(schema.reports.status, 'open'),
         report.gameId ? eq(schema.reports.gameId, report.gameId) : isNull(schema.reports.gameId),
+        report.classId ? eq(schema.reports.classId, report.classId) : isNull(schema.reports.classId),
         eq(schema.reports.reason, report.reason),
       ),
     )

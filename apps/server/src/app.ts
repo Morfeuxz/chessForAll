@@ -19,6 +19,8 @@ import {
   type TeacherApplicationResponse,
   teacherApplicationError,
   type TeachersResponse,
+  type ClassesResponse,
+  type CreateClassRequest,
   type LessonProgress,
   type LessonProgressRequest,
   type LessonProgressResponse,
@@ -72,6 +74,8 @@ import { DEFAULT_GLICKO } from './ratings/glicko2.ts'
 import { gameRoom, registerGameHandlers, type SocketData } from './socket/games.ts'
 import { registerSeekHandlers, userRoom } from './socket/matchmaking.ts'
 import { registerChatHandlers } from './socket/chat.ts'
+import { classRoom, registerClassHandlers } from './socket/classes.ts'
+import { ClassroomService } from './classes/service.ts'
 import { ChatService } from './chat/service.ts'
 import {
   AUTH_SENSITIVE,
@@ -166,10 +170,27 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<App>
   if (auth && deps.db) registerLessonRoutes(http, auth, deps.db)
   if (auth && deps.db) registerTeacherRoutes(http, auth, deps.db)
 
+  const classes =
+    auth && deps.db
+      ? new ClassroomService({
+          db: deps.db,
+          broadcast: (classId, state) => io.to(classRoom(classId)).emit('class:state', state),
+          evict: (classId, socketIds, reason) => {
+            for (const id of socketIds) {
+              const socket = io.sockets.sockets.get(id)
+              if (!socket) continue
+              void socket.leave(classRoom(classId))
+              socket.emit('class:closed', { classId, reason })
+            }
+          },
+        })
+      : null
+  if (classes && auth) registerClassRoutes(http, auth, classes)
+
   const queue = deps.matchQueue ?? new MemoryQueue()
   const connections = (userId: string) => io.sockets.adapter.rooms.get(userRoom(userId))?.size ?? 0
   if (games && auth && deps.db) {
-    registerFriendRoutes(http, auth, deps.db, games, {
+    registerFriendRoutes(http, auth, deps.db, games, classes!, {
       isOnline: (userId) => connections(userId) > 0,
       challenge: (userId, event) => io.to(userRoom(userId)).emit('friend:challenge', event),
     })
@@ -213,6 +234,7 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<App>
     http.log.debug({ socketId: socket.id, userId: socket.data.userId }, 'socket connected')
     if (socket.data.userId !== null) void socket.join(userRoom(socket.data.userId))
     registerGameHandlers(socket, games)
+    registerClassHandlers(socket, classes)
     registerSeekHandlers(socket, matchmaker, (userId) => connections(userId) === 0)
     registerChatHandlers(socket, chat)
   })
@@ -313,6 +335,7 @@ function registerFriendRoutes(
   auth: Auth,
   db: AppDb,
   games: GameService,
+  classes: ClassroomService,
   live: { isOnline: (userId: string) => boolean; challenge: (userId: string, event: ChallengeEvent) => void },
 ) {
   const error = (code: string, message: string): ErrorResponse => ({ error: { code, message } })
@@ -425,6 +448,7 @@ function registerFriendRoutes(
       typeof body?.username !== 'string' ||
       !isReportReason(body.reason) ||
       (body.gameId !== undefined && typeof body.gameId !== 'string') ||
+      (body.classId !== undefined && typeof body.classId !== 'string') ||
       details.length > REPORT_DETAILS_MAX_LENGTH
     ) {
       return reply.status(400).send(error('bad_request', 'Invalid report'))
@@ -438,9 +462,37 @@ function registerFriendRoutes(
       if (!game || !players.includes(found.other.id)) return reply.status(400).send(error('bad_request', 'The game is not of this player'))
       gameId = game.id
     }
-    const report = await createReport(db, { reporterId: me.id, reportedId: found.other.id, gameId, reason: body.reason, details })
+    let classId: string | null = null
+    if (body.classId) {
+      if (!(await classes.tookPart(body.classId, found.other.id))) {
+        return reply.status(400).send(error('bad_request', 'This member was not in that class'))
+      }
+      classId = body.classId
+    }
+    const report = await createReport(db, {
+      reporterId: me.id,
+      reportedId: found.other.id,
+      gameId,
+      classId,
+      reason: body.reason,
+      details,
+    })
     if (!report) return reply.status(429).send(error('rate_limited', 'Too many reports today'))
     return reply.status(201).send(report)
+  })
+}
+
+function registerClassRoutes(http: FastifyInstance, auth: Auth, classes: ClassroomService) {
+  const userIdOf = async (request: FastifyRequest) =>
+    (await auth.api.getSession({ headers: toHeaders(request) }))?.user.id ?? null
+  const STATUS: Record<string, number> = { unauthorized: 401, forbidden: 403, not_found: 404 }
+
+  http.get('/api/classes', async (request): Promise<ClassesResponse> => ({ classes: await classes.list(await userIdOf(request)) }))
+
+  http.post('/api/classes', async (request, reply) => {
+    const result = await classes.create(await userIdOf(request), (request.body ?? {}) as Partial<CreateClassRequest>)
+    if (!result.ok) return reply.status(STATUS[result.error.code] ?? 400).send({ error: result.error })
+    return reply.status(201).send(result.data)
   })
 }
 

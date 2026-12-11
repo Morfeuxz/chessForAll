@@ -1,5 +1,15 @@
 import type { ChatMessage, ChatSendPayload } from './chat.ts'
 import type { ChallengeEvent } from './friends.ts'
+import type {
+  ClassArrowsPayload,
+  ClassChatPayload,
+  ClassIdPayload,
+  ClassKickPayload,
+  ClassMovePayload,
+  ClassPositionPayload,
+  ClassroomState,
+  ClassTurnPayload,
+} from './classroom.ts'
 import type { ClockState, Color, GameResult, GameState, GameStatus } from './game.ts'
 
 /**
@@ -29,6 +39,14 @@ export type ErrorCode =
   | 'game_over'
   | 'rate_limited'
   | 'internal'
+  /** Classes (docs/aulas-seguranca.md): */
+  | 'forbidden'
+  | 'needs_birth_year'
+  | 'too_young'
+  | 'open_only'
+  | 'not_invited'
+  | 'removed'
+  | 'class_ended'
 
 export interface JoinGamePayload {
   gameId: string
@@ -103,6 +121,26 @@ export interface ClientToServerEvents {
   'chat:send': (payload: ChatSendPayload, ack: Ack) => void
   /** The last CHAT_HISTORY_SIZE messages of the game, oldest first. Players only. */
   'chat:history': (payload: GameIdPayload, ack: Ack<ChatMessage[]>) => void
+  /**
+   * Enter a class room. Members only, following classAccess (age and
+   * visibility), invitation for closed classes, not after being removed.
+   */
+  'class:join': (payload: ClassIdPayload, ack: Ack<ClassroomState>) => void
+  'class:leave': (payload: ClassIdPayload, ack: Ack) => void
+  /** The teacher, or the student holding the turn, plays a legal move. */
+  'class:move': (payload: ClassMovePayload, ack: Ack) => void
+  /** Teacher only: sets up any legal position. */
+  'class:position': (payload: ClassPositionPayload, ack: Ack) => void
+  /** Teacher only: replaces the arrows on the board. */
+  'class:arrows': (payload: ClassArrowsPayload, ack: Ack) => void
+  /** Teacher only: lets a student in the room move (or takes the turn back). */
+  'class:turn': (payload: ClassTurnPayload, ack: Ack) => void
+  /** Room chat, filtered, same limit as the game chat. */
+  'class:chat': (payload: ClassChatPayload, ack: Ack) => void
+  /** Teacher only: removes a student, who cannot come back to this class. */
+  'class:kick': (payload: ClassKickPayload, ack: Ack) => void
+  /** Teacher only: ends the class for everyone. */
+  'class:end': (payload: ClassIdPayload, ack: Ack) => void
 }
 
 export interface ServerToClientEvents {
@@ -117,4 +155,8 @@ export interface ServerToClientEvents {
   'chat:message': (message: ChatMessage) => void
   /** A friend challenged this user (every connection of the user gets it). */
   'friend:challenge': (event: ChallengeEvent) => void
+  /** New state of a class room, to everyone in it. */
+  'class:state': (state: ClassroomState) => void
+  /** This connection was removed from the class (or the class ended). */
+  'class:closed': (event: ClassIdPayload & { reason: 'removed' | 'ended' }) => void
 }

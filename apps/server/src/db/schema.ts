@@ -3,6 +3,7 @@ import {
   boolean,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   primaryKey,
@@ -277,6 +278,8 @@ export const reports = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     /** The game it is about, when there is one. */
     gameId: text('game_id').references(() => games.id, { onDelete: 'set null' }),
+    /** The class it is about, when there is one (task C3.6). */
+    classId: text('class_id').references(() => classes.id, { onDelete: 'set null' }),
     /** One of REPORT_REASONS. */
     reason: text('reason').notNull(),
     details: text('details').notNull().default(''),
@@ -378,3 +381,51 @@ export const memberAges = pgTable('member_age', {
   birthYear: integer('birth_year').notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 })
+
+// ---------------------------------------------------------------------------
+// Live classes (task C3.6)
+// ---------------------------------------------------------------------------
+
+export const classes = pgTable(
+  'class',
+  {
+    id: text('id').primaryKey(),
+    teacherId: text('teacher_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    /** open or closed (ClassVisibility). */
+    visibility: text('visibility').notNull(),
+    /** live or ended (ClassStatus). */
+    status: text('status').notNull().default('live'),
+    /** Members invited to a closed class. */
+    invited: text('invited').array().notNull().default([]),
+    /** Members removed by the teacher: they cannot come back. */
+    removed: text('removed').array().notNull().default([]),
+    /** Board position, saved on each change so a restart keeps it. */
+    fen: text('fen').notNull().default(STANDARD_START_FEN),
+    endedAt: timestamp('ended_at', { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [index('class_status_idx').on(t.status, t.createdAt)],
+)
+
+/**
+ * Everything that happened in a class, for moderation (docs/aulas-seguranca.md):
+ * joins, moves, positions, chat (with the text before the filter), removals.
+ */
+export const classEvents = pgTable(
+  'class_event',
+  {
+    id: text('id').primaryKey(),
+    classId: text('class_id')
+      .notNull()
+      .references(() => classes.id, { onDelete: 'cascade' }),
+    userId: text('user_id').references(() => users.id, { onDelete: 'set null' }),
+    /** join, leave, move, position, arrows, turn, chat, kick, end. */
+    kind: text('kind').notNull(),
+    data: jsonb('data').notNull().default({}),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('class_event_class_idx').on(t.classId, t.createdAt)],
+)

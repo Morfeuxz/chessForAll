@@ -89,7 +89,7 @@ export function LearnPage() {
             <p className="text-sm text-text-muted">{t('learn.moreOpeningsText')}</p>
           </Card>
         </Link>
-        <Link to="/professores" className="rounded-xl">
+        <Link to="/aulas" className="rounded-xl">
           <Card className="h-full hover:border-primary">
             <h2 className="font-bold">{t('learn.teachers')}</h2>
             <p className="text-sm text-text-muted">{t('learn.teachersText')}</p>

@@ -71,6 +71,13 @@
       "when": 1797023767940,
       "tag": "0009_member_age",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797024073338,
+      "tag": "0010_classes",
+      "breakpoints": true
     }
   ]
 }

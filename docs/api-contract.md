@@ -1,4 +1,4 @@
-# Contrato da API (v0.18)
+# Contrato da API (v0.19)
 
 _Dono: Claude. Os outros leem e seguem; mudanças passam por PR do Claude._
 
@@ -30,12 +30,14 @@ Os tipos de verdade ficam em [`packages/shared/src`](../packages/shared/src). Es
 | `POST /api/friends/:username/challenge` | corpo `ChallengeRequest` `{ timeControl, color }` → 201 `{ id }` da partida criada; o amigo recebe `friend:challenge`; 403 `not_friends` se não forem amigos | v0.12 |
 | `GET /api/blocks` | `BlocksResponse`: `{ blocked: BlockedUser[] }`, quem o membro bloqueou; 401 sem conta | v0.13 |
 | `POST /api/blocks/:username` / `DELETE /api/blocks/:username` | bloqueia ou desbloqueia → `{ blocked }`. Bloquear desfaz a amizade, desliga o chat entre os dois (envio recusado, histórico vazio), recusa pedidos de amizade do bloqueado (404) e o pareamento não junta os dois | v0.13 |
-| `POST /api/reports` | corpo `ReportRequest` `{ username, reason, gameId?, details? }` → 201 `{ id }`. `reason` é um de `REPORT_REASONS`; `details` tem até 500 caracteres; `gameId` precisa ser uma partida do denunciado. A mesma denúncia aberta devolve o mesmo id. 429 `rate_limited` depois de 10 denúncias em 24 h | v0.13 |
+| `POST /api/reports` | corpo `ReportRequest` `{ username, reason, gameId?, classId?, details? }` (`classId` desde a v0.19: a pessoa denunciada precisa ter estado na aula) → 201 `{ id }`. `reason` é um de `REPORT_REASONS`; `details` tem até 500 caracteres; `gameId` precisa ser uma partida do denunciado. A mesma denúncia aberta devolve o mesmo id. 429 `rate_limited` depois de 10 denúncias em 24 h | v0.13 |
 | `GET /api/openings?fen=` | `ExplorerResponse`: `{ position, opening, white, draws, black, moves }`. `position` é `positionKey(fen)` (sem os contadores de lance); `opening` é o nome mais específico (`{ eco, name }`, base CC0 lichess-org/chess-openings) ou null; `moves` são até 20 lances (`ExplorerMove`: `{ uci, san, white, draws, black, opening }`), os mais jogados primeiro, das partidas terminadas da plataforma a partir da posição inicial, só nos primeiros 30 lances (`EXPLORER_MAX_PLIES`). Sem `fen`, a posição inicial; 400 `bad_request` para FEN inválida. Cache de 60 s | v0.15 |
 | `GET /api/lessons/progress` | `LessonProgressResponse`: `{ progress: LessonProgress[] }` (`{ lessonId, step, completed }`) das lições começadas; convidado também tem; 401 sem sessão | v0.16 |
 | `PUT /api/lessons/:id/progress` | corpo `LessonProgressRequest` `{ step }` (passos terminados, de 0 ao total) → `LessonProgress`. Nunca volta: guarda o maior passo e a conclusão. 404 lição desconhecida, 400 passo fora do intervalo, 401 sem sessão. O progresso de convidado passa para a conta criada | v0.16 |
 | `GET /api/me/age` | `AgeResponse`: `{ birthYear, ageGroup }` (`unknown`, `child`, `minor`, `adult`; ver `docs/aulas-seguranca.md`); 401 sem conta ou convidado | v0.18 |
 | `PUT /api/me/age` | corpo `AgeRequest` `{ birthYear }` → `AgeResponse`. Só uma vez: 409 `already_set` depois; 400 ano fora de 1900 até hoje; 401 sem conta | v0.18 |
+| `GET /api/classes` | `ClassesResponse`: `{ classes: ClassInfo[] }` (`{ id, title, teacher, visibility, status, createdAt, present }`), aulas ao vivo: as abertas e as fechadas de que a pessoa é professora ou convidada | v0.19 |
+| `POST /api/classes` | corpo `CreateClassRequest` `{ title, visibility, invited? }` → 201 `{ id }`. Só professor aprovado (403 `forbidden`); título de 3 a 80 caracteres; `invited` (aula fechada) até 30 nomes de membros, 404 se algum não existe | v0.19 |
 | `GET /api/teachers` | `TeachersResponse`: `{ teachers: TeacherInfo[] }` (`{ username, bio, languages, since }`), professores aprovados, mais antigos primeiro | v0.17 |
 | `GET /api/teachers/application` | `TeacherApplicationResponse`: `{ application }` do próprio membro (`{ status, bio, languages, createdAt, decidedAt, note }`) ou null; 401 sem conta ou convidado | v0.17 |
 | `POST /api/teachers/application` | corpo `TeacherApplicationRequest` `{ bio, languages }` (bio de 30 a 500 caracteres, `languages` sem repetir, de `TEACHER_LANGUAGES`) → `{ application }`. Pedido novo ou recusado vira `pending`; professor aprovado que edita continua `approved`. 400 dados inválidos, 401 sem conta, 403 `needs_birth_year` ou `adult_only` (só adultos dão aula). A moderação decide com `pnpm db:teachers` | v0.17 |
@@ -142,6 +144,7 @@ Tipagem: `ClientToServerEvents` e `ServerToClientEvents` em `packages/shared/src
 | Versão | Data | Mudança |
 | --- | --- | --- |
 | v0.1 | 11/12/2026 | Primeira versão: partida, relógio, eventos de partida e `/health` |
+| v0.19 | 11/12/2026 | Sala de aula: `ClassInfo`, `ClassroomState`, `ClassChatMessage`, `CreateClassRequest`, `cleanArrows`, rotas `/api/classes`, eventos `class:join`, `class:leave`, `class:move`, `class:position`, `class:arrows`, `class:turn`, `class:chat`, `class:kick`, `class:end`, `class:state`, `class:closed`; códigos de erro das aulas; `ReportRequest.classId` |
 | v0.18 | 11/12/2026 | Segurança das aulas: `CLASS_MIN_AGE`, `ADULT_AGE`, `AgeGroup`, `ageGroup`, `classAccess`, `canTeach`, `ClassVisibility`, rotas `/api/me/age`; pedido de professor exige adulto |
 | v0.17 | 11/12/2026 | Professores voluntários: `TeacherApplication`, `TeacherInfo`, `TEACHER_LANGUAGES`, `teacherApplicationError`, rotas `/api/teachers` e `/api/teachers/application`, `PublicProfileResponse.teacher` |
 | v0.16 | 11/12/2026 | Lições: `Lesson`, `LessonStep`, `LessonGoal`, `LESSONS`, `findLesson`, `lessonVerdict`, `lessonReply`, `lessonHint`, `LessonProgress`, rotas `/api/lessons/progress` e `/api/lessons/:id/progress` |
