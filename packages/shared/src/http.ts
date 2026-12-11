@@ -114,4 +114,6 @@ export interface PublicProfileResponse {
   stats: { games: number; wins: number; losses: number; draws: number }
   /** How the signed-in member relates to this one; null for visitors, guests and oneself. */
   friendship: FriendshipStatus | null
+  /** The signed-in member blocked this one (false for visitors, guests and oneself). */
+  blocked: boolean
 }

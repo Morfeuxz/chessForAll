@@ -5,7 +5,7 @@ import { Matchmaker } from './service.ts'
 
 const log = { info: vi.fn() } as never
 
-function setup(online: Set<string>) {
+function setup(online: Set<string>, blocked: [string, string][] = []) {
   const queue = new MemoryQueue()
   const createMatch = vi.fn(async () => 'game1')
   const notified: [string, SeekMatchedEvent][] = []
@@ -13,6 +13,7 @@ function setup(online: Set<string>) {
     queue,
     games: { createMatch },
     isOnline: (id) => online.has(id),
+    canPair: async (a, b) => !blocked.some(([x, y]) => (x === a && y === b) || (x === b && y === a)),
     notify: (id, event) => notified.push([id, event]),
     log,
   })
@@ -20,6 +21,20 @@ function setup(online: Set<string>) {
 }
 
 describe('Matchmaker', () => {
+  it('never pairs players who blocked each other, and keeps them waiting', async () => {
+    const { queue, createMatch, matchmaker } = setup(new Set(['a', 'b', 'c']), [['a', 'b']])
+    await matchmaker.seek('a', '3+0')
+    await matchmaker.seek('b', '3+0')
+    expect(createMatch).not.toHaveBeenCalled()
+    expect(await queue.poolOf('a')).toBe('3+0')
+    expect(await queue.poolOf('b')).toBe('3+0')
+    await matchmaker.seek('c', '3+0')
+    expect(createMatch).toHaveBeenCalledTimes(1)
+    const [white, black] = createMatch.mock.calls[0] as unknown as [string, string]
+    expect([white, black].sort()).toEqual(['b', 'c'])
+    expect(await queue.poolOf('a')).toBe('3+0')
+  })
+
   it('skips a waiting player who is no longer connected', async () => {
     const { createMatch, notified, matchmaker } = setup(new Set(['b', 'c']))
     await matchmaker.seek('stale', '5+0')

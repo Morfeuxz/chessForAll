@@ -4,7 +4,7 @@ import type { MatchQueue } from './queue.ts'
 /*
  * Layout (prefix "mm:"):
  *   mm:seekers           hash   userId -> pool id
- *   mm:pool:<pool id>    zset   userId scored by the time they started waiting
+ *   mm:pool:<pool id>    zset   userId scored by the time they started waiting (kept increasing)
  * Scripts keep each operation atomic across server processes.
  */
 const SEEK = `
@@ -21,9 +21,28 @@ if first then
   redis.call('HDEL', seekers, first)
   return first
 end
-redis.call('ZADD', key, now, user)
+local last = redis.call('ZRANGE', key, -1, -1, 'WITHSCORES')[2]
+local score = tonumber(now)
+if last and tonumber(last) >= score then score = tonumber(last) + 1 end
+redis.call('ZADD', key, score, user)
 redis.call('HSET', seekers, user, pool)
 return false
+`
+
+const WAIT = `
+local seekers, user, pool, now, prefix = KEYS[1], ARGV[1], ARGV[2], ARGV[3], ARGV[4]
+local previous = redis.call('HGET', seekers, user)
+if previous then
+  redis.call('ZREM', prefix .. previous, user)
+end
+local key = prefix .. pool
+-- Strictly after the last one, even within the same millisecond.
+local last = redis.call('ZRANGE', key, -1, -1, 'WITHSCORES')[2]
+local score = tonumber(now)
+if last and tonumber(last) >= score then score = tonumber(last) + 1 end
+redis.call('ZADD', key, score, user)
+redis.call('HSET', seekers, user, pool)
+return 0
 `
 
 const CANCEL = `
@@ -67,6 +86,9 @@ export async function connectRedisQueue(
     async seek(pool, userId) {
       const opponent = await client.eval(SEEK, { keys: [seekers], arguments: [userId, pool, String(Date.now()), poolPrefix] })
       return typeof opponent === 'string' ? opponent : null
+    },
+    async wait(pool, userId) {
+      await client.eval(WAIT, { keys: [seekers], arguments: [userId, pool, String(Date.now()), poolPrefix] })
     },
     async cancel(userId) {
       await client.eval(CANCEL, { keys: [seekers], arguments: [userId, poolPrefix] })

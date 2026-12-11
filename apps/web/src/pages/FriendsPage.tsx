@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router'
 import { Button, Card, Container } from '../components/ui'
 import { useCurrentUser } from '../features/auth/session'
 import { addFriend, challengeFriend, removeFriend } from '../features/friends/api'
+import { BlockedList } from '../features/moderation/BlockedList'
 
 async function fetchFriends(): Promise<FriendsResponse | null> {
   const response = await fetch('/api/friends').catch(() => null)
@@ -165,6 +166,8 @@ export function FriendsPage() {
             </ul>
           </section>
         )}
+
+        <BlockedList />
       </Card>
     </Container>
   )

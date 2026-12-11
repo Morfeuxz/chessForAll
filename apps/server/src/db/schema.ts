@@ -248,3 +248,44 @@ export const friendships = pgTable(
   },
   (t) => [primaryKey({ columns: [t.userId, t.friendId] }), index('friendship_friend_id_idx').on(t.friendId)],
 )
+
+/** `userId` blocked `blockedId` (task C2.6): no chat, friendship, challenges or pairing between them. */
+export const blocks = pgTable(
+  'block',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    blockedId: text('blocked_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.blockedId] }), index('block_blocked_id_idx').on(t.blockedId)],
+)
+
+/** A report about a player, for the moderators (task C2.6). */
+export const reports = pgTable(
+  'report',
+  {
+    id: text('id').primaryKey(),
+    reporterId: text('reporter_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    reportedId: text('reported_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** The game it is about, when there is one. */
+    gameId: text('game_id').references(() => games.id, { onDelete: 'set null' }),
+    /** One of REPORT_REASONS. */
+    reason: text('reason').notNull(),
+    details: text('details').notNull().default(''),
+    /** "open" until a moderator handles it ("closed"). */
+    status: text('status').notNull().default('open'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('report_status_created_idx').on(t.status, t.createdAt),
+    index('report_reporter_created_idx').on(t.reporterId, t.createdAt),
+  ],
+)

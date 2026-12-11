@@ -402,5 +402,32 @@
     "cancelRequest": "Cancelar pedido",
     "areFriends": "Amigos",
     "challenged": "{{name}} desafiou você para uma partida {{tc}}."
+  },
+  "report": {
+    "open": "Denunciar",
+    "opponent": "Denunciar {{name}}",
+    "title": "Denunciar {{name}}",
+    "reason": "Motivo",
+    "reasons": {
+      "cheating": "Trapaça (ajuda de motor ou de outra pessoa)",
+      "abuse": "Ofensa ou assédio",
+      "spam": "Spam",
+      "other": "Outro"
+    },
+    "details": "Detalhes (opcional)",
+    "send": "Enviar denúncia",
+    "cancel": "Cancelar",
+    "close": "Fechar",
+    "sent": "Denúncia enviada. A moderação vai analisar. Obrigado por ajudar a manter o chessForAll seguro.",
+    "failed": "Não foi possível enviar a denúncia.",
+    "tooMany": "Você já enviou muitas denúncias hoje. Tente amanhã."
+  },
+  "block": {
+    "block": "Bloquear",
+    "unblock": "Desbloquear",
+    "blocked": "Bloqueado",
+    "confirm": "Bloquear {{name}}? Vocês deixam de ser amigos, o chat entre vocês fica desligado e o pareamento não junta vocês.",
+    "title": "Bloqueados",
+    "empty": "Você não bloqueou ninguém."
   }
 }

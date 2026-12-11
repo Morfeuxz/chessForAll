@@ -9,6 +9,9 @@ import {
   type ErrorResponse,
   type FriendshipResponse,
   type FriendsResponse,
+  type BlocksResponse,
+  REPORT_DETAILS_MAX_LENGTH,
+  type ReportRequest,
   type GameState,
   type GamesResponse,
   type HealthResponse,
@@ -34,6 +37,7 @@ import { MemoryQueue, type MatchQueue } from './matchmaking/queue.ts'
 import { gamePgn, listGames, MAX_PAGE } from './games/history.ts'
 import { findMember, publicProfile } from './users/profile.ts'
 import { friendshipStatus, listFriends, removeFriendship, requestFriendship } from './friends/store.ts'
+import { block, createReport, eitherBlocked, hasBlocked, isReportReason, listBlocked, unblock } from './moderation/store.ts'
 import { userRatings } from './ratings/store.ts'
 import {
   getPuzzle,
@@ -130,6 +134,7 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<App>
         queue,
         games,
         isOnline: (userId) => connections(userId) > 0,
+        ...(deps.db ? { canPair: async (a: string, b: string) => !(await eitherBlocked(deps.db!, a, b)) } : {}),
         notify: (userId, event) => io.to(userRoom(userId)).emit('seek:matched', event),
         log: http.log,
       })
@@ -140,6 +145,7 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<App>
       ? new ChatService({
           db: deps.db,
           games,
+          canChat: async (a, b) => !(await eitherBlocked(deps.db!, a, b)),
           notify: (userIds, message) => io.to(userIds.map(userRoom)).emit('chat:message', message),
         })
       : null
@@ -200,7 +206,10 @@ function registerGameRoutes(http: FastifyInstance, auth: Auth, games: GameServic
       if (!profile) return reply.status(404).send(error('not_found', 'User not found'))
       const session = await auth.api.getSession({ headers: toHeaders(request) })
       const viewer = session && session.user.isAnonymous !== true ? session.user.id : null
-      if (viewer && viewer !== profile.user.id) profile.friendship = await friendshipStatus(db, viewer, profile.user.id)
+      if (viewer && viewer !== profile.user.id) {
+        profile.friendship = await friendshipStatus(db, viewer, profile.user.id)
+        profile.blocked = await hasBlocked(db, viewer, profile.user.id)
+      }
       return profile
     },
   )
@@ -291,6 +300,8 @@ function registerFriendRoutes(
       if (!me) return reply.status(401).send(needAccount)
       const found = await otherOf(me, request.params.username)
       if (found.fail) return reply.status(found.fail[0]).send(found.fail[1])
+      // A block on either side: answer as if the member did not exist.
+      if (await eitherBlocked(db, me.id, found.other.id)) return reply.status(404).send(error('not_found', 'User not found'))
       return { status: await requestFriendship(db, me.id, found.other.id) }
     },
   )
@@ -334,6 +345,57 @@ function registerFriendRoutes(
       return reply.status(201).send({ id })
     },
   )
+
+  http.get('/api/blocks', async (request, reply): Promise<BlocksResponse | ErrorResponse> => {
+    const me = await memberOf(request)
+    if (!me) return reply.status(401).send(needAccount)
+    return { blocked: await listBlocked(db, me.id) }
+  })
+
+  http.post<{ Params: { username: string } }>('/api/blocks/:username', async (request, reply) => {
+    const me = await memberOf(request)
+    if (!me) return reply.status(401).send(needAccount)
+    const found = await otherOf(me, request.params.username)
+    if (found.fail) return reply.status(found.fail[0]).send(found.fail[1])
+    await block(db, me.id, found.other.id)
+    return { blocked: true }
+  })
+
+  http.delete<{ Params: { username: string } }>('/api/blocks/:username', async (request, reply) => {
+    const me = await memberOf(request)
+    if (!me) return reply.status(401).send(needAccount)
+    const found = await otherOf(me, request.params.username)
+    if (found.fail) return reply.status(found.fail[0]).send(found.fail[1])
+    await unblock(db, me.id, found.other.id)
+    return { blocked: false }
+  })
+
+  http.post('/api/reports', async (request, reply) => {
+    const me = await memberOf(request)
+    if (!me) return reply.status(401).send(needAccount)
+    const body = request.body as Partial<ReportRequest> | undefined
+    const details = typeof body?.details === 'string' ? body.details.trim() : ''
+    if (
+      typeof body?.username !== 'string' ||
+      !isReportReason(body.reason) ||
+      (body.gameId !== undefined && typeof body.gameId !== 'string') ||
+      details.length > REPORT_DETAILS_MAX_LENGTH
+    ) {
+      return reply.status(400).send(error('bad_request', 'Invalid report'))
+    }
+    const found = await otherOf(me, body.username)
+    if (found.fail) return reply.status(found.fail[0]).send(found.fail[1])
+    let gameId: string | null = null
+    if (body.gameId) {
+      const game = await games.getState(body.gameId)
+      const players = [game?.white?.id, game?.black?.id]
+      if (!game || !players.includes(found.other.id)) return reply.status(400).send(error('bad_request', 'The game is not of this player'))
+      gameId = game.id
+    }
+    const report = await createReport(db, { reporterId: me.id, reportedId: found.other.id, gameId, reason: body.reason, details })
+    if (!report) return reply.status(429).send(error('rate_limited', 'Too many reports today'))
+    return reply.status(201).send(report)
+  })
 }
 
 function registerPuzzleRoutes(http: FastifyInstance, auth: Auth, db: AppDb) {

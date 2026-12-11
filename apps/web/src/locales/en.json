@@ -402,5 +402,32 @@
     "cancelRequest": "Cancel request",
     "areFriends": "Friends",
     "challenged": "{{name}} challenged you to a {{tc}} game."
+  },
+  "report": {
+    "open": "Report",
+    "opponent": "Report {{name}}",
+    "title": "Report {{name}}",
+    "reason": "Reason",
+    "reasons": {
+      "cheating": "Cheating (help from an engine or another person)",
+      "abuse": "Insults or harassment",
+      "spam": "Spam",
+      "other": "Other"
+    },
+    "details": "Details (optional)",
+    "send": "Send report",
+    "cancel": "Cancel",
+    "close": "Close",
+    "sent": "Report sent. The moderators will look into it. Thank you for helping keep chessForAll safe.",
+    "failed": "The report could not be sent.",
+    "tooMany": "You sent many reports today. Try again tomorrow."
+  },
+  "block": {
+    "block": "Block",
+    "unblock": "Unblock",
+    "blocked": "Blocked",
+    "confirm": "Block {{name}}? You stop being friends, the chat between you is turned off and matchmaking will not pair you.",
+    "title": "Blocked",
+    "empty": "You have not blocked anyone."
   }
 }

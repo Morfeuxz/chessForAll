@@ -7,6 +7,8 @@ export interface MatchQueue {
   /** Returns the opponent taken from the pool, or null when the user now waits. */
   seek(pool: string, userId: string): Promise<string | null>
   cancel(userId: string): Promise<void>
+  /** Puts the user at the back of the pool without pairing (an opponent they could not play). */
+  wait(pool: string, userId: string): Promise<void>
   /** Pool the user is waiting in, if any. */
   poolOf(userId: string): Promise<string | null>
   /** Empties every pool (on startup: nobody is connected yet). */
@@ -31,6 +33,12 @@ export class MemoryQueue implements MatchQueue {
     this.pools.set(pool, waiting)
     this.seekers.set(userId, pool)
     return null
+  }
+
+  async wait(pool: string, userId: string): Promise<void> {
+    await this.cancel(userId)
+    this.pools.set(pool, [...(this.pools.get(pool) ?? []), userId])
+    this.seekers.set(userId, pool)
   }
 
   async cancel(userId: string): Promise<void> {
