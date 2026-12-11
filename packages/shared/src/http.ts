@@ -1,4 +1,4 @@
-import type { Color, TimeControl } from './game.ts'
+import type { Color, Speed, TimeControl } from './game.ts'
 
 /** POST /api/games: creates a game and seats the creator. Share /jogar/:id to invite. */
 export interface CreateGameRequest {
@@ -48,4 +48,20 @@ export interface ConfigResponse {
     /** Social sign-in providers with keys configured. */
     providers: OAuthProvider[]
   }
+}
+
+/** A user's rating in one speed. */
+export interface RatingInfo {
+  speed: Speed
+  /** Rounded Glicko-2 rating. */
+  rating: number
+  /** Rounded rating deviation (uncertainty). */
+  deviation: number
+  games: number
+  provisional: boolean
+}
+
+/** GET /api/me/ratings: one entry per speed played (none yet: empty list). */
+export interface RatingsResponse {
+  ratings: RatingInfo[]
 }

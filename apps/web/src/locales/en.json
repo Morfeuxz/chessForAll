@@ -199,7 +199,7 @@
     "loading": "Loading the game…",
     "notFound": "Game not found",
     "newGame": "New game",
-    "unavailable": "Online games are not available on this server yet.",
+    "unavailable": "Online games need the server running with a database. Start PostgreSQL (docker compose up -d), run db:migrate and pnpm dev, as in the README.",
     "timeControl": "Time control (minutes + seconds per move)",
     "create": "Create game and get a link",
     "createFailed": "Could not create the game. Try again.",
@@ -242,6 +242,16 @@
     "seekHint": "Pick a time control. You will play the next person who picks the same one.",
     "seeking": "Looking for an opponent for {{pool}}…",
     "cancelSeek": "Cancel",
-    "seekFailed": "Could not look for an opponent. Please try again."
+    "seekFailed": "Could not look for an opponent. Please try again.",
+    "rated": "Rated",
+    "casual": "Casual"
+  },
+  "ratings": {
+    "title": "Rating",
+    "provisional": "Provisional: the rating settles after a few games.",
+    "games_one": "{{count}} game",
+    "games_other": "{{count}} games",
+    "failed": "Could not load the rating.",
+    "games_zero": "No games"
   }
 }

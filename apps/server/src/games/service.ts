@@ -5,6 +5,7 @@ import {
   type GameState,
   type MovePlayedEvent,
   type PlayerInfo,
+  type Speed,
   speedOf,
   STANDARD_START_FEN,
   type TimeControl,
@@ -14,6 +15,8 @@ import { eq, inArray } from 'drizzle-orm'
 import type { FastifyBaseLogger } from 'fastify'
 import type { AppDb } from '../auth.ts'
 import * as schema from '../db/schema.ts'
+import { isProvisional } from '../ratings/glicko2.ts'
+import { applyRatedGame, loadRatings } from '../ratings/store.ts'
 import { newGameId } from './ids.ts'
 import {
   checkFlag,
@@ -81,19 +84,29 @@ export class GameService {
     return id
   }
 
-  /** Game between two paired players; it starts at once (the clock waits for the first moves). */
+  /**
+   * Game between two paired players; it starts at once (the clock waits for the
+   * first moves). Rated when neither player is a guest.
+   */
   async createMatch(whiteId: string, blackId: string, timeControl: TimeControl): Promise<string> {
     const id = newGameId()
     const ms = timeControl.initialSeconds * 1000
     const now = new Date(this.now())
+    const speed = speedOf(timeControl)
+    const players = await this.playerInfos([whiteId, blackId], speed)
+    const white = players.get(whiteId)
+    const black = players.get(blackId)
+    const rated = white !== undefined && black !== undefined && !white.isGuest && !black.isGuest
     await this.db.insert(schema.games).values({
       id,
       whiteId,
       blackId,
       initialSeconds: timeControl.initialSeconds,
       incrementSeconds: timeControl.incrementSeconds,
-      speed: speedOf(timeControl),
-      rated: false,
+      speed,
+      rated,
+      whiteRating: rated ? (white.rating ?? null) : null,
+      blackRating: rated ? (black.rating ?? null) : null,
       status: 'started',
       startedAt: now,
       lastMoveAt: now,
@@ -121,7 +134,7 @@ export class GameService {
 
     const seated = userId !== null && (game.whiteId === userId || game.blackId === userId)
     if (game.status === 'waiting' && userId !== null && !seated) {
-      const user = await this.playerInfo(userId)
+      const user = await this.playerInfo(userId, game.speed)
       if (!user) return fail('unauthorized', 'Unknown user')
       if (game.whiteId === null) {
         game.whiteId = userId
@@ -226,11 +239,27 @@ export class GameService {
     this.clearTimer(game.id)
     this.events.over(game.id, event)
     this.save(game, { endedAt: new Date(this.now()) })
+    if (game.rated && game.status !== 'aborted') this.rate(game)
     // Finished games are served from the database from now on.
     void this.saving.get(game.id)?.finally(() => this.live.delete(game.id))
   }
 
   /** Ends the game now if the side to move ran out of time while nobody was looking. */
+  /** Updates the ratings after the final save, then sends the state with the changes. */
+  private rate(game: LiveGame): void {
+    const { whiteId, blackId } = game
+    if (whiteId === null || blackId === null) return
+    const previous = this.saving.get(game.id) ?? Promise.resolve()
+    const next = previous
+      .then(() => applyRatedGame(this.db, { id: game.id, whiteId, blackId, speed: game.speed, winner: game.winner }))
+      .then((diff) => {
+        game.ratingDiff = diff
+        this.events.state(game.id, toGameState(game, this.now()))
+      })
+      .catch((error: unknown) => this.log.error({ err: error, gameId: game.id }, 'failed to update ratings'))
+    this.saving.set(game.id, next)
+  }
+
   private settleFlag(game: LiveGame): void {
     const over = checkFlag(game, this.now())
     if (over) this.end(game, over)
@@ -292,7 +321,7 @@ export class GameService {
     for (const uci of row.moves) {
       chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), ...(uci[4] ? { promotion: uci[4] } : {}) })
     }
-    const players = await this.playerInfos([row.whiteId, row.blackId])
+    const players = await this.playerInfos([row.whiteId, row.blackId], row.speed)
     const initialMs = row.initialSeconds * 1000
     const game: LiveGame = {
       id: row.id,
@@ -313,29 +342,43 @@ export class GameService {
       whiteMs: row.whiteMs ?? initialMs,
       blackMs: row.blackMs ?? initialMs,
       lastMoveAt: (row.lastMoveAt ?? row.startedAt ?? row.createdAt).getTime(),
+      whiteRating: row.whiteRating,
+      blackRating: row.blackRating,
+      ratingDiff:
+        row.whiteRatingDiff !== null && row.blackRatingDiff !== null
+          ? { white: row.whiteRatingDiff, black: row.blackRatingDiff }
+          : null,
     }
     this.live.set(gameId, game)
     this.armTimer(game)
     return game
   }
 
-  private async playerInfo(userId: string): Promise<PlayerInfo | null> {
-    return (await this.playerInfos([userId])).get(userId) ?? null
+  private async playerInfo(userId: string, speed: Speed): Promise<PlayerInfo | null> {
+    return (await this.playerInfos([userId], speed)).get(userId) ?? null
   }
 
-  private async playerInfos(ids: (string | null)[]): Promise<Map<string, PlayerInfo>> {
+  /** Name and current rating (registered users only) of each player. */
+  private async playerInfos(ids: (string | null)[], speed: Speed): Promise<Map<string, PlayerInfo>> {
     const wanted = ids.filter((id): id is string => id !== null)
     if (wanted.length === 0) return new Map()
     const rows = await this.db.select().from(schema.users).where(inArray(schema.users.id, wanted))
+    const ratings = await loadRatings(
+      this.db,
+      rows.filter((u) => !u.isAnonymous).map((u) => u.id),
+      speed,
+    )
     return new Map(
-      rows.map((u) => [
-        u.id,
-        {
+      rows.map((u) => {
+        const rating = ratings.get(u.id)
+        const info: PlayerInfo = {
           id: u.id,
           username: u.isAnonymous ? u.name : (u.displayUsername ?? u.username ?? u.name),
           isGuest: u.isAnonymous,
-        },
-      ]),
+          ...(rating ? { rating: Math.round(rating.rating), provisional: isProvisional(rating.deviation) } : {}),
+        }
+        return [u.id, info]
+      }),
     )
   }
 }
