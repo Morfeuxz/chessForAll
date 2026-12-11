@@ -1,8 +1,14 @@
 import { buildApp } from './app.ts'
 import { loadConfig } from './config.ts'
+import { createDb } from './db/client.ts'
 
 const config = loadConfig()
-const { http } = await buildApp(config)
+const database = config.databaseUrl ? createDb(config.databaseUrl) : null
+const { http } = await buildApp(config, database ? { db: database.db } : {})
+
+http.addHook('onClose', async () => {
+  await database?.close()
+})
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => {

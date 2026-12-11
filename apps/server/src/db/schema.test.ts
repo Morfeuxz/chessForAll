@@ -1,17 +1,13 @@
-import { PGlite } from '@electric-sql/pglite'
 import { STANDARD_START_FEN } from '@chessforall/shared'
 import { eq } from 'drizzle-orm'
-import { drizzle } from 'drizzle-orm/pglite'
-import { migrate } from 'drizzle-orm/pglite/migrator'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { createTestDb } from '../test/db.ts'
 import * as schema from './schema.ts'
 
 // Runs the real migrations on PGlite, an in-memory PostgreSQL, so tests need no Docker.
-const client = new PGlite()
-const db = drizzle(client, { schema })
+const { db, close } = await createTestDb()
 
 beforeAll(async () => {
-  await migrate(db, { migrationsFolder: new URL('../../drizzle', import.meta.url).pathname })
   await db.insert(schema.users).values([
     { id: 'u1', name: 'Ana', email: 'ana@example.com', username: 'ana' },
     { id: 'u2', name: 'Guest', email: 'guest-u2@guest.local', isAnonymous: true },
@@ -19,7 +15,7 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
-  await client.close()
+  await close()
 })
 
 describe('database schema', () => {

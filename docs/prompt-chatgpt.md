@@ -167,6 +167,42 @@ Arquivos de referência:
 [cole apps/server/src/db/schema.ts, apps/server/src/db/client.ts e apps/server/package.json]
 ```
 
+## Tarefa G1.2: validação dos formulários de conta
+
+Só depois que as contas (C1.3) estiverem no `main`.
+
+```text
+Tarefa G1.2 (docs/tarefas.md).
+Crie packages/shared/src/accountForms.ts com esquemas zod (zod 4) para os
+formulários de conta, e accountForms.test.ts com testes Vitest. Exporte
+também o arquivo em packages/shared/src/index.ts.
+Adicione zod como dependência do packages/shared.
+
+Regras do servidor (não mude, só espelhe):
+- username: 3 a 20 caracteres, só letras sem acento, números, "_" e ".";
+  não pode começar nem terminar com "." ou "_"
+- e-mail: formato válido, no máximo 254 caracteres
+- senha: 8 a 128 caracteres
+- name: 1 a 50 caracteres depois de tirar espaços das pontas
+
+Exporte:
+- usernameSchema, emailSchema, passwordSchema
+- signUpSchema: { name, username, email, password, confirmPassword },
+  com erro em confirmPassword quando for diferente de password
+- signInSchema: { login, password }, onde login é um e-mail ou um username
+- os tipos SignUpInput e SignInInput (z.infer)
+
+As mensagens de erro devem ser chaves de i18n, não frases, por exemplo
+"validation.username.tooShort", "validation.password.mismatch". Liste no fim
+da resposta todas as chaves que você usou, para eu colocar as traduções.
+
+Regras de código: imports relativos com extensão .ts; nada de enum nem
+namespace. Rode com: pnpm --filter @chessforall/shared test
+
+Arquivos de referência:
+[cole packages/shared/src/index.ts e packages/shared/package.json]
+```
+
 ## Tarefa G1.3: classificar lances pela perda de centipeões
 
 Só depois que o bot (C1.1) estiver no `main`.
