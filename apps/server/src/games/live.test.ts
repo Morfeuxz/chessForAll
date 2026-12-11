@@ -25,6 +25,9 @@ function newGame(initialSeconds = 60, incrementSeconds = 2, fen = STANDARD_START
     whiteMs: initialSeconds * 1000,
     blackMs: initialSeconds * 1000,
     lastMoveAt: T0,
+    whiteRating: null,
+    blackRating: null,
+    ratingDiff: null,
   }
   start(game, T0)
   return game

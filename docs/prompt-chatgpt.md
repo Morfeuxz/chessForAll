@@ -263,6 +263,37 @@ Arquivos de referência:
 [cole apps/web/src/locales/pt-BR.json e apps/web/src/locales/en.json]
 ```
 
+## Tarefa G1.4: testes do Glicko-2
+
+Só depois que o rating (C1.8) estiver no `main`.
+
+```text
+Tarefa G1.4 (docs/tarefas.md).
+Escreva apps/server/src/ratings/glicko2.cases.test.ts com testes Vitest para
+apps/server/src/ratings/glicko2.ts (cole abaixo; não altere esse arquivo).
+
+Testes, cada um num it() em inglês:
+- O exemplo do artigo de Glickman (glicko.net/glicko/glicko2.pdf): jogador
+  1500/200/0.06 contra 1400/30 (vitória), 1550/100 (derrota) e 1700/300
+  (derrota) → rating 1464.06, desvio 151.52, volatilidade 0.05999
+  (toBeCloseTo com precisão adequada).
+- Período sem partidas: rating igual, desvio maior, nunca acima de 350.
+- Empate entre dois jogadores iguais não muda o rating.
+- Vencer um adversário muito mais forte rende mais pontos que vencer um
+  mais fraco.
+- rateGame nunca deixa o desvio abaixo de MIN_DEVIATION nem acima de
+  MAX_DEVIATION.
+- Soma zero aproximada: dois jogadores com o mesmo desvio, um ganha e o
+  outro perde, as mudanças têm o mesmo tamanho.
+- isProvisional: true acima de PROVISIONAL_DEVIATION, false no limite.
+
+Regras: imports relativos com extensão .ts. Rode com:
+pnpm --filter @chessforall/server test
+
+Arquivo de referência:
+[cole apps/server/src/ratings/glicko2.ts]
+```
+
 ## Revisar um PR do Claude
 
 ```text

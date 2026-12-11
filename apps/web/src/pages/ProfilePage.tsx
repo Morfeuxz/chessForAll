@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { Button, Card, Container } from '../components/ui'
+import { RatingCards } from '../features/ratings/RatingCards'
 import { authClient } from '../features/auth/client'
 import { useCurrentUser } from '../features/auth/session'
 
@@ -62,6 +63,12 @@ export function ProfilePage() {
             <Button to="/cadastro" size="sm" className="mt-3">
               {t('auth.signUp.title')}
             </Button>
+          </div>
+        )}
+
+        {!user.isGuest && (
+          <div className="mt-6">
+            <RatingCards />
           </div>
         )}
 

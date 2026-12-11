@@ -199,7 +199,7 @@
     "loading": "Carregando a partida…",
     "notFound": "Partida não encontrada",
     "newGame": "Nova partida",
-    "unavailable": "Partidas online ainda não estão disponíveis neste servidor.",
+    "unavailable": "Partidas online precisam do servidor com banco de dados. Rode o PostgreSQL (docker compose up -d), o db:migrate e o pnpm dev, como no README.",
     "timeControl": "Ritmo (minutos + segundos por lance)",
     "create": "Criar partida e gerar link",
     "createFailed": "Não foi possível criar a partida. Tente de novo.",
@@ -242,6 +242,16 @@
     "seekHint": "Escolha o ritmo. Você joga com a próxima pessoa que escolher o mesmo.",
     "seeking": "Procurando adversário para {{pool}}…",
     "cancelSeek": "Cancelar",
-    "seekFailed": "Não foi possível procurar adversário. Tente de novo."
+    "seekFailed": "Não foi possível procurar adversário. Tente de novo.",
+    "rated": "Valendo rating",
+    "casual": "Amistosa"
+  },
+  "ratings": {
+    "title": "Rating",
+    "provisional": "Provisório: o rating fica estável depois de algumas partidas.",
+    "games_one": "{{count}} partida",
+    "games_other": "{{count}} partidas",
+    "failed": "Não foi possível carregar o rating.",
+    "games_zero": "Nenhuma partida"
   }
 }

@@ -30,8 +30,19 @@ export interface PlayerInfo {
   id: string
   username: string
   isGuest: boolean
-  /** Rating in the game's speed; absent for guests. */
+  /**
+   * Rating in the game's speed, rounded; absent for guests. In a rated game it is
+   * the rating when the game started.
+   */
   rating?: number
+  /** The rating is still unreliable (few games); shown with a "?". */
+  provisional?: boolean
+}
+
+/** Rating change of each player in a rated game, once it has ended. */
+export interface RatingDiff {
+  white: number
+  black: number
 }
 
 /**
@@ -90,6 +101,8 @@ export interface GameState {
   winner: Color | null
   /** Side with a pending draw offer, if any. */
   drawOffer: Color | null
+  /** Set when a rated game has ended and the ratings were updated. */
+  ratingDiff: RatingDiff | null
 }
 
 export const STANDARD_START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'

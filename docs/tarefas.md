@@ -39,7 +39,7 @@ Portão: MVP publicado e usado por alguém.
 | C1.5 | Claude | Partida online por link: servidor valida lances, relógio no servidor, reconexão | C1.2 | [x] |
 | C1.6 | Claude | Tela da partida online: lobby, relógio, avisos de desconexão | C1.5 | [x] |
 | C1.7 | Claude | Pareamento por ritmo (bullet, blitz, rápida) com Redis | C1.5 | [x] |
-| C1.8 | Claude | Rating Glicko-2 por ritmo, atualizado ao fim da partida | C1.5 | [ ] |
+| C1.8 | Claude | Rating Glicko-2 por ritmo, atualizado ao fim da partida | C1.5 | [x] |
 | C1.9 | Claude | Análise pós-partida: avaliação por lance no navegador, barra de vantagem, lista de lances com marcações, melhor lance | C1.1, G1.3 | [ ] |
 | C1.10 | Claude | Histórico de partidas, exportar e importar PGN (API e telas) | C1.5 | [ ] |
 | C1.11 | Claude | Publicação: front no Cloudflare Pages, servidor no Fly.io ou VM Oracle (pede aprovação antes de criar contas) | C1.3 a C1.10 | [ ] |

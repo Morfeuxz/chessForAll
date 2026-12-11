@@ -9,6 +9,7 @@ import {
   isFinished,
   type MovePlayedEvent,
   type PlayerInfo,
+  type RatingDiff,
   type Speed,
   type TimeControl,
 } from '@chessforall/shared'
@@ -38,6 +39,10 @@ export interface LiveGame {
   blackMs: number
   /** When the side to move started thinking (epoch ms). */
   lastMoveAt: number
+  /** Ratings when a rated game started (shown instead of the current ones). */
+  whiteRating: number | null
+  blackRating: number | null
+  ratingDiff: RatingDiff | null
 }
 
 export type MoveOutcome =
@@ -79,8 +84,8 @@ export function clockState(game: LiveGame, now: number): ClockState {
 export function toGameState(game: LiveGame, now: number): GameState {
   return {
     id: game.id,
-    white: game.white,
-    black: game.black,
+    white: withRating(game.white, game.whiteRating),
+    black: withRating(game.black, game.blackRating),
     timeControl: game.timeControl,
     speed: game.speed,
     rated: game.rated,
@@ -92,7 +97,12 @@ export function toGameState(game: LiveGame, now: number): GameState {
     result: game.result,
     winner: game.winner,
     drawOffer: game.drawOffer,
+    ratingDiff: game.ratingDiff,
   }
+}
+
+function withRating(player: PlayerInfo | null, rating: number | null): PlayerInfo | null {
+  return player && rating !== null && !player.isGuest ? { ...player, rating } : player
 }
 
 /** Starts the game once both seats are taken. */

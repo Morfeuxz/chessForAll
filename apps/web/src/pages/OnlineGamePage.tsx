@@ -67,6 +67,10 @@ export function OnlineGamePage() {
           <p role="status" aria-live="polite" className="rounded-lg bg-surface-muted px-3 py-2 font-semibold">
             {statusText(t, state, myColor, game.turn)}
           </p>
+          <p className="-mt-2 text-xs text-text-muted">
+            {t(state.rated ? 'online.rated' : 'online.casual')} · {t(`game.speed.${state.speed}`)}{' '}
+            {state.timeControl.initialSeconds / 60}+{state.timeControl.incrementSeconds}
+          </p>
           {game.connection === 'disconnected' && (
             <p role="alert" className="text-sm text-red-600 dark:text-red-400">
               {t('online.reconnecting')}
@@ -163,6 +167,11 @@ function statusText(t: T, state: GameState, myColor: Color | null, turn: Color):
 }
 
 /** Name and clock of one player. The clock ticks for the side to move. */
+function RatingChange({ diff }: { diff: number }) {
+  const tone = diff > 0 ? 'text-green-700 dark:text-green-400' : diff < 0 ? 'text-red-600 dark:text-red-400' : 'text-text-muted'
+  return <span className={`shrink-0 text-sm font-semibold tabular-nums ${tone}`}>{diff > 0 ? `+${diff}` : diff}</span>
+}
+
 function PlayerBar(props: {
   player: PlayerInfo | null
   color: Color
@@ -188,6 +197,13 @@ function PlayerBar(props: {
         <span aria-hidden="true" className={`size-3 shrink-0 rounded-full border border-border ${color === 'white' ? 'bg-white' : 'bg-black'}`} />
         <span className="truncate font-semibold">{player ? player.username : t('online.emptySeat')}</span>
         {player?.isGuest && <span className="rounded bg-surface-muted px-1.5 text-xs text-text-muted">{t('profile.guest')}</span>}
+        {player?.rating !== undefined && (
+          <span className="shrink-0 text-sm tabular-nums text-text-muted">
+            {player.rating}
+            {player.provisional ? '?' : ''}
+          </span>
+        )}
+        {state.ratingDiff && <RatingChange diff={state.ratingDiff[color]} />}
       </div>
       <span
         aria-label={t('online.clockOf', { side: t(`game.side.${color}`) })}

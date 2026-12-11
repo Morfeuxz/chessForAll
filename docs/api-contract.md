@@ -1,4 +1,4 @@
-# Contrato da API (v0.6)
+# Contrato da API (v0.7)
 
 _Dono: Claude. Os outros leem e seguem; mudanças passam por PR do Claude._
 
@@ -18,6 +18,7 @@ Os tipos de verdade ficam em [`packages/shared/src`](../packages/shared/src). Es
 | `GET /health` | `HealthResponse`: `{ status: "ok", version, uptimeSeconds }` | v0.1 |
 | `GET /api/config` | `ConfigResponse`: `{ accounts: { enabled, providers } }` | v0.3 |
 | `GET /api/me` | `MeResponse`: `{ user: SessionUser \| null }` | v0.2 |
+| `GET /api/me/ratings` | `RatingsResponse`: `{ ratings: RatingInfo[] }`, um por ritmo já jogado; 401 sem sessão | v0.7 |
 | `POST /api/games` | corpo `CreateGameRequest` `{ timeControl, color }` → 201 `{ id }`; precisa de sessão (convidado serve) | v0.4 |
 | `GET /api/games/:id` | `GameState` ou 404 | v0.4 |
 | `GET /api/games/:id/pgn` | PGN em texto | planejado (C1.10) |
@@ -84,6 +85,13 @@ Tipagem: `ClientToServerEvents` e `ServerToClientEvents` em `packages/shared/src
 - As filas ficam no Redis quando `REDIS_URL` está definido, e na memória do processo quando não está. Por enquanto o servidor roda num processo só.
 - O rating ainda não entra no pareamento; isso vem com o Glicko-2 (C1.8).
 
+### Rating
+
+- Glicko-2 por ritmo (bullet, blitz, rápida, clássica), atualizado ao fim de cada partida valendo rating. Começa em 1500, desvio 350, volatilidade 0,06; τ = 0,5; desvio entre 45 e 350.
+- Vale rating a partida de pareamento entre dois usuários com conta (convidado não tem rating). Partida por link é amistosa por enquanto. Partida abortada não conta.
+- `PlayerInfo.rating` é o rating arredondado (o do início, em partida valendo rating) e `provisional` indica desvio acima de 110 (mostrado com "?").
+- Ao fim de uma partida valendo rating, o servidor manda um `game:state` com `ratingDiff: { white, black }`.
+
 ### Códigos de erro
 
 `bad_request`, `unauthorized`, `not_found`, `not_your_turn`, `illegal_move`, `game_over`, `rate_limited`, `internal`.
@@ -101,6 +109,7 @@ Tipagem: `ClientToServerEvents` e `ServerToClientEvents` em `packages/shared/src
 | Versão | Data | Mudança |
 | --- | --- | --- |
 | v0.1 | 11/12/2026 | Primeira versão: partida, relógio, eventos de partida e `/health` |
+| v0.7 | 11/12/2026 | Rating: `PlayerInfo.provisional`, `GameState.ratingDiff`, `RatingDiff`, `RatingInfo`, `GET /api/me/ratings` |
 | v0.6 | 11/12/2026 | Pareamento: `SEEK_POOLS`, `findPool`, eventos `seek:start`, `seek:cancel` e `seek:matched` |
 | v0.5 | 11/12/2026 | `ClockState.now` (hora do servidor no envio) |
 | v0.4 | 11/12/2026 | Partida online por link: `POST /api/games`, `GET /api/games/:id`, `ClockState.running`, `GameState.drawOffer`, `ErrorResponse`, `isValidTimeControl` |

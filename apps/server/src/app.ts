@@ -10,6 +10,7 @@ import {
   isValidTimeControl,
   type MeResponse,
   type OAuthProvider,
+  type RatingsResponse,
   type ServerToClientEvents,
 } from '@chessforall/shared'
 import Fastify, { type FastifyInstance, type FastifyRequest } from 'fastify'
@@ -20,6 +21,7 @@ import type { Config } from './config.ts'
 import { GameService } from './games/service.ts'
 import { Matchmaker } from './matchmaking/service.ts'
 import { MemoryQueue, type MatchQueue } from './matchmaking/queue.ts'
+import { userRatings } from './ratings/store.ts'
 import { gameRoom, registerGameHandlers, type SocketData } from './socket/games.ts'
 import { registerSeekHandlers, userRoom } from './socket/matchmaking.ts'
 
@@ -63,8 +65,8 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<App>
     const providers = (['github', 'google'] as const).filter((p): p is OAuthProvider => config.oauth[p] !== null)
     return { accounts: { enabled: auth !== null, providers: auth ? providers : [] } }
   })
-  if (auth) {
-    registerAuthRoutes(http, auth)
+  if (auth && deps.db) {
+    registerAuthRoutes(http, auth, deps.db)
   } else {
     http.log.warn('No database configured (DATABASE_URL): accounts are disabled')
   }
@@ -160,7 +162,7 @@ function registerGameRoutes(http: FastifyInstance, auth: Auth, games: GameServic
   })
 }
 
-function registerAuthRoutes(http: FastifyInstance, auth: Auth) {
+function registerAuthRoutes(http: FastifyInstance, auth: Auth, db: AppDb) {
   // Better Auth speaks the Fetch API: turn the Fastify request into a Request and back.
   http.route({
     method: ['GET', 'POST'],
@@ -190,6 +192,12 @@ function registerAuthRoutes(http: FastifyInstance, auth: Auth) {
         isGuest,
       },
     }
+  })
+
+  http.get('/api/me/ratings', async (request, reply): Promise<RatingsResponse | ErrorResponse> => {
+    const session = await auth.api.getSession({ headers: toHeaders(request) })
+    if (!session) return reply.status(401).send({ error: { code: 'unauthorized', message: 'Sign in first' } })
+    return { ratings: await userRatings(db, session.user.id) }
   })
 }
 
