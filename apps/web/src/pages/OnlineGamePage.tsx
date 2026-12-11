@@ -205,7 +205,14 @@ function PlayerBar(props: {
     <div className="flex items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2">
         <span aria-hidden="true" className={`size-3 shrink-0 rounded-full border border-border ${color === 'white' ? 'bg-white' : 'bg-black'}`} />
-        <span className="truncate font-semibold">{player ? player.username : t('online.emptySeat')}</span>
+        {player && !player.isGuest ? (
+          // A new tab, so following the link does not leave the game.
+          <a href={`/@/${player.username}`} target="_blank" rel="noreferrer" className="truncate font-semibold hover:underline">
+            {player.username}
+          </a>
+        ) : (
+          <span className="truncate font-semibold">{player ? player.username : t('online.emptySeat')}</span>
+        )}
         {player?.isGuest && <span className="rounded bg-surface-muted px-1.5 text-xs text-text-muted">{t('profile.guest')}</span>}
         {player?.rating !== undefined && (
           <span className="shrink-0 text-sm tabular-nums text-text-muted">

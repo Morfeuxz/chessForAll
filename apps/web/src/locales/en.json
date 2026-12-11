@@ -290,7 +290,6 @@
     "empty": "You have not finished any online game yet.",
     "failed": "Could not load the games.",
     "more": "Load more",
-    "vs": "vs {{name}}",
     "view": "View",
     "analyze": "Analyse",
     "moves_one": "{{count}} move",
@@ -315,7 +314,8 @@
       "timeout": "time",
       "stalemate": "stalemate",
       "draw": "draw"
-    }
+    },
+    "versus": "vs"
   },
   "puzzles": {
     "findWhite": "Find the best move for White.",
@@ -353,5 +353,24 @@
     "guest": "Create an account to write in the chat.",
     "rateLimited": "Too many messages in a row. Wait a few seconds.",
     "failed": "The message could not be sent."
+  },
+  "publicProfile": {
+    "notFound": "Player not found",
+    "since": "On chessForAll since {{date}}",
+    "stats_zero": "No finished games.",
+    "stats_one": "{{count}} game:",
+    "stats_other": "{{count}} games:",
+    "wins_one": "{{count}} win",
+    "wins_other": "{{count}} wins",
+    "losses_one": "{{count}} loss",
+    "losses_other": "{{count}} losses",
+    "draws_one": "{{count}} draw",
+    "draws_other": "{{count}} draws",
+    "noGames": "No online games played yet.",
+    "viewPublic": "See my public profile",
+    "wins_zero": "0 wins",
+    "losses_zero": "0 losses",
+    "draws_zero": "0 draws",
+    "games": "Games"
   }
 }

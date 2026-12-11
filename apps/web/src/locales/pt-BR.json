@@ -290,7 +290,6 @@
     "empty": "Você ainda não terminou nenhuma partida online.",
     "failed": "Não foi possível carregar as partidas.",
     "more": "Carregar mais",
-    "vs": "contra {{name}}",
     "view": "Ver",
     "analyze": "Analisar",
     "moves_one": "{{count}} lance",
@@ -315,7 +314,8 @@
       "timeout": "tempo",
       "stalemate": "afogamento",
       "draw": "empate"
-    }
+    },
+    "versus": "contra"
   },
   "puzzles": {
     "findWhite": "Encontre o melhor lance para as brancas.",
@@ -353,5 +353,24 @@
     "guest": "Crie uma conta para escrever no chat.",
     "rateLimited": "Muitas mensagens seguidas. Espere alguns segundos.",
     "failed": "Não foi possível enviar a mensagem."
+  },
+  "publicProfile": {
+    "notFound": "Jogador não encontrado",
+    "since": "No chessForAll desde {{date}}",
+    "stats_zero": "Nenhuma partida terminada.",
+    "stats_one": "{{count}} partida:",
+    "stats_other": "{{count}} partidas:",
+    "wins_one": "{{count}} vitória",
+    "wins_other": "{{count}} vitórias",
+    "losses_one": "{{count}} derrota",
+    "losses_other": "{{count}} derrotas",
+    "draws_one": "{{count}} empate",
+    "draws_other": "{{count}} empates",
+    "noGames": "Ainda não jogou nenhuma partida online.",
+    "viewPublic": "Ver meu perfil público",
+    "wins_zero": "0 vitórias",
+    "losses_zero": "0 derrotas",
+    "draws_zero": "0 empates",
+    "games": "Partidas"
   }
 }

@@ -12,6 +12,7 @@ import {
   type MeResponse,
   MAX_PUZZLE_MOVES,
   type OAuthProvider,
+  type PublicProfileResponse,
   type PuzzleAttemptRequest,
   type PuzzleAttemptResponse,
   type PuzzleResponse,
@@ -27,6 +28,7 @@ import { GameService } from './games/service.ts'
 import { Matchmaker } from './matchmaking/service.ts'
 import { MemoryQueue, type MatchQueue } from './matchmaking/queue.ts'
 import { gamePgn, listGames, MAX_PAGE } from './games/history.ts'
+import { findMember, publicProfile } from './users/profile.ts'
 import { userRatings } from './ratings/store.ts'
 import {
   getPuzzle,
@@ -163,17 +165,39 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<App>
 function registerGameRoutes(http: FastifyInstance, auth: Auth, games: GameService, db: AppDb, siteUrl: string) {
   const error = (code: string, message: string): ErrorResponse => ({ error: { code, message } })
 
-  http.get<{ Querystring: { before?: string; limit?: string } }>(
-    '/api/me/games',
+  type PageQuery = { before?: string; limit?: string }
+  const pageOf = (query: PageQuery) => {
+    const before = query.before ? new Date(query.before) : null
+    const limit = query.limit === undefined ? 20 : Number(query.limit)
+    if ((before && Number.isNaN(before.getTime())) || !Number.isInteger(limit) || limit < 1 || limit > MAX_PAGE) return null
+    return { before, limit }
+  }
+
+  http.get<{ Querystring: PageQuery }>('/api/me/games', async (request, reply): Promise<GamesResponse | ErrorResponse> => {
+    const session = await auth.api.getSession({ headers: toHeaders(request) })
+    if (!session) return reply.status(401).send(error('unauthorized', 'Sign in first'))
+    const page = pageOf(request.query)
+    if (!page) return reply.status(400).send(error('bad_request', 'Invalid before or limit'))
+    return listGames(db, session.user.id, page)
+  })
+
+  http.get<{ Params: { username: string } }>(
+    '/api/users/:username',
+    async (request, reply): Promise<PublicProfileResponse | ErrorResponse> => {
+      const profile = await publicProfile(db, request.params.username)
+      if (!profile) return reply.status(404).send(error('not_found', 'User not found'))
+      return profile
+    },
+  )
+
+  http.get<{ Params: { username: string }; Querystring: PageQuery }>(
+    '/api/users/:username/games',
     async (request, reply): Promise<GamesResponse | ErrorResponse> => {
-      const session = await auth.api.getSession({ headers: toHeaders(request) })
-      if (!session) return reply.status(401).send(error('unauthorized', 'Sign in first'))
-      const before = request.query.before ? new Date(request.query.before) : null
-      const limit = request.query.limit === undefined ? 20 : Number(request.query.limit)
-      if ((before && Number.isNaN(before.getTime())) || !Number.isInteger(limit) || limit < 1 || limit > MAX_PAGE) {
-        return reply.status(400).send(error('bad_request', 'Invalid before or limit'))
-      }
-      return listGames(db, session.user.id, { before, limit })
+      const member = await findMember(db, request.params.username)
+      if (!member) return reply.status(404).send(error('not_found', 'User not found'))
+      const page = pageOf(request.query)
+      if (!page) return reply.status(400).send(error('bad_request', 'Invalid before or limit'))
+      return listGames(db, member.id, page)
     },
   )
 
