@@ -4,13 +4,16 @@ React + TypeScript + Vite, Tailwind CSS v4, React Router e react-i18next.
 
 ## Comandos
 
+Rode da raiz do repositório (monorepo pnpm):
+
 ```bash
-cd apps/web
-pnpm install
-pnpm dev      # servidor local em http://localhost:5173
-pnpm build    # checa os tipos e gera dist/
-pnpm lint     # oxlint
+pnpm install                          # instala tudo, uma vez
+pnpm --filter @chessforall/web dev    # servidor local em http://localhost:5173
+pnpm --filter @chessforall/web build  # checa os tipos e gera dist/
+pnpm lint                             # oxlint em todos os pacotes
 ```
+
+Ou, dentro de `apps/web`, os mesmos scripts sem o `--filter` (`pnpm dev`, `pnpm build`).
 
 ## Onde fica cada coisa
 
