@@ -35,6 +35,6 @@ Plataforma de xadrez 100% gratuita e open source: jogar online, análise de part
 
 ## Estado atual
 
-- Feito: repositório criado; README, PROJECT.md, plano e guia em `docs/`
+- Feito: repositório criado; README, PROJECT.md, plano e guia em `docs/`; fundação do frontend em `apps/web` (layout, tema, i18n, páginas provisórias)
 - Em andamento: Fase 0 (Fundação)
 - Próximo: contrato inicial (tipos compartilhados e eventos do WebSocket), esqueleto do monorepo e Docker Compose, tabuleiro jogando contra o Stockfish
