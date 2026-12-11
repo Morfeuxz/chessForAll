@@ -86,6 +86,13 @@ describe('accounts', () => {
       username: 'ab',
     })
     expect(short.statusCode).toBe(400)
+    const edge = await post('/api/auth/sign-up/email', {
+      email: 'edge@example.com',
+      password: 'another long password',
+      name: 'Edge',
+      username: '_edge',
+    })
+    expect(edge.statusCode).toBe(400)
   })
 
   it('returns no user without a session', async () => {

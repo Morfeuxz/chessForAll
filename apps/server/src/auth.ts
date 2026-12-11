@@ -1,3 +1,4 @@
+import { usernameSchema } from '@chessforall/shared'
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { anonymous, username } from 'better-auth/plugins'
@@ -48,7 +49,12 @@ export function createAuth(config: Config, db: AppDb) {
     },
     rateLimit: { enabled: config.isProduction },
     plugins: [
-      username({ minUsernameLength: 3, maxUsernameLength: 20 }),
+      username({
+        minUsernameLength: 3,
+        maxUsernameLength: 20,
+        // Same rules as the sign-up form (packages/shared/src/accountForms.ts).
+        usernameValidator: (value) => usernameSchema.safeParse(value).success,
+      }),
       anonymous({
         emailDomainName: 'guest.chessforall.invalid',
         generateName: () => `Guest${Math.floor(1000 + Math.random() * 9000)}`,

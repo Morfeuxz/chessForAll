@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
+import { signInSchema } from '@chessforall/shared'
 import { Button, TextField } from '../components/ui'
 import { AuthCard, FormError } from '../features/auth/AuthCard'
 import { authClient } from '../features/auth/client'
@@ -18,9 +19,14 @@ export function SignInPage() {
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
+    const parsed = signInSchema.safeParse({ login, password })
+    if (!parsed.success) {
+      setErrorKey(parsed.error.issues[0]?.message ?? 'auth.errors.generic')
+      return
+    }
     setBusy(true)
     setErrorKey(null)
-    const value = login.trim()
+    const value = parsed.data.login
     const { error } = value.includes('@')
       ? await authClient.signIn.email({ email: value, password })
       : await authClient.signIn.username({ username: value, password })

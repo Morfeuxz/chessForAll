@@ -151,7 +151,6 @@
       "PASSWORD_TOO_SHORT": "A senha precisa de pelo menos 8 caracteres.",
       "PASSWORD_TOO_LONG": "A senha pode ter no máximo 128 caracteres.",
       "INVALID_EMAIL": "Este e-mail não parece válido.",
-      "PASSWORD_MISMATCH": "As senhas não são iguais.",
       "TOO_MANY_REQUESTS": "Muitas tentativas. Espere um pouco e tente de novo."
     }
   },
@@ -162,5 +161,30 @@
     "comingSoon": "Histórico de partidas e rating chegam em breve.",
     "open": "Abrir o perfil de {{name}}",
     "signedOut": "Entre para ver o seu perfil."
+  },
+  "validation": {
+    "username": {
+      "tooShort": "O nome de usuário precisa de pelo menos 3 caracteres.",
+      "tooLong": "O nome de usuário pode ter no máximo 20 caracteres.",
+      "invalidCharacters": "Use só letras sem acento, números, _ e . no nome de usuário.",
+      "invalidBoundary": "O nome de usuário não pode começar nem terminar com . ou _."
+    },
+    "email": {
+      "tooLong": "O e-mail pode ter no máximo 254 caracteres.",
+      "invalid": "Este e-mail não parece válido."
+    },
+    "password": {
+      "tooShort": "A senha precisa de pelo menos 8 caracteres.",
+      "tooLong": "A senha pode ter no máximo 128 caracteres.",
+      "mismatch": "As senhas não são iguais."
+    },
+    "name": {
+      "required": "Informe um nome.",
+      "tooLong": "O nome pode ter no máximo 50 caracteres."
+    },
+    "login": {
+      "required": "Informe o e-mail ou o nome de usuário.",
+      "invalid": "Digite um e-mail ou um nome de usuário válido."
+    }
   }
 }
