@@ -4,4 +4,5 @@ export const NAV_ITEMS = [
   { to: '/analisar', labelKey: 'nav.analyze' },
   { to: '/aprender', labelKey: 'nav.learn' },
   { to: '/puzzles', labelKey: 'nav.puzzles' },
+  { to: '/aberturas', labelKey: 'nav.openings' },
 ] as const

@@ -68,6 +68,25 @@ Portão: puzzles, chat e amigos funcionando. O plano previa começar só com o M
 | G2.3 | ChatGPT | Código de conduta (`CODE_OF_CONDUCT.md`) | – | [ ] |
 | G2.4 | ChatGPT | Revisar as traduções das telas da Fase 2 (inclui nomes dos temas de puzzle, hoje em inglês) | C2.2 a C2.6 | [ ] |
 
+## Fase 3: Aprender
+
+Portão: lições e explorador de aberturas no ar; aulas ao vivo só abrem ao público depois da C3.5 (segurança das aulas), do código de conduta (G2.3) e da passada de segurança S4.
+
+| # | Dono | Tarefa | Depende de | Status |
+| --- | --- | --- | --- | --- |
+| C3.1 | Claude | Explorador de aberturas: árvore de lances das partidas da plataforma (contagem e resultados por posição), nomes das aberturas da base aberta `lichess-org/chess-openings` (CC0), API e tela em /aberturas, também no /analisar | C1.10 | [x] |
+| C3.2 | Claude | Lições: formato das lições (passos com texto, posição e lances esperados), progresso por conta, API | C1.3 | [ ] |
+| C3.3 | Claude | Tela /aprender: trilhas iniciante, intermediário e avançado, exercícios no tabuleiro, progresso; primeira trilha de iniciante | C3.2 | [ ] |
+| C3.4 | Claude | Professores voluntários: pedido para ser professor, aprovação pela moderação (linha de comando por enquanto), selo no perfil | C2.4 | [ ] |
+| C3.5 | Claude | Segurança das aulas: ano de nascimento na conta, menores só em aulas abertas (qualquer membro pode assistir), sem mensagem privada entre professor e menor, registro da aula (lances e chat) guardado, denúncia dentro da sala; `docs/aulas-seguranca.md` | C3.4, C2.6 | [ ] |
+| C3.6 | Claude | Sala de aula em tempo real: tabuleiro compartilhado (professor move, monta posição, desenha setas), alunos assistindo, chat com filtro, professor pode passar a vez a um aluno | C3.5 | [ ] |
+| C3.7 | Claude | Agenda: professor marca aulas, alunos se inscrevem, lista em /aulas, horas dadas e avaliação dos alunos no perfil do professor | C3.6 | [ ] |
+| C3.8 | Claude | Voz e vídeo nas aulas com LiveKit (open source). **Antes:** o Morfeu escolhe entre hospedar o LiveKit no próprio servidor ou criar conta no LiveKit Cloud (plano grátis) | C3.6 | [ ] |
+| G3.1 | ChatGPT | Textos da trilha de iniciante (pt-BR e inglês) no formato da C3.2: como cada peça anda, xeque, mate, roque, en passant, promoção | C3.2 | [ ] |
+| G3.2 | ChatGPT | Testes da árvore de aberturas (posições iguais por ordens diferentes de lances, contagem de resultados, nome da abertura mais específica) | C3.1 | [ ] |
+| G3.3 | ChatGPT | Guia do professor voluntário (`docs/guia-professor.md`): como dar aula, regras com menores, como denunciar | C3.5 | [ ] |
+| G3.4 | ChatGPT | Revisar as traduções das telas da Fase 3 | C3.3 a C3.7 | [ ] |
+
 ## Segurança (S): repetir antes de cada publicação
 
 Uma passada de segurança no fim de cada fase e antes de publicar, seguindo o checklist de [`docs/seguranca.md`](seguranca.md).

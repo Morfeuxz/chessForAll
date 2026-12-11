@@ -459,6 +459,40 @@ Rode pnpm --filter @chessforall/web test e lint antes do PR.
 [cole apps/web/src/locales/en.json]
 ```
 
+## Tarefa G3.2: testes da árvore de aberturas
+
+Só depois que a C3.1 (explorador de aberturas) estiver no `main`.
+
+```text
+Tarefa G3.2 (docs/tarefas.md).
+Escreva testes Vitest para o explorador de aberturas do servidor, em
+apps/server/src/openings/explorer-extra.test.ts. Não mude o código, só
+acrescente testes. Funções (cole os arquivos abaixo):
+- positionKey(fen) em packages/shared/src/openings.ts
+- parseOpeningNames(tsv), openingName(fen) em apps/server/src/openings/names.ts
+- explorerSteps(moves), countsInExplorer(game) em apps/server/src/openings/store.ts
+
+Casos:
+1. positionKey: a mesma posição por ordens diferentes de lances
+   (1.Nf3 Nf6 2.g3 e 1.g3 Nf6 2.Nf3) dá a mesma chave; contadores de
+   lance diferentes não mudam a chave; en passant possível muda a chave.
+2. openingName: a abertura mais específica ganha (Italian Game depois de
+   1.e4 e5 2.Nf3 Nc6 3.Bc4, Sicilian Najdorf depois de 1.e4 c5 2.Nf3 d6
+   3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 a6); posição sem nome dá null.
+3. parseOpeningNames: linha com PGN ilegal é ignorada; cabeçalho ignorado.
+4. explorerSteps: promoção em UCI (ex. "e7e8q") vira SAN com "=Q"; lances
+   depois do 30º não entram; um lance ilegal no meio para a lista.
+5. countsInExplorer: só status de partida terminada (não "waiting",
+   "started", "aborted") e só a partir da posição inicial.
+
+Use chess.js para montar as posições (new Chess(); chess.move("e4")).
+Rode pnpm --filter @chessforall/server test e pnpm lint antes do PR.
+
+[cole packages/shared/src/openings.ts]
+[cole apps/server/src/openings/names.ts]
+[cole apps/server/src/openings/store.ts]
+```
+
 ## Revisar um PR do Claude
 
 ```text

@@ -11,7 +11,8 @@
     "learn": "Learn",
     "puzzles": "Puzzles",
     "openMenu": "Open menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "openings": "Openings"
   },
   "theme": {
     "toLight": "Switch to light theme",
@@ -429,5 +430,25 @@
     "confirm": "Block {{name}}? You stop being friends, the chat between you is turned off and matchmaking will not pair you.",
     "title": "Blocked",
     "empty": "You have not blocked anyone."
+  },
+  "openings": {
+    "title": "Opening explorer",
+    "intro": "The moves most played in chessForAll games and how those games ended. Click a move or move the pieces.",
+    "explorer": "Opening explorer",
+    "games_zero": "no games",
+    "games_one": "{{count}} game",
+    "games_other": "{{count}} games",
+    "unnamed": "Position without an opening name",
+    "loading": "Loading moves…",
+    "error": "Could not load the explorer right now.",
+    "empty": "Nobody has played this position here yet.",
+    "move": "Move",
+    "gamesHeader": "Games",
+    "results": "White / draw / Black",
+    "split": "White {{white}}%, draws {{draws}}%, Black {{black}}%",
+    "line": "Moves so far",
+    "back": "Back",
+    "reset": "Start",
+    "credits": "Opening names: open lichess-org/chess-openings data (public domain)."
   }
 }

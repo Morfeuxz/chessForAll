@@ -196,6 +196,10 @@ describe('resign, draw and abort', () => {
     const over = next(black, 'game:over')
     expect(await emit(white, 'game:resign', { gameId })).toEqual({ ok: true })
     expect(await over).toMatchObject({ status: 'resign', winner: 'black' })
+    // The finished game goes into the opening explorer.
+    await expect
+      .poll(async () => (await testDb.db.select().from(schema.openingGames).where(eq(schema.openingGames.gameId, gameId))).length)
+      .toBe(1)
   })
 
   it('draws when an offer is accepted', async () => {

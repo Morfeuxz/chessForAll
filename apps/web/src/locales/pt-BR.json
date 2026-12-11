@@ -11,7 +11,8 @@
     "learn": "Aprender",
     "puzzles": "Puzzles",
     "openMenu": "Abrir menu",
-    "closeMenu": "Fechar menu"
+    "closeMenu": "Fechar menu",
+    "openings": "Aberturas"
   },
   "theme": {
     "toLight": "Mudar para o tema claro",
@@ -429,5 +430,25 @@
     "confirm": "Bloquear {{name}}? Vocês deixam de ser amigos, o chat entre vocês fica desligado e o pareamento não junta vocês.",
     "title": "Bloqueados",
     "empty": "Você não bloqueou ninguém."
+  },
+  "openings": {
+    "title": "Explorador de aberturas",
+    "intro": "Os lances mais jogados nas partidas do chessForAll e como essas partidas terminaram. Clique num lance ou mova as peças.",
+    "explorer": "Explorador de aberturas",
+    "games_zero": "nenhuma partida",
+    "games_one": "{{count}} partida",
+    "games_other": "{{count}} partidas",
+    "unnamed": "Posição sem nome de abertura",
+    "loading": "Carregando lances…",
+    "error": "Não deu para carregar o explorador agora.",
+    "empty": "Ninguém jogou esta posição aqui ainda.",
+    "move": "Lance",
+    "gamesHeader": "Partidas",
+    "results": "Brancas / empate / pretas",
+    "split": "Brancas {{white}}%, empates {{draws}}%, pretas {{black}}%",
+    "line": "Lances até aqui",
+    "back": "Voltar",
+    "reset": "Início",
+    "credits": "Nomes das aberturas: base aberta lichess-org/chess-openings (domínio público)."
   }
 }
