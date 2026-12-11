@@ -367,6 +367,42 @@ Arquivos de referência:
 [cole apps/server/src/puzzles/import.ts]
 ```
 
+## Tarefa G2.2: lista de palavras do chat
+
+Só depois que o chat da partida (C2.3) estiver no `main`.
+
+```text
+Tarefa G2.2 (docs/tarefas.md).
+Complete BLOCKED_WORDS em packages/shared/src/chat.ts (cole abaixo) e
+escreva packages/shared/src/chat.cases.test.ts.
+
+Lista:
+- Palavrões e ofensas comuns em português do Brasil e em inglês,
+  incluindo insultos racistas, homofóbicos e misóginos. Uns 60 a 100
+  termos no total.
+- Tudo em minúsculas e sem acento (o filtro já ignora maiúsculas e
+  acentos).
+- Só palavras inteiras: não inclua palavras que também tenham sentido
+  comum e inocente (ex.: "pinto", "cock"), para o filtro não esconder
+  conversa normal de xadrez.
+- Mantenha a lista em ordem alfabética, português primeiro, depois
+  inglês, com um comentário separando.
+
+Testes, cada um num it() em inglês:
+- Uma frase com palavrão em português e uma em inglês ficam com
+  asteriscos do mesmo tamanho.
+- Maiúsculas e acentos ("PORRA", "cuzão") também são escondidos.
+- Frases comuns de xadrez ficam iguais: "boa partida", "xeque-mate",
+  "que lance bonito", "good game", "nice fork", "I resign".
+- Pontuação em volta da palavra continua lá.
+
+Regras: imports relativos com extensão .ts. Rode com:
+pnpm --filter @chessforall/shared test
+
+Arquivo de referência:
+[cole packages/shared/src/chat.ts]
+```
+
 ## Tarefa G2.3: código de conduta
 
 Pode começar já.

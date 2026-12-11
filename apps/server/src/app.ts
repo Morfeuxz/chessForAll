@@ -39,6 +39,8 @@ import {
 import { DEFAULT_GLICKO } from './ratings/glicko2.ts'
 import { gameRoom, registerGameHandlers, type SocketData } from './socket/games.ts'
 import { registerSeekHandlers, userRoom } from './socket/matchmaking.ts'
+import { registerChatHandlers } from './socket/chat.ts'
+import { ChatService } from './chat/service.ts'
 
 export type IoServer = Server<ClientToServerEvents, ServerToClientEvents, Record<string, never>, SocketData>
 
@@ -119,6 +121,15 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<App>
       })
     : null
 
+  const chat =
+    games && deps.db
+      ? new ChatService({
+          db: deps.db,
+          games,
+          notify: (userIds, message) => io.to(userIds.map(userRoom)).emit('chat:message', message),
+        })
+      : null
+
   // The session cookie comes with the WebSocket handshake (same origin through the Vite proxy).
   io.use(async (socket, next) => {
     socket.data.userId = null
@@ -137,6 +148,7 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<App>
     if (socket.data.userId !== null) void socket.join(userRoom(socket.data.userId))
     registerGameHandlers(socket, games)
     registerSeekHandlers(socket, matchmaker, (userId) => connections(userId) === 0)
+    registerChatHandlers(socket, chat)
   })
 
   http.addHook('onClose', async () => {

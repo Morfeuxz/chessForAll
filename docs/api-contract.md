@@ -1,4 +1,4 @@
-# Contrato da API (v0.9)
+# Contrato da API (v0.10)
 
 _Dono: Claude. Os outros leem e seguem; mudanças passam por PR do Claude._
 
@@ -97,6 +97,12 @@ Tipagem: `ClientToServerEvents` e `ServerToClientEvents` em `packages/shared/src
 - `PlayerInfo.rating` é o rating arredondado (o do início, em partida valendo rating) e `provisional` indica desvio acima de 110 (mostrado com "?").
 - Ao fim de uma partida valendo rating, o servidor manda um `game:state` com `ratingDiff: { white, black }`.
 
+### Chat da partida (v0.10)
+
+- `chat:send` `{ gameId, text }` → `ack`. Só os dois jogadores escrevem, e convidado não escreve (`unauthorized`). O texto é aparado e pode ter de 1 a 200 caracteres (`bad_request`). Cada jogador manda no máximo 5 mensagens a cada 10 s em cada partida (`rate_limited`). Palavrões da lista `BLOCKED_WORDS` viram asteriscos (`censorChat`). O texto original fica guardado só para moderação.
+- `chat:history` `{ gameId }` → `ack` com `ChatMessage[]`: as últimas 50 mensagens, as mais antigas primeiro. Só para os jogadores.
+- O servidor manda `chat:message` (`ChatMessage`: `{ id, gameId, userId, username, text, at }`) para todas as conexões dos dois jogadores.
+
 ### Códigos de erro
 
 `bad_request`, `unauthorized`, `not_found`, `not_your_turn`, `illegal_move`, `game_over`, `rate_limited`, `internal`.
@@ -116,6 +122,7 @@ Tipagem: `ClientToServerEvents` e `ServerToClientEvents` em `packages/shared/src
 | Versão | Data | Mudança |
 | --- | --- | --- |
 | v0.1 | 11/12/2026 | Primeira versão: partida, relógio, eventos de partida e `/health` |
+| v0.10 | 11/12/2026 | Chat da partida: `ChatMessage`, `ChatSendPayload`, `censorChat`, `cleanChatText`, `BLOCKED_WORDS`, eventos `chat:send`, `chat:history` e `chat:message`; erro `rate_limited` no chat |
 | v0.9 | 11/12/2026 | Puzzles: `Puzzle`, `PuzzleResponse`, `PuzzleAttemptRequest`, `PuzzleAttemptResponse`, `PuzzleRatingInfo`, `puzzleVerdict`, `GET /api/puzzles/next`, `GET /api/puzzles/:id`, `POST /api/puzzles/:id/attempt`; `RatingsResponse.puzzle` |
 | v0.8 | 11/12/2026 | Histórico e PGN: `GameSummary`, `GamesResponse`, `GET /api/me/games`, `GET /api/games/:id/pgn` |
 | v0.7 | 11/12/2026 | Rating: `PlayerInfo.provisional`, `GameState.ratingDiff`, `RatingDiff`, `RatingInfo`, `GET /api/me/ratings` |

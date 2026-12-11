@@ -342,5 +342,16 @@
     "attempts_zero": "Nenhum puzzle",
     "attempts_one": "{{count}} puzzle",
     "attempts_other": "{{count}} puzzles"
+  },
+  "chat": {
+    "title": "Chat",
+    "show": "Mostrar chat",
+    "hide": "Ocultar chat",
+    "empty": "Nenhuma mensagem ainda. Seja gentil: palavrões são escondidos.",
+    "placeholder": "Escreva uma mensagem",
+    "send": "Enviar",
+    "guest": "Crie uma conta para escrever no chat.",
+    "rateLimited": "Muitas mensagens seguidas. Espere alguns segundos.",
+    "failed": "Não foi possível enviar a mensagem."
   }
 }
