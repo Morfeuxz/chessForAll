@@ -316,5 +316,31 @@
       "stalemate": "afogamento",
       "draw": "empate"
     }
+  },
+  "puzzles": {
+    "findWhite": "Encontre o melhor lance para as brancas.",
+    "findBlack": "Encontre o melhor lance para as pretas.",
+    "waiting": "Veja o lance do adversário...",
+    "wrong": "Não é esse lance.",
+    "tryAgain": "Tente de novo: ainda dá para achar a solução.",
+    "solved": "Resolvido!",
+    "solvedWithHelp": "Resolvido, mas com ajuda ou erro: não conta como acerto.",
+    "shown": "Essa foi a solução.",
+    "hint": "Dica",
+    "showSolution": "Ver solução",
+    "next": "Próximo puzzle",
+    "helpCounts": "Errar, pedir dica ou ver a solução conta como erro no seu rating de puzzles.",
+    "signInForRating": "Entre com uma conta para ter rating de puzzles.",
+    "yourRating": "Seu rating de puzzles:",
+    "puzzleRating": "Rating do puzzle",
+    "themes": "Temas",
+    "source": "Ver a partida de origem",
+    "empty": "Ainda não há puzzles neste servidor. Rode pnpm --filter @chessforall/server db:puzzles, como no README.",
+    "unavailable": "Os puzzles precisam do servidor com banco de dados. Rode o PostgreSQL (docker compose up -d) e o pnpm dev, como no README.",
+    "notFound": "Puzzle não encontrado.",
+    "ratingCard": "Puzzles",
+    "attempts_zero": "Nenhum puzzle",
+    "attempts_one": "{{count}} puzzle",
+    "attempts_other": "{{count}} puzzles"
   }
 }
