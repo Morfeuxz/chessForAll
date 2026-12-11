@@ -38,7 +38,7 @@ Plataforma de xadrez 100% gratuita e open source: jogar online, análise de part
 
 ## Estado atual
 
-- Feito: repositório criado; README, PROJECT.md, plano e guia em `docs/`; fundação do frontend em `apps/web` (layout, tema, i18n, páginas provisórias)
-- Em andamento: Fase 0 (Fundação)
-- Próximo: monorepo na raiz, contrato inicial (tipos e eventos do WebSocket), servidor, CI e tabuleiro na tela (ver [docs/tarefas.md](docs/tarefas.md))
+- Feito: docs e lista de tarefas; monorepo pnpm; frontend em `apps/web` (layout, tema, i18n, partida local em /jogar); `packages/shared` com o contrato v0.1; servidor em `apps/server` (`/health`, Socket.IO); CI
+- Em andamento: fechar a Fase 0 (G0.1 a G0.3 do ChatGPT)
+- Próximo: Fase 1, começando por jogar contra o computador (C1.1) e o esquema do banco (C1.2)
 - Time: o Kimi está fora por enquanto; o Claude faz frontend e backend, o ChatGPT faz tarefas curtas

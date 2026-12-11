@@ -1,0 +1,149 @@
+import type { Square } from 'chess.js'
+import { type CSSProperties, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Chessboard } from 'react-chessboard'
+import type { PromotionPiece, useLocalGame } from './useLocalGame'
+
+type Game = ReturnType<typeof useLocalGame>
+
+type Props = {
+  game: Game
+  orientation: 'white' | 'black'
+}
+
+const PROMOTION_PIECES: PromotionPiece[] = ['q', 'r', 'b', 'n']
+
+const lastMoveStyle: CSSProperties = { backgroundColor: 'var(--color-board-last-move)' }
+const selectedStyle: CSSProperties = { backgroundColor: 'var(--color-board-selected)' }
+const targetStyle: CSSProperties = {
+  background: 'radial-gradient(circle, var(--color-board-target) 24%, transparent 26%)',
+}
+const captureStyle: CSSProperties = {
+  background: 'radial-gradient(circle, transparent 58%, var(--color-board-target) 60%)',
+}
+const checkStyle: CSSProperties = {
+  background: 'radial-gradient(circle, var(--color-board-check) 40%, transparent 75%)',
+}
+
+/** Board for local games: drag and drop or click-to-move, with a promotion picker. */
+export function ChessBoard({ game, orientation }: Props) {
+  const { t } = useTranslation()
+  const [selected, setSelected] = useState<Square | null>(null)
+  const [pendingPromotion, setPendingPromotion] = useState<{ from: Square; to: Square } | null>(null)
+
+  function tryMove(from: Square, to: Square): boolean {
+    setSelected(null)
+    if (game.needsPromotion(from, to)) {
+      setPendingPromotion({ from, to })
+      return false
+    }
+    return game.play({ from, to })
+  }
+
+  function isOwnPiece(square: Square) {
+    const piece = game.pieceAt(square)
+    return piece !== undefined && piece.color === game.turn[0]
+  }
+
+  function onSquareClick(square: Square) {
+    if (game.outcome) return
+    if (selected && selected !== square && game.legalTargets(selected).includes(square)) {
+      tryMove(selected, square)
+      return
+    }
+    setSelected(isOwnPiece(square) && selected !== square ? square : null)
+  }
+
+  const squareStyles: Record<string, CSSProperties> = {}
+  const lastMove = game.history.at(-1)
+  if (lastMove) {
+    squareStyles[lastMove.from] = lastMoveStyle
+    squareStyles[lastMove.to] = lastMoveStyle
+  }
+  if (game.inCheck) {
+    const kingSquare = findKing(game)
+    if (kingSquare) squareStyles[kingSquare] = checkStyle
+  }
+  if (selected) {
+    squareStyles[selected] = selectedStyle
+    for (const target of game.legalTargets(selected)) {
+      squareStyles[target] = game.pieceAt(target) ? captureStyle : targetStyle
+    }
+  }
+
+  return (
+    <div className="relative">
+      <Chessboard
+        options={{
+          id: 'local-game',
+          position: game.fen,
+          boardOrientation: orientation,
+          allowDragging: !game.outcome && !pendingPromotion,
+          canDragPiece: ({ square }) => square !== null && isOwnPiece(square as Square),
+          onPieceDrop: ({ sourceSquare, targetSquare }) =>
+            targetSquare !== null && tryMove(sourceSquare as Square, targetSquare as Square),
+          onSquareClick: ({ square }) => onSquareClick(square as Square),
+          squareStyles,
+          lightSquareStyle: { backgroundColor: 'var(--color-board-light)' },
+          darkSquareStyle: { backgroundColor: 'var(--color-board-dark)' },
+          boardStyle: { borderRadius: '0.5rem', overflow: 'hidden' },
+          allowDrawingArrows: true,
+        }}
+      />
+
+      {pendingPromotion && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('game.promotion.title')}
+          className="absolute inset-0 flex items-center justify-center rounded-lg bg-black/50"
+        >
+          <div className="rounded-xl border border-border bg-surface p-4 shadow-lg">
+            <p className="mb-3 text-center font-semibold">{t('game.promotion.title')}</p>
+            <div className="flex gap-2">
+              {PROMOTION_PIECES.map((piece) => (
+                <button
+                  key={piece}
+                  type="button"
+                  className="flex size-14 items-center justify-center rounded-lg border border-border text-4xl hover:bg-surface-muted"
+                  aria-label={t(`game.promotion.${piece}`)}
+                  onClick={() => {
+                    game.play({ ...pendingPromotion, promotion: piece })
+                    setPendingPromotion(null)
+                  }}
+                >
+                  <span aria-hidden="true">{pieceSymbol(piece, game.turn)}</span>
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="mt-3 w-full text-sm text-text-muted hover:underline"
+              onClick={() => setPendingPromotion(null)}
+            >
+              {t('game.promotion.cancel')}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function findKing(game: Game): Square | null {
+  const color = game.turn[0]
+  for (const file of 'abcdefgh') {
+    for (let rank = 1; rank <= 8; rank++) {
+      const square = `${file}${rank}` as Square
+      const piece = game.pieceAt(square)
+      if (piece?.type === 'k' && piece.color === color) return square
+    }
+  }
+  return null
+}
+
+function pieceSymbol(piece: PromotionPiece, side: 'white' | 'black') {
+  const white = { q: '♕', r: '♖', b: '♗', n: '♘' }
+  const black = { q: '♛', r: '♜', b: '♝', n: '♞' }
+  return side === 'white' ? white[piece] : black[piece]
+}

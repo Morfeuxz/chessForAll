@@ -23,6 +23,12 @@
   --color-primary-hover: #42672f;
   --color-primary-contrast: #ffffff;
   --color-focus: #2563eb;
+  --color-board-light: #ece3cf;
+  --color-board-dark: #8b9e6f;
+  --color-board-last-move: rgb(222 196 80 / 0.55);
+  --color-board-selected: rgb(222 196 80 / 0.75);
+  --color-board-target: rgb(30 40 20 / 0.3);
+  --color-board-check: rgb(220 38 38 / 0.85);
 }
 
 [data-theme='dark'] {
@@ -37,6 +43,12 @@
   --color-primary-hover: #93c65d;
   --color-primary-contrast: #11140f;
   --color-focus: #60a5fa;
+  --color-board-light: #d6cdb6;
+  --color-board-dark: #6f8455;
+  --color-board-last-move: rgb(214 186 64 / 0.55);
+  --color-board-selected: rgb(214 186 64 / 0.75);
+  --color-board-target: rgb(10 15 5 / 0.35);
+  --color-board-check: rgb(239 68 68 / 0.85);
 }
 
 /* Expõe as variáveis como cores do Tailwind: bg-bg, text-text-muted, border-border... */

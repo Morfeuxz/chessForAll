@@ -41,10 +41,18 @@
     "comingSoon": "Em breve",
     "comingSoonText": "Esta parte do chessForAll ainda está sendo construída. Volte logo!",
     "backHome": "Voltar ao início",
-    "play": { "title": "Jogar" },
-    "analyze": { "title": "Analisar" },
-    "learn": { "title": "Aprender" },
-    "puzzles": { "title": "Puzzles" },
+    "play": {
+      "title": "Jogar"
+    },
+    "analyze": {
+      "title": "Analisar"
+    },
+    "learn": {
+      "title": "Aprender"
+    },
+    "puzzles": {
+      "title": "Puzzles"
+    },
     "notFound": {
       "title": "Página não encontrada",
       "text": "O endereço que você abriu não existe."
@@ -53,5 +61,39 @@
   "footer": {
     "tagline": "Xadrez gratuito e open source.",
     "github": "Código no GitHub"
+  },
+  "game": {
+    "side": {
+      "white": "Brancas",
+      "black": "Pretas"
+    },
+    "status": {
+      "toMove": "Vez das {{side}}",
+      "check": "Xeque! Vez das {{side}}",
+      "checkmate": "Xeque-mate. Vitória das {{winner}}",
+      "stalemate": "Empate por afogamento",
+      "insufficientMaterial": "Empate por material insuficiente",
+      "threefoldRepetition": "Empate por repetição tripla",
+      "fiftyMoves": "Empate pela regra dos 50 lances"
+    },
+    "local": {
+      "title": "Partida local",
+      "subtitle": "Duas pessoas no mesmo aparelho. Partidas online e contra o computador chegam em breve."
+    },
+    "moves": "Lances",
+    "noMoves": "Nenhum lance ainda. As brancas começam.",
+    "actions": {
+      "undo": "Voltar lance",
+      "flip": "Girar tabuleiro",
+      "newGame": "Nova partida"
+    },
+    "promotion": {
+      "title": "Promover para",
+      "q": "Dama",
+      "r": "Torre",
+      "b": "Bispo",
+      "n": "Cavalo",
+      "cancel": "Cancelar"
+    }
   }
 }

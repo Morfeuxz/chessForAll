@@ -41,10 +41,18 @@
     "comingSoon": "Coming soon",
     "comingSoonText": "This part of chessForAll is still being built. Come back soon!",
     "backHome": "Back to home",
-    "play": { "title": "Play" },
-    "analyze": { "title": "Analyze" },
-    "learn": { "title": "Learn" },
-    "puzzles": { "title": "Puzzles" },
+    "play": {
+      "title": "Play"
+    },
+    "analyze": {
+      "title": "Analyze"
+    },
+    "learn": {
+      "title": "Learn"
+    },
+    "puzzles": {
+      "title": "Puzzles"
+    },
     "notFound": {
       "title": "Page not found",
       "text": "The address you opened does not exist."
@@ -53,5 +61,39 @@
   "footer": {
     "tagline": "Free and open source chess.",
     "github": "Code on GitHub"
+  },
+  "game": {
+    "side": {
+      "white": "White",
+      "black": "Black"
+    },
+    "status": {
+      "toMove": "{{side}} to move",
+      "check": "Check! {{side}} to move",
+      "checkmate": "Checkmate. {{winner}} wins",
+      "stalemate": "Draw by stalemate",
+      "insufficientMaterial": "Draw by insufficient material",
+      "threefoldRepetition": "Draw by threefold repetition",
+      "fiftyMoves": "Draw by the fifty-move rule"
+    },
+    "local": {
+      "title": "Local game",
+      "subtitle": "Two people on the same device. Online games and games against the computer are coming soon."
+    },
+    "moves": "Moves",
+    "noMoves": "No moves yet. White starts.",
+    "actions": {
+      "undo": "Take back",
+      "flip": "Flip board",
+      "newGame": "New game"
+    },
+    "promotion": {
+      "title": "Promote to",
+      "q": "Queen",
+      "r": "Rook",
+      "b": "Bishop",
+      "n": "Knight",
+      "cancel": "Cancel"
+    }
   }
 }
