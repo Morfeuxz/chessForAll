@@ -41,7 +41,7 @@ Portão: MVP publicado e usado por alguém.
 | C1.7 | Claude | Pareamento por ritmo (bullet, blitz, rápida) com Redis | C1.5 | [x] |
 | C1.8 | Claude | Rating Glicko-2 por ritmo, atualizado ao fim da partida | C1.5 | [x] |
 | C1.9 | Claude | Análise pós-partida: avaliação por lance no navegador, barra de vantagem, lista de lances com marcações, melhor lance | C1.1, G1.3 | [x] |
-| C1.10 | Claude | Histórico de partidas, exportar e importar PGN (API e telas) | C1.5 | [ ] |
+| C1.10 | Claude | Histórico de partidas, exportar e importar PGN (API e telas) | C1.5 | [x] |
 | C1.11 | Claude | Publicação: front no Cloudflare Pages, servidor no Fly.io ou VM Oracle (pede aprovação antes de criar contas) | C1.3 a C1.10 | [ ] |
 | G1.1 | ChatGPT | Script de seed do banco com usuários e partidas de exemplo | C1.2 | [x] |
 | G1.2 | ChatGPT | Esquemas de validação dos formulários de conta (zod) e testes | C1.3 | [x] |

@@ -294,6 +294,38 @@ Arquivo de referência:
 [cole apps/server/src/ratings/glicko2.ts]
 ```
 
+## Tarefa G1.5: testes de PGN
+
+Só depois que o histórico e o PGN (C1.10) estiverem no `main`.
+
+```text
+Tarefa G1.5 (docs/tarefas.md).
+Escreva apps/web/src/features/analysis/pgn.cases.test.ts com testes Vitest
+para parsePgn e toPgn de apps/web/src/features/analysis/pgn.ts (cole abaixo;
+não altere esse arquivo).
+
+Testes, cada um num it() em inglês:
+- Cabeçalhos: White, Black e Result lidos; "?" vira ausente.
+- Comentários entre chaves e ponto e vírgula são ignorados.
+- Variantes entre parênteses (inclusive aninhadas) são ignoradas; só a
+  linha principal vira lances.
+- NAGs ($1, !, ?) não atrapalham.
+- Roque (O-O, O-O-O), en passant e promoção (e8=Q, e8=N) viram UCI certo
+  (e1g1, e5d6, e7e8q, e7e8n).
+- Posição inicial por [SetUp "1"] e [FEN "..."]: initialFen igual ao FEN.
+- PGN só com lances, sem cabeçalho.
+- Inválidos devolvem null: lance ilegal, texto qualquer, FEN quebrado.
+- Ida e volta: toPgn(parsePgn(pgn)) lido de novo dá os mesmos lances,
+  para 3 partidas diferentes (uma terminada em mate, uma em empate, uma
+  sem resultado "*").
+
+Regras: imports sem extensão (é o app web). Rode com:
+pnpm --filter @chessforall/web test
+
+Arquivo de referência:
+[cole apps/web/src/features/analysis/pgn.ts]
+```
+
 ## Revisar um PR do Claude
 
 ```text

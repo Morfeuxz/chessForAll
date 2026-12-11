@@ -6,6 +6,7 @@ import {
   type CreateGameResponse,
   type ErrorResponse,
   type GameState,
+  type GamesResponse,
   type HealthResponse,
   isValidTimeControl,
   type MeResponse,
@@ -21,6 +22,7 @@ import type { Config } from './config.ts'
 import { GameService } from './games/service.ts'
 import { Matchmaker } from './matchmaking/service.ts'
 import { MemoryQueue, type MatchQueue } from './matchmaking/queue.ts'
+import { gamePgn, listGames, MAX_PAGE } from './games/history.ts'
 import { userRatings } from './ratings/store.ts'
 import { gameRoom, registerGameHandlers, type SocketData } from './socket/games.ts'
 import { registerSeekHandlers, userRoom } from './socket/matchmaking.ts'
@@ -88,7 +90,7 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<App>
           http.log,
         )
       : null
-  if (games && auth) registerGameRoutes(http, auth, games)
+  if (games && auth && deps.db) registerGameRoutes(http, auth, games, deps.db, config.publicUrl)
 
   const queue = deps.matchQueue ?? new MemoryQueue()
   const connections = (userId: string) => io.sockets.adapter.rooms.get(userRoom(userId))?.size ?? 0
@@ -131,8 +133,31 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<App>
   return { http, io, auth, games, matchmaker, matchQueue: queue }
 }
 
-function registerGameRoutes(http: FastifyInstance, auth: Auth, games: GameService) {
+function registerGameRoutes(http: FastifyInstance, auth: Auth, games: GameService, db: AppDb, siteUrl: string) {
   const error = (code: string, message: string): ErrorResponse => ({ error: { code, message } })
+
+  http.get<{ Querystring: { before?: string; limit?: string } }>(
+    '/api/me/games',
+    async (request, reply): Promise<GamesResponse | ErrorResponse> => {
+      const session = await auth.api.getSession({ headers: toHeaders(request) })
+      if (!session) return reply.status(401).send(error('unauthorized', 'Sign in first'))
+      const before = request.query.before ? new Date(request.query.before) : null
+      const limit = request.query.limit === undefined ? 20 : Number(request.query.limit)
+      if ((before && Number.isNaN(before.getTime())) || !Number.isInteger(limit) || limit < 1 || limit > MAX_PAGE) {
+        return reply.status(400).send(error('bad_request', 'Invalid before or limit'))
+      }
+      return listGames(db, session.user.id, { before, limit })
+    },
+  )
+
+  http.get<{ Params: { id: string } }>('/api/games/:id/pgn', async (request, reply) => {
+    const pgn = await gamePgn(db, request.params.id, siteUrl)
+    if (pgn === null) return reply.status(404).send(error('not_found', 'Game not found'))
+    return reply
+      .header('content-type', 'application/x-chess-pgn; charset=utf-8')
+      .header('content-disposition', `attachment; filename="chessforall-${request.params.id}.pgn"`)
+      .send(pgn)
+  })
 
   http.post('/api/games', async (request, reply): Promise<CreateGameResponse | ErrorResponse> => {
     const session = await auth.api.getSession({ headers: toHeaders(request) })

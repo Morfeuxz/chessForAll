@@ -1,4 +1,4 @@
-import type { Color, Speed, TimeControl } from './game.ts'
+import type { Color, GameResult, GameStatus, PlayerInfo, RatingDiff, Speed, TimeControl } from './game.ts'
 
 /** POST /api/games: creates a game and seats the creator. Share /jogar/:id to invite. */
 export interface CreateGameRequest {
@@ -64,4 +64,32 @@ export interface RatingInfo {
 /** GET /api/me/ratings: one entry per speed played (none yet: empty list). */
 export interface RatingsResponse {
   ratings: RatingInfo[]
+}
+
+/** A finished game in a list (no moves). */
+export interface GameSummary {
+  id: string
+  white: PlayerInfo | null
+  black: PlayerInfo | null
+  timeControl: TimeControl
+  speed: Speed
+  rated: boolean
+  status: GameStatus
+  result: GameResult
+  winner: Color | null
+  ratingDiff: RatingDiff | null
+  /** Number of half-moves played. */
+  plies: number
+  /** ISO 8601. */
+  endedAt: string | null
+  createdAt: string
+}
+
+/**
+ * GET /api/me/games?before=<cursor>&limit=<1-50>: the signed-in user's finished
+ * games (aborted ones left out), newest first. Pass `next` as `before` for more.
+ */
+export interface GamesResponse {
+  games: GameSummary[]
+  next: string | null
 }

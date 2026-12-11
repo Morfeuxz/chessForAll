@@ -278,6 +278,43 @@
       "inaccuracy": "Inaccuracy",
       "mistake": "Mistake",
       "blunder": "Blunder"
+    },
+    "pgnLabel": "Or paste a game in PGN",
+    "pgnImport": "Import PGN",
+    "pgnInvalid": "Could not read this PGN. Check the moves.",
+    "downloadPgn": "Download PGN"
+  },
+  "games": {
+    "title": "My games",
+    "signIn": "Sign in to see your games.",
+    "empty": "You have not finished any online game yet.",
+    "failed": "Could not load the games.",
+    "more": "Load more",
+    "vs": "vs {{name}}",
+    "view": "View",
+    "analyze": "Analyse",
+    "moves_one": "{{count}} move",
+    "moves_other": "{{count}} moves",
+    "moves_zero": "no moves",
+    "outcome": {
+      "won": "Win",
+      "lost": "Loss",
+      "draw": "Draw"
+    },
+    "short": {
+      "won": "W",
+      "lost": "L",
+      "draw": "D"
+    },
+    "reason": {
+      "waiting": "waiting",
+      "started": "in progress",
+      "aborted": "aborted",
+      "checkmate": "checkmate",
+      "resign": "resignation",
+      "timeout": "time",
+      "stalemate": "stalemate",
+      "draw": "draw"
     }
   }
 }

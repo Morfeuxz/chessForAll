@@ -278,6 +278,43 @@
       "inaccuracy": "Imprecisão",
       "mistake": "Erro",
       "blunder": "Capivarada"
+    },
+    "pgnLabel": "Ou cole o PGN de uma partida",
+    "pgnImport": "Importar PGN",
+    "pgnInvalid": "Não deu para ler esse PGN. Confira os lances.",
+    "downloadPgn": "Baixar PGN"
+  },
+  "games": {
+    "title": "Minhas partidas",
+    "signIn": "Entre para ver suas partidas.",
+    "empty": "Você ainda não terminou nenhuma partida online.",
+    "failed": "Não foi possível carregar as partidas.",
+    "more": "Carregar mais",
+    "vs": "contra {{name}}",
+    "view": "Ver",
+    "analyze": "Analisar",
+    "moves_one": "{{count}} lance",
+    "moves_other": "{{count}} lances",
+    "moves_zero": "nenhum lance",
+    "outcome": {
+      "won": "Vitória",
+      "lost": "Derrota",
+      "draw": "Empate"
+    },
+    "short": {
+      "won": "V",
+      "lost": "D",
+      "draw": "E"
+    },
+    "reason": {
+      "waiting": "aguardando",
+      "started": "em andamento",
+      "aborted": "abortada",
+      "checkmate": "xeque-mate",
+      "resign": "desistência",
+      "timeout": "tempo",
+      "stalemate": "afogamento",
+      "draw": "empate"
     }
   }
 }
