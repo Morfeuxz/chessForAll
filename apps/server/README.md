@@ -57,4 +57,6 @@ Tabelas: `user`, `session`, `account` e `verification` (formato do Better Auth, 
 - `src/config.ts`: lê as variáveis de ambiente
 - `src/auth.ts`: contas com Better Auth (e-mail e senha, username, convidado, GitHub/Google)
 - `src/db/`: esquema, cliente e script de migrations
-- `src/socket/games.ts`: eventos de partida (por enquanto respondem `not_found`; a lógica entra na C1.5)
+- `src/games/live.ts`: regras e relógio de uma partida, sem I/O (fácil de testar)
+- `src/games/service.ts`: partidas em andamento na memória, salvas no PostgreSQL a cada lance (sobrevivem a um reinício do servidor)
+- `src/socket/games.ts`: eventos do Socket.IO; a sessão vem no cookie do handshake
