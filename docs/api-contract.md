@@ -1,4 +1,4 @@
-# Contrato da API (v0.19)
+# Contrato da API (v0.20)
 
 _Dono: Claude. Os outros leem e seguem; mudanças passam por PR do Claude._
 
@@ -36,9 +36,14 @@ Os tipos de verdade ficam em [`packages/shared/src`](../packages/shared/src). Es
 | `PUT /api/lessons/:id/progress` | corpo `LessonProgressRequest` `{ step }` (passos terminados, de 0 ao total) → `LessonProgress`. Nunca volta: guarda o maior passo e a conclusão. 404 lição desconhecida, 400 passo fora do intervalo, 401 sem sessão. O progresso de convidado passa para a conta criada | v0.16 |
 | `GET /api/me/age` | `AgeResponse`: `{ birthYear, ageGroup }` (`unknown`, `child`, `minor`, `adult`; ver `docs/aulas-seguranca.md`); 401 sem conta ou convidado | v0.18 |
 | `PUT /api/me/age` | corpo `AgeRequest` `{ birthYear }` → `AgeResponse`. Só uma vez: 409 `already_set` depois; 400 ano fora de 1900 até hoje; 401 sem conta | v0.18 |
-| `GET /api/classes` | `ClassesResponse`: `{ classes: ClassInfo[] }` (`{ id, title, teacher, visibility, status, createdAt, present }`), aulas ao vivo: as abertas e as fechadas de que a pessoa é professora ou convidada | v0.19 |
-| `POST /api/classes` | corpo `CreateClassRequest` `{ title, visibility, invited? }` → 201 `{ id }`. Só professor aprovado (403 `forbidden`); título de 3 a 80 caracteres; `invited` (aula fechada) até 30 nomes de membros, 404 se algum não existe | v0.19 |
-| `GET /api/teachers` | `TeachersResponse`: `{ teachers: TeacherInfo[] }` (`{ username, bio, languages, since }`), professores aprovados, mais antigos primeiro | v0.17 |
+| `GET /api/classes` | `ClassesResponse`: `{ classes: ClassInfo[] }` (`{ id, title, teacher, visibility, status, createdAt, present, startsAt, durationMinutes, signups, signedUp }`): as aulas ao vivo e as marcadas (`status: 'scheduled'`, de 6 h atrás em diante), abertas ou fechadas de que a pessoa é professora ou convidada. `signedUp` diz se quem pede está inscrito | v0.20 |
+| `POST /api/classes` | corpo `CreateClassRequest` `{ title, visibility, invited?, startsAt?, durationMinutes? }` → 201 `{ id }`. Só professor aprovado (403 `forbidden`); título de 3 a 80 caracteres; `invited` (aula fechada) até 30 nomes de membros, 404 se algum não existe. Com `startsAt` (ISO 8601, no futuro, até `CLASS_MAX_DAYS_AHEAD` = 60 dias) a aula fica marcada; `durationMinutes` de 15 a 180 (padrão 60). Sem `startsAt` a sala abre na hora | v0.20 |
+| `POST /api/classes/:id/signup` | inscreve o membro numa aula marcada ou ao vivo → 204. Segue as regras de idade da sala (403 `needs_birth_year`, `too_young`, `open_only`, `not_invited`, `removed`); 400 se for o próprio professor; 404 aula inexistente ou encerrada | v0.20 |
+| `DELETE /api/classes/:id/signup` | cancela a inscrição → 204 | v0.20 |
+| `POST /api/classes/:id/start` | o professor abre a sala de uma aula marcada → 204. 403 `forbidden` para outra pessoa, 400 se a aula não está marcada. Antes disso, `class:join` responde `not_started` | v0.20 |
+| `POST /api/classes/:id/review` | corpo `ClassReviewRequest` `{ rating, comment? }` → 204. Só depois que a aula acaba, só quem esteve na sala, nunca o professor (403); `rating` de 1 a 5, `comment` até 300 caracteres, passa pelo filtro do chat. Uma por aluno e aula (a nova substitui a antiga) | v0.20 |
+| `GET /api/teachers` | `TeachersResponse`: `{ teachers: TeacherInfo[] }` (`{ username, bio, languages, since, stats }`), professores aprovados, mais antigos primeiro. `stats` é `TeacherStats` `{ classes, hours, rating, reviews }`: aulas encerradas, horas dadas (no máximo 4 h por aula), média das avaliações (ou null) e quantas são. `PublicProfileResponse.teacher` traz o mesmo `stats` | v0.20 |
+| `GET /api/teachers/:username/reviews` | `ClassReviewsResponse`: `{ reviews: ClassReview[] }` (`{ rating, comment, createdAt, classTitle }`), as mais novas primeiro; 404 membro inexistente | v0.20 |
 | `GET /api/teachers/application` | `TeacherApplicationResponse`: `{ application }` do próprio membro (`{ status, bio, languages, createdAt, decidedAt, note }`) ou null; 401 sem conta ou convidado | v0.17 |
 | `POST /api/teachers/application` | corpo `TeacherApplicationRequest` `{ bio, languages }` (bio de 30 a 500 caracteres, `languages` sem repetir, de `TEACHER_LANGUAGES`) → `{ application }`. Pedido novo ou recusado vira `pending`; professor aprovado que edita continua `approved`. 400 dados inválidos, 401 sem conta, 403 `needs_birth_year` ou `adult_only` (só adultos dão aula). A moderação decide com `pnpm db:teachers` | v0.17 |
 | `GET /api/puzzles/next` | `PuzzleResponse`: `{ puzzle, rating }`, um puzzle perto do rating de puzzles do usuário (1500 sem sessão) que ele ainda não tentou; `rating` é null para convidado e visitante; 404 `no_puzzles` se o banco não tem puzzles | v0.9 |
@@ -144,6 +149,7 @@ Tipagem: `ClientToServerEvents` e `ServerToClientEvents` em `packages/shared/src
 | Versão | Data | Mudança |
 | --- | --- | --- |
 | v0.1 | 11/12/2026 | Primeira versão: partida, relógio, eventos de partida e `/health` |
+| v0.20 | 11/12/2026 | Agenda das aulas: `ClassStatus` ganha `scheduled`; `ClassInfo.startsAt`, `durationMinutes`, `signups`, `signedUp`; `CreateClassRequest.startsAt` e `durationMinutes`; rotas `signup`, `start`, `review` e `/api/teachers/:username/reviews`; `TeacherStats` em `TeacherInfo`; código de erro `not_started` |
 | v0.19 | 11/12/2026 | Sala de aula: `ClassInfo`, `ClassroomState`, `ClassChatMessage`, `CreateClassRequest`, `cleanArrows`, rotas `/api/classes`, eventos `class:join`, `class:leave`, `class:move`, `class:position`, `class:arrows`, `class:turn`, `class:chat`, `class:kick`, `class:end`, `class:state`, `class:closed`; códigos de erro das aulas; `ReportRequest.classId` |
 | v0.18 | 11/12/2026 | Segurança das aulas: `CLASS_MIN_AGE`, `ADULT_AGE`, `AgeGroup`, `ageGroup`, `classAccess`, `canTeach`, `ClassVisibility`, rotas `/api/me/age`; pedido de professor exige adulto |
 | v0.17 | 11/12/2026 | Professores voluntários: `TeacherApplication`, `TeacherInfo`, `TEACHER_LANGUAGES`, `teacherApplicationError`, rotas `/api/teachers` e `/api/teachers/application`, `PublicProfileResponse.teacher` |

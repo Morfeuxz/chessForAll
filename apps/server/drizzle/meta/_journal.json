@@ -78,6 +78,13 @@
       "when": 1797024073338,
       "tag": "0010_classes",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797024574281,
+      "tag": "0011_class_schedule",
+      "breakpoints": true
     }
   ]
 }

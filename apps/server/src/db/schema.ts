@@ -396,8 +396,13 @@ export const classes = pgTable(
     title: text('title').notNull(),
     /** open or closed (ClassVisibility). */
     visibility: text('visibility').notNull(),
-    /** live or ended (ClassStatus). */
+    /** scheduled, live or ended (ClassStatus). */
     status: text('status').notNull().default('live'),
+    /** Planned start of a scheduled class (task C3.7). */
+    startsAt: timestamp('starts_at', { withTimezone: true }),
+    durationMinutes: integer('duration_minutes'),
+    /** When the teacher opened the room; with endedAt it gives the hours taught. */
+    startedAt: timestamp('started_at', { withTimezone: true }),
     /** Members invited to a closed class. */
     invited: text('invited').array().notNull().default([]),
     /** Members removed by the teacher: they cannot come back. */
@@ -428,4 +433,40 @@ export const classEvents = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('class_event_class_idx').on(t.classId, t.createdAt)],
+)
+
+/** Students signed up for a scheduled class. */
+export const classSignups = pgTable(
+  'class_signup',
+  {
+    classId: text('class_id')
+      .notNull()
+      .references(() => classes.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.classId, t.userId] })],
+)
+
+/** A student's review of a class that ended: 1 to 5 stars and a short comment. */
+export const classReviews = pgTable(
+  'class_review',
+  {
+    classId: text('class_id')
+      .notNull()
+      .references(() => classes.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    teacherId: text('teacher_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    rating: integer('rating').notNull(),
+    /** After the chat filter. */
+    comment: text('comment').notNull().default(''),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.classId, t.userId] }), index('class_review_teacher_idx').on(t.teacherId, t.createdAt)],
 )

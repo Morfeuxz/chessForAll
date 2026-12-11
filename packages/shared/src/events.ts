@@ -47,6 +47,7 @@ export type ErrorCode =
   | 'not_invited'
   | 'removed'
   | 'class_ended'
+  | 'not_started'
 
 export interface JoinGamePayload {
   gameId: string

@@ -72,7 +72,7 @@ export function PublicProfilePage() {
           {profile.friendship && <MemberActions profile={profile} />}
         </div>
 
-        {profile.teacher && <TeacherBadge teacher={profile.teacher} />}
+        {profile.teacher && <TeacherBadge username={name} teacher={profile.teacher} />}
 
         <RatingGrid ratings={profile.ratings} puzzle={profile.puzzle} />
 

@@ -8,7 +8,13 @@ export const CLASS_MAX_INVITES = 30
 /** Chat lines kept in the room state for people who join late. */
 export const CLASS_CHAT_HISTORY = 50
 
-export type ClassStatus = 'live' | 'ended'
+export type ClassStatus = 'scheduled' | 'live' | 'ended'
+
+/** Scheduled classes: from 15 minutes to 3 hours, at most 60 days ahead. */
+export const CLASS_MIN_MINUTES = 15
+export const CLASS_MAX_MINUTES = 180
+export const CLASS_MAX_DAYS_AHEAD = 60
+export const CLASS_REVIEW_MAX_LENGTH = 300
 
 /** A class, as the list and the room show it. */
 export interface ClassInfo {
@@ -21,6 +27,13 @@ export interface ClassInfo {
   createdAt: string
   /** People in the room now (live classes). */
   present: number
+  /** Planned start (ISO 8601) of a scheduled class, or null for one opened on the spot. */
+  startsAt: string | null
+  durationMinutes: number | null
+  /** Students signed up. */
+  signups: number
+  /** The signed-in member signed up. */
+  signedUp: boolean
 }
 
 export interface ClassChatMessage {
@@ -53,6 +66,41 @@ export interface CreateClassRequest {
   visibility: ClassVisibility
   /** Usernames invited to a closed class (ignored for open ones). */
   invited?: string[]
+  /** Schedules the class (ISO 8601, in the future) instead of opening it now. */
+  startsAt?: string
+  /** Planned length of a scheduled class. */
+  durationMinutes?: number
+}
+
+/** POST /api/classes/:id/review */
+export interface ClassReviewRequest {
+  /** 1 to 5. */
+  rating: number
+  comment?: string
+}
+
+/** A student's review, as the teacher's profile shows it. */
+export interface ClassReview {
+  rating: number
+  comment: string
+  /** ISO 8601. */
+  createdAt: string
+  classTitle: string
+}
+
+/** GET /api/teachers/:username/reviews */
+export interface ClassReviewsResponse {
+  reviews: ClassReview[]
+}
+
+/** What a teacher has given so far. */
+export interface TeacherStats {
+  classes: number
+  /** Hours taught (ended classes, at most 4 h each), one decimal. */
+  hours: number
+  /** Average of the reviews, one decimal, or null without reviews. */
+  rating: number | null
+  reviews: number
 }
 
 /** GET /api/classes */
