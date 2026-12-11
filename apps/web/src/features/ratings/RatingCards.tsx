@@ -1,4 +1,4 @@
-import { type RatingsResponse, SPEEDS } from '@chessforall/shared'
+import { type PuzzleRatingInfo, type RatingInfo, type RatingsResponse, SPEEDS } from '@chessforall/shared'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -26,7 +26,12 @@ export function RatingCards() {
 
   if (failed) return <p className="text-sm text-text-muted">{t('ratings.failed')}</p>
   if (!data) return null
-  const { ratings, puzzle } = data
+  return <RatingGrid ratings={data.ratings} puzzle={data.puzzle} />
+}
+
+/** One card per speed and one for puzzles; "1500?" where nothing was played yet. */
+export function RatingGrid({ ratings, puzzle }: { ratings: RatingInfo[]; puzzle: PuzzleRatingInfo | null }) {
+  const { t } = useTranslation()
 
   return (
     <section aria-labelledby="ratings-title">

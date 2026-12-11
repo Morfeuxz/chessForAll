@@ -98,3 +98,17 @@ export interface GamesResponse {
   games: GameSummary[]
   next: string | null
 }
+
+/** GET /api/users/:username: public profile of a member (guests have none). */
+export interface PublicProfileResponse {
+  user: {
+    id: string
+    username: string
+    /** ISO 8601. */
+    createdAt: string
+  }
+  ratings: RatingInfo[]
+  puzzle: PuzzleRatingInfo | null
+  /** Finished games (aborted ones left out). */
+  stats: { games: number; wins: number; losses: number; draws: number }
+}

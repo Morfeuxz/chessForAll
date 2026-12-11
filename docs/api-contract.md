@@ -1,4 +1,4 @@
-# Contrato da API (v0.10)
+# Contrato da API (v0.11)
 
 _Dono: Claude. Os outros leem e seguem; mudanças passam por PR do Claude._
 
@@ -22,6 +22,8 @@ Os tipos de verdade ficam em [`packages/shared/src`](../packages/shared/src). Es
 | `POST /api/games` | corpo `CreateGameRequest` `{ timeControl, color }` → 201 `{ id }`; precisa de sessão (convidado serve) | v0.4 |
 | `GET /api/games/:id` | `GameState` ou 404 | v0.4 |
 | `GET /api/games/:id/pgn` | PGN da partida (`application/x-chess-pgn`, para baixar) ou 404 | v0.8 |
+| `GET /api/users/:username` | `PublicProfileResponse`: `{ user: { id, username, createdAt }, ratings, puzzle, stats: { games, wins, losses, draws } }`, perfil público de um membro (nome em qualquer caixa); 404 para nome desconhecido ou convidado; sem e-mail | v0.11 |
+| `GET /api/users/:username/games?before=&limit=` | `GamesResponse` com as partidas terminadas do membro, como `/api/me/games`; 404 como acima | v0.11 |
 | `GET /api/puzzles/next` | `PuzzleResponse`: `{ puzzle, rating }`, um puzzle perto do rating de puzzles do usuário (1500 sem sessão) que ele ainda não tentou; `rating` é null para convidado e visitante; 404 `no_puzzles` se o banco não tem puzzles | v0.9 |
 | `GET /api/puzzles/:id` | `PuzzleResponse` ou 404 | v0.9 |
 | `POST /api/puzzles/:id/attempt` | corpo `PuzzleAttemptRequest` `{ moves }` (lances do solucionador em UCI, até o primeiro errado, no máximo 32) → `PuzzleAttemptResponse` `{ solved, rating, ratingDiff }`; só a primeira tentativa de um membro mexe no rating; convidado tem a tentativa guardada sem rating; visitante sem sessão só recebe o veredito | v0.9 |
@@ -122,6 +124,7 @@ Tipagem: `ClientToServerEvents` e `ServerToClientEvents` em `packages/shared/src
 | Versão | Data | Mudança |
 | --- | --- | --- |
 | v0.1 | 11/12/2026 | Primeira versão: partida, relógio, eventos de partida e `/health` |
+| v0.11 | 11/12/2026 | Perfil público: `PublicProfileResponse`, `GET /api/users/:username`, `GET /api/users/:username/games` |
 | v0.10 | 11/12/2026 | Chat da partida: `ChatMessage`, `ChatSendPayload`, `censorChat`, `cleanChatText`, `BLOCKED_WORDS`, eventos `chat:send`, `chat:history` e `chat:message`; erro `rate_limited` no chat |
 | v0.9 | 11/12/2026 | Puzzles: `Puzzle`, `PuzzleResponse`, `PuzzleAttemptRequest`, `PuzzleAttemptResponse`, `PuzzleRatingInfo`, `puzzleVerdict`, `GET /api/puzzles/next`, `GET /api/puzzles/:id`, `POST /api/puzzles/:id/attempt`; `RatingsResponse.puzzle` |
 | v0.8 | 11/12/2026 | Histórico e PGN: `GameSummary`, `GamesResponse`, `GET /api/me/games`, `GET /api/games/:id/pgn` |

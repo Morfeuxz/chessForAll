@@ -72,9 +72,16 @@ export function ProfilePage() {
           </div>
         )}
 
-        <Button to="/partidas" variant="secondary" className="mt-6">
-          {t('games.title')}
-        </Button>
+        <div className="mt-6 flex flex-wrap gap-2">
+          <Button to="/partidas" variant="secondary">
+            {t('games.title')}
+          </Button>
+          {user.username && (
+            <Button to={`/@/${user.username}`} variant="ghost">
+              {t('publicProfile.viewPublic')}
+            </Button>
+          )}
+        </div>
 
         <p className="mt-6 text-sm text-text-muted">{t('profile.comingSoon')}</p>
 
