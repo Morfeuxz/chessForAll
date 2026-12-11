@@ -1,6 +1,7 @@
 import { type ChangeEvent, type FormEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
+import { signUpSchema } from '@chessforall/shared'
 import { Button, TextField } from '../components/ui'
 import { AuthCard, FormError } from '../features/auth/AuthCard'
 import { authClient } from '../features/auth/client'
@@ -24,19 +25,15 @@ export function SignUpPage() {
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
-    if (form.password !== form.confirmPassword) {
-      setErrorKey('auth.errors.PASSWORD_MISMATCH')
+    const parsed = signUpSchema.safeParse({ ...form, name: form.username.trim(), email: form.email.trim() })
+    if (!parsed.success) {
+      setErrorKey(parsed.error.issues[0]?.message ?? 'auth.errors.generic')
       return
     }
     setBusy(true)
     setErrorKey(null)
-    const username = form.username.trim()
-    const { error } = await authClient.signUp.email({
-      email: form.email.trim(),
-      password: form.password,
-      name: username,
-      username,
-    })
+    const { username, email, password, name } = parsed.data
+    const { error } = await authClient.signUp.email({ email, password, name, username })
     setBusy(false)
     if (error) setErrorKey(authErrorKey(error))
     else void navigate('/perfil')

@@ -16,6 +16,8 @@ pnpm install
 pnpm dev        # frontend em http://localhost:5173 e servidor em http://127.0.0.1:3000
 ```
 
+Para contas e partidas online, suba o banco antes (veja "Rodando localmente" no [README](README.md)).
+
 Antes de abrir um PR, rode o mesmo que o CI: `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build`.
 
 ## Fluxo de contribuição

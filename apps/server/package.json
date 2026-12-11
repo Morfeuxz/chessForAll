@@ -4,13 +4,13 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "node --watch src/index.ts",
+    "dev": "node --env-file-if-exists=../../.env --watch src/index.ts",
     "start": "node src/index.ts",
     "lint": "oxlint",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "node src/db/migrate.ts",
+    "db:migrate": "node --env-file-if-exists=../../.env src/db/migrate.ts",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {

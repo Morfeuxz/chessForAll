@@ -151,7 +151,6 @@
       "PASSWORD_TOO_SHORT": "The password needs at least 8 characters.",
       "PASSWORD_TOO_LONG": "The password can have at most 128 characters.",
       "INVALID_EMAIL": "This e-mail does not look valid.",
-      "PASSWORD_MISMATCH": "The passwords do not match.",
       "TOO_MANY_REQUESTS": "Too many attempts. Wait a bit and try again."
     }
   },
@@ -162,5 +161,30 @@
     "comingSoon": "Game history and rating are coming soon.",
     "open": "Open {{name}}'s profile",
     "signedOut": "Sign in to see your profile."
+  },
+  "validation": {
+    "username": {
+      "tooShort": "The username needs at least 3 characters.",
+      "tooLong": "The username can have at most 20 characters.",
+      "invalidCharacters": "Use only letters without accents, numbers, _ and . in the username.",
+      "invalidBoundary": "The username cannot start or end with . or _."
+    },
+    "email": {
+      "tooLong": "The e-mail can have at most 254 characters.",
+      "invalid": "This e-mail does not look valid."
+    },
+    "password": {
+      "tooShort": "The password needs at least 8 characters.",
+      "tooLong": "The password can have at most 128 characters.",
+      "mismatch": "The passwords do not match."
+    },
+    "name": {
+      "required": "Enter a name.",
+      "tooLong": "The name can have at most 50 characters."
+    },
+    "login": {
+      "required": "Enter your e-mail or username.",
+      "invalid": "Enter a valid e-mail or username."
+    }
   }
 }
