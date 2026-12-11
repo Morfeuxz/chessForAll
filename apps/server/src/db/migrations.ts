@@ -6,13 +6,27 @@ import postgres from 'postgres'
 /** apps/server/drizzle as a file path (fileURLToPath also works on Windows, unlike URL.pathname). */
 export const MIGRATIONS_FOLDER = fileURLToPath(new URL('../../drizzle', import.meta.url))
 
+/** Longest a single attempt may take before it counts as failed. */
+const ATTEMPT_TIMEOUT_MS = 20_000
+
 /** Applies the pending SQL migrations. Throws when the database cannot be reached. */
 export async function runMigrations(databaseUrl: string): Promise<void> {
-  const client = postgres(databaseUrl, { max: 1, onnotice: () => {} })
+  // connect_timeout (seconds) keeps a port that accepts but never answers from hanging startup.
+  const client = postgres(databaseUrl, { max: 1, onnotice: () => {}, connect_timeout: 5 })
+  let timer: NodeJS.Timeout | undefined
   try {
-    await migrate(drizzle(client), { migrationsFolder: MIGRATIONS_FOLDER })
+    await Promise.race([
+      migrate(drizzle(client), { migrationsFolder: MIGRATIONS_FOLDER }),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error(`no answer from the database after ${ATTEMPT_TIMEOUT_MS / 1000} s`)),
+          ATTEMPT_TIMEOUT_MS,
+        )
+      }),
+    ])
   } finally {
-    await client.end()
+    clearTimeout(timer)
+    await client.end({ timeout: 1 }).catch(() => {})
   }
 }
 
@@ -33,22 +47,22 @@ export function databaseErrorMessage(error: unknown): string {
 /** The database is not up yet (still starting, or the container is booting). */
 export function isNotReady(error: unknown): boolean {
   const message = databaseErrorMessage(error)
-  return /ECONNREFUSED|ECONNRESET|starting up|57P03/.test(message)
+  return /ECONNREFUSED|ECONNRESET|CONNECT_TIMEOUT|no answer from the database|starting up|57P03/.test(message)
 }
 
 /** Runs the migrations, waiting up to `waitMs` for a database that is still starting. */
 export async function runMigrationsWhenReady(
   databaseUrl: string,
-  { waitMs = 30_000, onWait }: { waitMs?: number; onWait?: (reason: string) => void } = {},
+  { waitMs = 30_000, onWait }: { waitMs?: number; onWait?: (reason: string, attempt: number) => void } = {},
 ): Promise<void> {
   const deadline = Date.now() + waitMs
-  for (;;) {
+  for (let attempt = 1; ; attempt++) {
     try {
       await runMigrations(databaseUrl)
       return
     } catch (error) {
       if (!isNotReady(error) || Date.now() >= deadline) throw error
-      onWait?.(databaseErrorMessage(error))
+      onWait?.(databaseErrorMessage(error), attempt)
       await new Promise((resolve) => setTimeout(resolve, 2000))
     }
   }
