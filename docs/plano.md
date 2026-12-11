@@ -38,7 +38,7 @@ O MVP é jogar online contra pessoas e contra o computador, com análise grátis
 
 ## Arquitetura e stack
 
-A recomendação é TypeScript de ponta a ponta, num monorepo: front em React, back em Node.js com WebSocket, PostgreSQL e Redis. Uma linguagem só facilita o trabalho de três IAs diferentes e de quem for contribuir depois.
+A recomendação é TypeScript de ponta a ponta, num monorepo: front em React, back em Node.js com WebSocket, PostgreSQL e Redis. Uma linguagem só facilita o trabalho de várias IAs diferentes e de quem for contribuir depois.
 
 ```
 Navegador (React + Vite)                    Servidor (Node.js)
@@ -118,25 +118,27 @@ O MVP fica no ar em cerca de 2 a 3 meses; aulas ao vivo chegam na Fase 3, depois
 | 3 | Aprender | Professores ao vivo, lições, explorador de aberturas | Código de conduta e segurança de menores prontos |
 | 4 | Escala | Torneios, antitrapaça, PWA | – |
 
-As durações são estimativas para uma pessoa trabalhando meio período com as três IAs, e os portões são sugestões: ajuste à sua disponibilidade.
+As durações são estimativas para uma pessoa trabalhando meio período com as IAs, e os portões são sugestões: ajuste à sua disponibilidade.
 
 ## Divisão de tarefas entre as IAs
 
 Cada IA recebe tarefas pequenas e fechadas, sempre a partir de um contrato escrito (tipos em `packages/shared` e a lista de eventos do WebSocket). Você revisa e faz o merge; nenhuma IA mexe na área da outra sem passar por você. O fluxo de trabalho da equipe está em [guia-time-de-ias.md](guia-time-de-ias.md).
 
-| Área | Kimi (front) | Claude Pro (back principal) | ChatGPT Free (back e tarefas simples) |
-| --- | --- | --- | --- |
-| Fundação | Layout, tema, design system, i18n | Monorepo, contratos de API e WebSocket, esquema do banco | Docker Compose, scripts, `.env.example`, README |
-| Jogar contra o computador | Tela do jogo, tabuleiro, Web Worker do Stockfish, níveis | Revisão do código do Worker | Testes das regras com chess.js |
-| Contas | Telas de login, cadastro e perfil | Autenticação, sessões, OAuth, segurança | Validação de formulários, e-mails de confirmação |
-| Partida online | Lobby, relógio na tela, reconexão visual | Pareamento, relógio no servidor, servidor como autoridade, reconexão | Testes de carga simples, logs |
-| Rating | Gráfico de rating no perfil | Glicko-2 e atualização após a partida | Testes com casos conhecidos |
-| Análise | Barra de vantagem, lista de lances com marcações, setas | Salvar e buscar análises, API de PGN | Classificação de erros por perda de centipeões |
-| Puzzles | Tela de puzzle e feedback | Rating de puzzles, seleção por tema | Script de importação do CSV do Lichess |
-| Professores | Sala de aula, tabuleiro compartilhado, agenda | Salas, permissões, integração LiveKit, moderação | Notificações, textos do código de conduta |
-| Qualidade | Testes Playwright das telas | Revisão de segurança e de PRs | CI no GitHub Actions, lint, documentação |
+> Atualização de 11/12/2026: o Kimi saiu do time por enquanto. O Claude assumiu o frontend além do backend, e a lista de tarefas detalhada fica em [tarefas.md](tarefas.md).
 
-Por que essa divisão: Claude Pro fica com o que é difícil de acertar e caro de errar (tempo real, autenticação, consistência de dados). ChatGPT Free, com limite de uso menor, fica com tarefas curtas e bem definidas. Kimi trabalha só no front, consumindo os contratos já definidos.
+| Área | Claude Pro (front, back e arquitetura) | ChatGPT Free (back e tarefas simples) |
+| --- | --- | --- |
+| Fundação | Monorepo, layout, tema, i18n, contratos de API e WebSocket, servidor, CI | Docker Compose, `.env.example`, CONTRIBUTING, modelo de PR |
+| Jogar contra o computador | Tela do jogo, tabuleiro, Web Worker do Stockfish, níveis | Testes das regras com chess.js |
+| Contas | Autenticação, sessões, OAuth, telas de login e perfil | Validação de formulários e testes |
+| Partida online | Pareamento, relógio no servidor, servidor como autoridade, reconexão, lobby | Testes de carga simples, logs |
+| Rating | Glicko-2, atualização após a partida, gráfico no perfil | Testes com casos conhecidos |
+| Análise | Barra de vantagem, lista de lances, setas, API de PGN | Classificação de erros por perda de centipeões |
+| Puzzles | Tela de puzzle, rating de puzzles, seleção por tema | Script de importação do CSV do Lichess |
+| Professores | Sala de aula, salas, permissões, LiveKit, moderação | Notificações, textos do código de conduta |
+| Qualidade | Revisão de segurança e de PRs, testes Playwright | Testes unitários, documentação, traduções |
+
+Por que essa divisão: o Claude fica com o que é difícil de acertar e caro de errar (tempo real, autenticação, consistência de dados) e, sem o Kimi, também com as telas, para manter front e back coerentes. O ChatGPT Free fica com tarefas curtas e bem definidas, sempre em cima de código ou contrato que já existe.
 
 ## Riscos e próximos passos
 
@@ -145,7 +147,7 @@ O maior risco é o escopo: um site completo como os grandes levou anos e muitas 
 | Risco | Como reduzir |
 | --- | --- |
 | Escopo grande demais | Só começar a Fase 2 com o MVP publicado e usado por alguém |
-| Código inconsistente entre três IAs | Contratos em `packages/shared`, lint e testes no CI, você revisa todo merge |
+| Código inconsistente entre IAs | Contratos em `packages/shared`, lint e testes no CI, você revisa todo merge |
 | Trapaça com motor | Servidor como autoridade desde o início; antitrapaça de verdade na Fase 4 |
 | Segurança de menores nas aulas | Código de conduta, salas abertas ou gravadas, denúncia, antes de lançar professores |
 | Custo crescer com usuários | Análise no navegador, doações, servidor único bem dimensionado |
@@ -155,6 +157,5 @@ Próximos passos:
 
 - [x] Escolher o nome do projeto (chessForAll); falta checar o domínio
 - [x] Criar o repositório no GitHub
-- [ ] Escrever o contrato inicial: tipos compartilhados e eventos do WebSocket
-- [ ] Montar o esqueleto do monorepo e o Docker Compose
-- [ ] Primeira tarefa da Kimi: tabuleiro jogando contra o Stockfish no navegador
+- [x] Fundação do frontend em `apps/web`
+- [ ] Seguir a lista de tarefas em [tarefas.md](tarefas.md): monorepo, contrato inicial, servidor, CI, tabuleiro na tela
