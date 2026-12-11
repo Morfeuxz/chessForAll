@@ -1,5 +1,12 @@
 import cors from '@fastify/cors'
-import type { ClientToServerEvents, HealthResponse, MeResponse, ServerToClientEvents } from '@chessforall/shared'
+import type {
+  ClientToServerEvents,
+  ConfigResponse,
+  HealthResponse,
+  MeResponse,
+  OAuthProvider,
+  ServerToClientEvents,
+} from '@chessforall/shared'
 import Fastify, { type FastifyInstance, type FastifyRequest } from 'fastify'
 import { Server } from 'socket.io'
 import pkg from '../package.json' with { type: 'json' }
@@ -37,6 +44,11 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<App>
   }))
 
   const auth = deps.db ? createAuth(config, deps.db) : null
+
+  http.get('/api/config', async (): Promise<ConfigResponse> => {
+    const providers = (['github', 'google'] as const).filter((p): p is OAuthProvider => config.oauth[p] !== null)
+    return { accounts: { enabled: auth !== null, providers: auth ? providers : [] } }
+  })
   if (auth) {
     registerAuthRoutes(http, auth)
   } else {

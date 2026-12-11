@@ -39,6 +39,12 @@ async function me(cookie?: string): Promise<MeResponse> {
 }
 
 describe('accounts', () => {
+  it('are announced in /api/config', async () => {
+    const response = await app.http.inject({ method: 'GET', url: '/api/config' })
+    expect(response.json()).toEqual({ accounts: { enabled: true, providers: [] } })
+  })
+
+
   it('signs up with e-mail, password and username', async () => {
     const response = await post('/api/auth/sign-up/email', {
       email: 'ana@example.com',
@@ -121,6 +127,9 @@ describe('without a database', () => {
     const bare = await buildApp(config)
     expect(bare.auth).toBeNull()
     expect((await bare.http.inject({ method: 'GET', url: '/api/me' })).statusCode).toBe(404)
+    expect((await bare.http.inject({ method: 'GET', url: '/api/config' })).json()).toEqual({
+      accounts: { enabled: false, providers: [] },
+    })
     expect((await bare.http.inject({ method: 'GET', url: '/health' })).statusCode).toBe(200)
     await bare.http.close()
   })

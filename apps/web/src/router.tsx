@@ -4,6 +4,9 @@ import { ComingSoonPage } from './pages/ComingSoonPage'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PlayPage } from './pages/PlayPage'
+import { ProfilePage } from './pages/ProfilePage'
+import { SignInPage } from './pages/SignInPage'
+import { SignUpPage } from './pages/SignUpPage'
 
 // Rotas do site. Todas usam o Layout (cabeçalho + rodapé).
 export const router = createBrowserRouter([
@@ -15,6 +18,9 @@ export const router = createBrowserRouter([
       { path: 'analisar', element: <ComingSoonPage titleKey="pages.analyze.title" /> },
       { path: 'aprender', element: <ComingSoonPage titleKey="pages.learn.title" /> },
       { path: 'puzzles', element: <ComingSoonPage titleKey="pages.puzzles.title" /> },
+      { path: 'entrar', element: <SignInPage /> },
+      { path: 'cadastro', element: <SignUpPage /> },
+      { path: 'perfil', element: <ProfilePage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
