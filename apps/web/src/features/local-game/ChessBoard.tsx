@@ -32,6 +32,8 @@ type Props = {
   arrows?: { startSquare: string; endSquare: string; color: string }[]
   /** Squares to point out (e.g. the piece to move in a puzzle hint). */
   highlights?: readonly string[]
+  /** Called with the arrows the user draws (right click and drag), e.g. a teacher in a class. */
+  onArrowsChange?: (arrows: [string, string][]) => void
 }
 
 const PROMOTION_PIECES: PromotionPiece[] = ['q', 'r', 'b', 'n']
@@ -50,7 +52,7 @@ const checkStyle: CSSProperties = {
 }
 
 /** Board for local games: drag and drop or click-to-move, with a promotion picker. */
-export function ChessBoard({ game, orientation, playerSide = null, disabled = false, arrows, highlights }: Props) {
+export function ChessBoard({ game, orientation, playerSide = null, disabled = false, arrows, highlights, onArrowsChange }: Props) {
   const { t } = useTranslation()
   const [selected, setSelected] = useState<Square | null>(null)
   const [pendingPromotion, setPendingPromotion] = useState<{ from: Square; to: Square } | null>(null)
@@ -116,6 +118,9 @@ export function ChessBoard({ game, orientation, playerSide = null, disabled = fa
           boardStyle: { borderRadius: '0.5rem', overflow: 'hidden' },
           allowDrawingArrows: true,
           ...(arrows ? { arrows } : {}),
+          ...(onArrowsChange
+            ? { onArrowsChange: ({ arrows: drawn }) => onArrowsChange(drawn.map((a) => [a.startSquare, a.endSquare] as [string, string])) }
+            : {}),
         }}
       />
 

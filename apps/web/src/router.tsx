@@ -4,6 +4,8 @@ import { OpeningsPage } from './pages/OpeningsPage'
 import { LearnPage } from './pages/LearnPage'
 import { LessonPage } from './pages/LessonPage'
 import { TeachersPage } from './pages/TeachersPage'
+import { ClassesPage } from './pages/ClassesPage'
+import { ClassroomPage } from './pages/ClassroomPage'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { AnalysisPage } from './pages/AnalysisPage'
@@ -31,6 +33,8 @@ export const router = createBrowserRouter([
       { path: 'aprender', element: <LearnPage /> },
       { path: 'aprender/:id', element: <LessonPage /> },
       { path: 'professores', element: <TeachersPage /> },
+      { path: 'aulas', element: <ClassesPage /> },
+      { path: 'aulas/:id', element: <ClassroomPage /> },
       { path: 'aberturas', element: <OpeningsPage /> },
       { path: 'puzzles', element: <PuzzlePage /> },
       { path: 'puzzles/:id', element: <PuzzlePage /> },

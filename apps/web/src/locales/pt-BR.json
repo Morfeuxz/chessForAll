@@ -484,7 +484,7 @@
     "finishedText": "Você terminou \"{{title}}\".",
     "nextLesson": "Próxima: {{title}}",
     "teachers": "Professores voluntários",
-    "teachersText": "Conheça quem vai dar aulas ao vivo, ou candidate-se."
+    "teachersText": "Aulas ao vivo com professores voluntários."
   },
   "teachers": {
     "title": "Professores voluntários",
@@ -524,7 +524,8 @@
     "send": "Enviar",
     "cancel": "Cancelar",
     "badge": "Professor voluntário",
-    "since": "desde {{date}}"
+    "since": "desde {{date}}",
+    "seeClasses": "Ver aulas ao vivo"
   },
   "age": {
     "title": "Ano de nascimento",
@@ -545,5 +546,77 @@
       "already_set": "O ano já foi salvo. Para corrigir, fale com a moderação.",
       "failed": "Não deu para salvar agora. Tente de novo."
     }
+  },
+  "classes": {
+    "title": "Aulas ao vivo",
+    "intro": "Aulas de graça com professores voluntários: o professor move as peças, desenha setas e conversa com a turma pelo chat.",
+    "unavailable": "Não deu para carregar as aulas agora.",
+    "none": "Nenhuma aula acontecendo agora.",
+    "by_one": "com {{teacher}} · {{count}} pessoa na sala",
+    "by_other": "com {{teacher}} · {{count}} pessoas na sala",
+    "by_zero": "com {{teacher}} · sala vazia",
+    "visibility": {
+      "open": "Aberta",
+      "closed": "Fechada"
+    },
+    "visibilityHelp": {
+      "open": "qualquer membro com idade informada assiste; tudo fica registrado. Única opção com menores de idade.",
+      "closed": "só alunos convidados, todos adultos."
+    },
+    "rules": "Regras: menores de 13 anos não entram em aulas ao vivo; de 13 a 17, só em aulas abertas.",
+    "teachersLink": "Ver professores",
+    "create": "Abrir uma aula",
+    "titleLabel": "Título da aula",
+    "titlePlaceholder": "Ex.: Finais de torre para iniciantes",
+    "invitedLabel": "Convidados",
+    "invitedPlaceholder": "Nomes de usuário separados por vírgula",
+    "start": "Começar a aula",
+    "problem": {
+      "bad_request": "Confira o título (3 a 80 caracteres).",
+      "not_found": "Algum convidado não existe. Confira os nomes.",
+      "forbidden": "Só professores aprovados abrem aulas.",
+      "failed": "Não deu para abrir a aula agora."
+    },
+    "cannotEnter": "Não dá para entrar nesta aula",
+    "refused": {
+      "unauthorized": "As aulas são para quem tem conta. Entre ou crie uma conta.",
+      "needs_birth_year": "Antes, informe seu ano de nascimento no perfil.",
+      "too_young": "Aulas ao vivo são a partir dos 13 anos. As lições e os puzzles estão abertos para você.",
+      "open_only": "Menores de 18 anos só entram em aulas abertas.",
+      "not_invited": "Esta aula é só para convidados.",
+      "removed": "O professor tirou você desta aula.",
+      "forbidden": "Você não pode entrar nesta aula.",
+      "not_found": "A aula não existe ou já acabou.",
+      "ended": "A aula acabou. Obrigado por participar!",
+      "other": "Tente de novo mais tarde."
+    },
+    "goProfile": "Ir para o perfil",
+    "backToList": "Ver aulas",
+    "youLead": "Você conduz: mova as peças e desenhe setas com o botão direito.",
+    "yourTurn": "O professor passou a vez para você: faça um lance.",
+    "watching": "Assistindo à aula.",
+    "teacherIs": "professor: {{teacher}}",
+    "recorded": "Aula aberta: o tabuleiro e o chat ficam registrados para a segurança de todos.",
+    "present": "Na sala",
+    "presentCount_one": "{{count}} na sala",
+    "presentCount_other": "{{count}} na sala",
+    "teacher": "professor",
+    "hasTurn": "com a vez",
+    "giveTurn": "Dar a vez",
+    "takeTurn": "Tirar a vez",
+    "remove": "Remover",
+    "report": "Denunciar",
+    "tools": "Ferramentas do professor",
+    "toolsHelp": "Mova as peças pelos dois lados, monte uma posição por FEN e desenhe setas com o botão direito.",
+    "fenLabel": "Posição em FEN",
+    "setPosition": "Montar",
+    "invalidFen": "FEN inválida.",
+    "startPosition": "Posição inicial",
+    "clearArrows": "Apagar setas",
+    "end": "Encerrar aula",
+    "chat": "Chat da aula",
+    "chatEmpty": "Ninguém escreveu ainda.",
+    "chatLabel": "Mensagem",
+    "chatPlaceholder": "Escreva para a turma"
   }
 }

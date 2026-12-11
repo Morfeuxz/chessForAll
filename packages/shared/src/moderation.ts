@@ -12,6 +12,8 @@ export interface ReportRequest {
   reason: ReportReason
   /** The game it is about, when there is one. */
   gameId?: string
+  /** The class it is about, when there is one (the member must have been in it). */
+  classId?: string
   details?: string
 }
 

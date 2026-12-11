@@ -484,7 +484,7 @@
     "finishedText": "You finished \"{{title}}\".",
     "nextLesson": "Next: {{title}}",
     "teachers": "Volunteer teachers",
-    "teachersText": "Meet who will give live classes, or apply."
+    "teachersText": "Live classes with volunteer teachers."
   },
   "teachers": {
     "title": "Volunteer teachers",
@@ -524,7 +524,8 @@
     "send": "Send",
     "cancel": "Cancel",
     "badge": "Volunteer teacher",
-    "since": "since {{date}}"
+    "since": "since {{date}}",
+    "seeClasses": "See live classes"
   },
   "age": {
     "title": "Birth year",
@@ -545,5 +546,77 @@
       "already_set": "The year is already saved. To fix it, contact the moderators.",
       "failed": "Could not save it now. Try again."
     }
+  },
+  "classes": {
+    "title": "Live classes",
+    "intro": "Free classes with volunteer teachers: the teacher moves the pieces, draws arrows and talks with the group in the chat.",
+    "unavailable": "Could not load the classes right now.",
+    "none": "No classes happening now.",
+    "by_one": "with {{teacher}} · {{count}} person in the room",
+    "by_other": "with {{teacher}} · {{count}} people in the room",
+    "by_zero": "with {{teacher}} · empty room",
+    "visibility": {
+      "open": "Open",
+      "closed": "Closed"
+    },
+    "visibilityHelp": {
+      "open": "any member with an age set can watch; everything is recorded. The only option with minors.",
+      "closed": "invited students only, all adults."
+    },
+    "rules": "Rules: under 13 cannot join live classes; 13 to 17 only open classes.",
+    "teachersLink": "See teachers",
+    "create": "Open a class",
+    "titleLabel": "Class title",
+    "titlePlaceholder": "E.g. Rook endings for beginners",
+    "invitedLabel": "Invited",
+    "invitedPlaceholder": "Usernames separated by commas",
+    "start": "Start the class",
+    "problem": {
+      "bad_request": "Check the title (3 to 80 characters).",
+      "not_found": "Some invited member does not exist. Check the names.",
+      "forbidden": "Only approved teachers open classes.",
+      "failed": "Could not open the class right now."
+    },
+    "cannotEnter": "You cannot join this class",
+    "refused": {
+      "unauthorized": "Classes are for members. Sign in or create an account.",
+      "needs_birth_year": "First, set your birth year on your profile.",
+      "too_young": "Live classes start at age 13. Lessons and puzzles are open to you.",
+      "open_only": "Under 18 can only join open classes.",
+      "not_invited": "This class is for invited students only.",
+      "removed": "The teacher removed you from this class.",
+      "forbidden": "You cannot join this class.",
+      "not_found": "The class does not exist or is over.",
+      "ended": "The class is over. Thanks for joining!",
+      "other": "Try again later."
+    },
+    "goProfile": "Go to profile",
+    "backToList": "See classes",
+    "youLead": "You lead: move the pieces and draw arrows with the right button.",
+    "yourTurn": "The teacher gave you the turn: make a move.",
+    "watching": "Watching the class.",
+    "teacherIs": "teacher: {{teacher}}",
+    "recorded": "Open class: the board and the chat are recorded for everyone's safety.",
+    "present": "In the room",
+    "presentCount_one": "{{count}} in the room",
+    "presentCount_other": "{{count}} in the room",
+    "teacher": "teacher",
+    "hasTurn": "has the turn",
+    "giveTurn": "Give turn",
+    "takeTurn": "Take turn back",
+    "remove": "Remove",
+    "report": "Report",
+    "tools": "Teacher tools",
+    "toolsHelp": "Move pieces of both sides, set up a position by FEN and draw arrows with the right button.",
+    "fenLabel": "Position in FEN",
+    "setPosition": "Set up",
+    "invalidFen": "Invalid FEN.",
+    "startPosition": "Starting position",
+    "clearArrows": "Clear arrows",
+    "end": "End class",
+    "chat": "Class chat",
+    "chatEmpty": "Nobody wrote yet.",
+    "chatLabel": "Message",
+    "chatPlaceholder": "Write to the group"
   }
 }

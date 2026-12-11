@@ -6,11 +6,13 @@ import { Button } from '../../components/ui'
 type Props = {
   username: string
   gameId?: string
+  /** The class it is about (in a class room). */
+  classId?: string
   onClose: () => void
 }
 
 /** Form to report a player to the moderators, in a modal dialog. */
-export function ReportDialog({ username, gameId, onClose }: Props) {
+export function ReportDialog({ username, gameId, classId, onClose }: Props) {
   const { t } = useTranslation()
   const dialog = useRef<HTMLDialogElement>(null)
   const [reason, setReason] = useState<ReportReason>(gameId ? 'cheating' : 'abuse')
@@ -24,7 +26,7 @@ export function ReportDialog({ username, gameId, onClose }: Props) {
   async function submit(event: FormEvent) {
     event.preventDefault()
     setState('sending')
-    const body: ReportRequest = { username, reason, details, ...(gameId ? { gameId } : {}) }
+    const body: ReportRequest = { username, reason, details, ...(gameId ? { gameId } : {}), ...(classId ? { classId } : {}) }
     const response = await fetch('/api/reports', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
