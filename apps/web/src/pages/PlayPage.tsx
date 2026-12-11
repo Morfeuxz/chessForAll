@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router'
 import { Button, Card, Container } from '../components/ui'
 import { BOT_LEVELS, type BotLevel } from '../features/engine/levels'
 import { useBot } from '../features/engine/useBot'
@@ -17,6 +18,7 @@ const otherSide = (side: Side): Side => (side === 'white' ? 'black' : 'white')
 /** Jogar: contra o computador (Stockfish no navegador) ou partida local no mesmo aparelho. */
 export function PlayPage() {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const game = useLocalGame()
   const [mode, setMode] = useState<Mode>('computer')
   const [level, setLevel] = useState<BotLevel>(2)
@@ -145,6 +147,20 @@ export function PlayPage() {
             )}
 
             <MoveList sans={game.history.map((m) => m.san)} />
+
+            {game.outcome && game.history.length > 0 && (
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() =>
+                  void navigate('/analisar', {
+                    state: { analysis: { initialFen: game.history[0]!.before, moves: game.history.map((m) => m.lan) } },
+                  })
+                }
+              >
+                {t('analysis.analyzeGame')}
+              </Button>
+            )}
 
             <div className="grid grid-cols-3 gap-2">
               <Button variant="secondary" size="sm" onClick={undo} disabled={!canUndo}>

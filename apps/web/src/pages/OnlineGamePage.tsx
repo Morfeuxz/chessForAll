@@ -135,9 +135,14 @@ export function OnlineGamePage() {
             </Button>
           </div>
           {game.over && (
-            <Button to="/jogar" size="sm">
-              {t('online.newGame')}
-            </Button>
+            <div className="grid grid-cols-2 gap-2">
+              <Button to={`/analisar/${state.id}`} size="sm" variant="secondary">
+                {t('analysis.analyzeGame')}
+              </Button>
+              <Button to="/jogar" size="sm">
+                {t('online.newGame')}
+              </Button>
+            </div>
           )}
         </Card>
       </div>

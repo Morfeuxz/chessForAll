@@ -3,6 +3,7 @@ import { Layout } from './components/layout/Layout'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { AnalysisPage } from './pages/AnalysisPage'
 import { OnlineGamePage } from './pages/OnlineGamePage'
 import { PlayPage } from './pages/PlayPage'
 import { ProfilePage } from './pages/ProfilePage'
@@ -17,7 +18,8 @@ export const router = createBrowserRouter([
       { index: true, element: <HomePage /> },
       { path: 'jogar', element: <PlayPage /> },
       { path: 'jogar/:id', element: <OnlineGamePage /> },
-      { path: 'analisar', element: <ComingSoonPage titleKey="pages.analyze.title" /> },
+      { path: 'analisar', element: <AnalysisPage /> },
+      { path: 'analisar/:id', element: <AnalysisPage /> },
       { path: 'aprender', element: <ComingSoonPage titleKey="pages.learn.title" /> },
       { path: 'puzzles', element: <ComingSoonPage titleKey="pages.puzzles.title" /> },
       { path: 'entrar', element: <SignInPage /> },

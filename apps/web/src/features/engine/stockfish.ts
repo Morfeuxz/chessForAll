@@ -1,7 +1,22 @@
 import { limitsFor, type BotLevel } from './levels'
-import { parseBestMoveLine } from './uci'
+import type { Evaluation } from '../analysis/types'
+import { type InfoLine, parseBestMoveLine, parseInfoLine } from './uci'
 
 const ENGINE_URL = '/engine/stockfish-19-lite-single.js'
+
+export interface PositionAnalysis {
+  /** From White's point of view. */
+  evaluation: Evaluation
+  bestMove: string | null
+  /** Principal variation in UCI, starting with the best move. */
+  pv: string[]
+  depth: number
+}
+
+export interface AnalysisLimits {
+  depth: number
+  movetimeMs: number
+}
 
 /**
  * Stockfish running in a Web Worker, spoken to over UCI.
@@ -25,6 +40,16 @@ export class StockfishEngine {
   /** Best move for the position, in UCI notation; null when there is none or the search was cancelled. */
   bestMove(fen: string, level: BotLevel): Promise<string | null> {
     const run = this.queue.then(() => this.search(fen, level))
+    this.queue = run.catch(() => undefined)
+    return run
+  }
+
+  /**
+   * Full-strength evaluation of a position. Null when cancelled. Positions with
+   * no legal move must be handled by the caller (the engine has nothing to say).
+   */
+  analyze(fen: string, limits: AnalysisLimits): Promise<PositionAnalysis | null> {
+    const run = this.queue.then(() => this.evaluate(fen, limits))
     this.queue = run.catch(() => undefined)
     return run
   }
@@ -55,6 +80,30 @@ export class StockfishEngine {
     this.current = null
     const move = parseBestMoveLine(line)
     return token.cancelled || move === '(none)' ? null : move
+  }
+
+  private async evaluate(fen: string, limits: AnalysisLimits): Promise<PositionAnalysis | null> {
+    const token = { cancelled: false }
+    this.current = token
+    this.worker.postMessage('setoption name Skill Level value 20')
+    await this.command('isready', (line) => line === 'readyok')
+    this.worker.postMessage(`position fen ${fen}`)
+    let last: InfoLine | null = null
+    const onInfo = (line: string) => {
+      const info = parseInfoLine(line.trim())
+      if (info && (!last || info.depth >= last.depth)) last = info
+    }
+    this.listeners.add(onInfo)
+    const line = await this.command(`go depth ${limits.depth} movetime ${limits.movetimeMs}`, (l) => parseBestMoveLine(l) !== null)
+    this.listeners.delete(onInfo)
+    this.current = null
+    const info = last as InfoLine | null
+    if (token.cancelled || !info) return null
+    const best = parseBestMoveLine(line)
+    // UCI scores are from the side to move; turn them to White's point of view.
+    const sign = fen.split(' ')[1] === 'b' ? -1 : 1
+    const evaluation: Evaluation = 'cp' in info.score ? { cp: sign * info.score.cp } : { mate: sign * info.score.mate }
+    return { evaluation, bestMove: best === '(none)' ? null : best, pv: info.pv, depth: info.depth }
   }
 
   /** Sends a command and resolves with the first output line that matches. */

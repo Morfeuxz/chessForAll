@@ -28,6 +28,8 @@ type Props = {
   playerSide?: 'white' | 'black' | null
   /** Shows the position without letting anyone move. */
   disabled?: boolean
+  /** Arrows drawn on the board (e.g. the engine's best move). */
+  arrows?: { startSquare: string; endSquare: string; color: string }[]
 }
 
 const PROMOTION_PIECES: PromotionPiece[] = ['q', 'r', 'b', 'n']
@@ -45,7 +47,7 @@ const checkStyle: CSSProperties = {
 }
 
 /** Board for local games: drag and drop or click-to-move, with a promotion picker. */
-export function ChessBoard({ game, orientation, playerSide = null, disabled = false }: Props) {
+export function ChessBoard({ game, orientation, playerSide = null, disabled = false, arrows }: Props) {
   const { t } = useTranslation()
   const [selected, setSelected] = useState<Square | null>(null)
   const [pendingPromotion, setPendingPromotion] = useState<{ from: Square; to: Square } | null>(null)
@@ -109,6 +111,7 @@ export function ChessBoard({ game, orientation, playerSide = null, disabled = fa
           darkSquareStyle: { backgroundColor: 'var(--color-board-dark)' },
           boardStyle: { borderRadius: '0.5rem', overflow: 'hidden' },
           allowDrawingArrows: true,
+          ...(arrows ? { arrows } : {}),
         }}
       />
 

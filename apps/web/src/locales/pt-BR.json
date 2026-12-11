@@ -253,5 +253,31 @@
     "games_other": "{{count}} partidas",
     "failed": "Não foi possível carregar o rating.",
     "games_zero": "Nenhuma partida"
+  },
+  "analysis": {
+    "title": "Análise",
+    "intro": "Ao fim de uma partida, toque em \"Analisar partida\". Para uma partida online, você também pode colar o link dela aqui. O Stockfish roda no seu navegador, de graça.",
+    "linkLabel": "Link ou código da partida",
+    "linkPlaceholder": "Ex.: https://…/jogar/abc123",
+    "open": "Abrir",
+    "playFirst": "Jogar uma partida",
+    "analyzeGame": "Analisar partida",
+    "progress": "Analisando posição {{done}} de {{total}}…",
+    "evalPending": "Avaliação ainda não calculada",
+    "evalLabel": "Avaliação: {{value}}",
+    "best": "melhor lance: {{move}}",
+    "wasBest": "o melhor era {{move}}",
+    "over": "Fim de partida: {{result}}",
+    "first": "Início",
+    "previous": "Lance anterior",
+    "next": "Próximo lance",
+    "last": "Último lance",
+    "kind": {
+      "best": "Melhor lance",
+      "good": "Bom lance",
+      "inaccuracy": "Imprecisão",
+      "mistake": "Erro",
+      "blunder": "Capivarada"
+    }
   }
 }
