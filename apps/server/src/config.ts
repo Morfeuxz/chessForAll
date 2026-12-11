@@ -26,6 +26,8 @@ export interface Config {
   oauth: { github: OAuthApp | null; google: OAuthApp | null }
   /** Behind a reverse proxy (Caddy in production): trust its X-Forwarded-* headers. */
   trustProxy: boolean
+  /** Request limits per IP and per socket (always on in production). */
+  rateLimit: boolean
   logLevel: string
   /** Pretty, human-readable logs (development only). */
   prettyLogs: boolean
@@ -62,6 +64,7 @@ export function loadConfig(env: Env = process.env): Config {
       google: oauthApp(env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET),
     },
     trustProxy: env.TRUST_PROXY === 'true',
+    rateLimit: isProduction || env.RATE_LIMIT === 'on',
     logLevel: env.LOG_LEVEL ?? 'info',
     prettyLogs: !isProduction && env.LOG_PRETTY !== 'false',
   }

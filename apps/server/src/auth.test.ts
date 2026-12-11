@@ -55,6 +55,10 @@ describe('accounts', () => {
     expect(response.statusCode).toBe(200)
     const cookie = cookieFrom(response.headers)
     expect(cookie).toContain('session_token')
+    // Scripts in the page cannot read the session cookie, and other sites cannot send it in a POST.
+    const raw = String(response.headers['set-cookie'])
+    expect(raw).toMatch(/HttpOnly/i)
+    expect(raw).toMatch(/SameSite=Lax/i)
     expect((await me(cookie)).user).toMatchObject({ username: 'Ana_Chess', displayName: 'Ana_Chess', isGuest: false })
   })
 

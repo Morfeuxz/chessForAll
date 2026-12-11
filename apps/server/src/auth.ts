@@ -47,7 +47,12 @@ export function createAuth(config: Config, db: AppDb) {
       expiresIn: 60 * 60 * 24 * 30, // 30 days
       updateAge: 60 * 60 * 24, // refresh the expiry once a day
     },
-    rateLimit: { enabled: config.isProduction },
+    rateLimit: { enabled: config.rateLimit },
+    advanced: {
+      // Secure (HTTPS-only) cookies in production; HttpOnly and SameSite=Lax always.
+      useSecureCookies: config.isProduction,
+      defaultCookieAttributes: { httpOnly: true, sameSite: 'lax' },
+    },
     plugins: [
       username({
         minUsernameLength: 3,

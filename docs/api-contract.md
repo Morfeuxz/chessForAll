@@ -1,4 +1,4 @@
-# Contrato da API (v0.13)
+# Contrato da API (v0.14)
 
 _Dono: Claude. Os outros leem e seguem; mudanças passam por PR do Claude._
 
@@ -90,6 +90,7 @@ Tipagem: `ClientToServerEvents` e `ServerToClientEvents` em `packages/shared/src
 - Oferecer empate quando o adversário já ofereceu é aceitar. Jogar um lance recusa a oferta do adversário.
 - Fim pelo tabuleiro: xeque-mate, afogamento, material insuficiente, repetição tripla e regra dos 50 lances.
 - Erros HTTP fora de `/api/auth` vêm como `ErrorResponse`: `{ error: { code, message } }`.
+- Limites (produção, ver `docs/seguranca.md`): passou do limite por IP, qualquer rota `/api/*` responde 429 `rate_limited` com `Retry-After` em segundos; corpo acima de 64 KB responde 413. No WebSocket, eventos acima do limite são descartados e o `ack` recebe `{ ok: false, error: { code: 'rate_limited' } }`; mensagens acima de 16 KB fecham a conexão.
 
 ### Pareamento
 
@@ -132,6 +133,7 @@ Tipagem: `ClientToServerEvents` e `ServerToClientEvents` em `packages/shared/src
 | Versão | Data | Mudança |
 | --- | --- | --- |
 | v0.1 | 11/12/2026 | Primeira versão: partida, relógio, eventos de partida e `/health` |
+| v0.14 | 11/12/2026 | Limites: 429 `rate_limited` em `/api/*` e nos eventos do WebSocket, 413 para corpo acima de 64 KB |
 | v0.13 | 11/12/2026 | Bloquear e denunciar: `REPORT_REASONS`, `ReportRequest`, `BlockedUser`, `BlocksResponse`, rotas `/api/blocks` e `/api/reports`, `PublicProfileResponse.blocked` |
 | v0.12 | 11/12/2026 | Amigos: `FriendshipStatus`, `FriendInfo`, `FriendRequestInfo`, `FriendsResponse`, `FriendshipResponse`, `ChallengeRequest`, `ChallengeEvent`, rotas `/api/friends`, evento `friend:challenge`, `PublicProfileResponse.friendship`. A procura no pareamento termina quando fecha a conexão que procurou |
 | v0.11 | 11/12/2026 | Perfil público: `PublicProfileResponse`, `GET /api/users/:username`, `GET /api/users/:username/games` |
