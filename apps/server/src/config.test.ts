@@ -13,6 +13,7 @@ describe('loadConfig', () => {
       oauth: { github: null, google: null },
       logLevel: 'info',
       prettyLogs: true,
+      trustProxy: false,
     })
   })
 
@@ -24,8 +25,10 @@ describe('loadConfig', () => {
       BETTER_AUTH_SECRET: 'x'.repeat(32),
       GITHUB_CLIENT_ID: 'id',
       GITHUB_CLIENT_SECRET: 'secret',
+      TRUST_PROXY: 'true',
     })
     expect(config.host).toBe('0.0.0.0')
+    expect(config.trustProxy).toBe(true)
     expect(config.port).toBe(8080)
     expect(config.corsOrigins).toEqual(['https://a.example', 'https://b.example'])
     expect(config.prettyLogs).toBe(false)
