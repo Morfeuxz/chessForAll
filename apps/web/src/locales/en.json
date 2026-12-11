@@ -316,5 +316,31 @@
       "stalemate": "stalemate",
       "draw": "draw"
     }
+  },
+  "puzzles": {
+    "findWhite": "Find the best move for White.",
+    "findBlack": "Find the best move for Black.",
+    "waiting": "Watch your opponent's move...",
+    "wrong": "That's not the move.",
+    "tryAgain": "Try again: you can still find the solution.",
+    "solved": "Solved!",
+    "solvedWithHelp": "Solved, but with help or a mistake: it doesn't count as a success.",
+    "shown": "That was the solution.",
+    "hint": "Hint",
+    "showSolution": "Show solution",
+    "next": "Next puzzle",
+    "helpCounts": "A wrong move, a hint or showing the solution counts as a miss for your puzzle rating.",
+    "signInForRating": "Sign in with an account to get a puzzle rating.",
+    "yourRating": "Your puzzle rating:",
+    "puzzleRating": "Puzzle rating",
+    "themes": "Themes",
+    "source": "See the game it came from",
+    "empty": "There are no puzzles on this server yet. Run pnpm --filter @chessforall/server db:puzzles, as in the README.",
+    "unavailable": "Puzzles need the server with a database. Start PostgreSQL (docker compose up -d) and pnpm dev, as in the README.",
+    "notFound": "Puzzle not found.",
+    "ratingCard": "Puzzles",
+    "attempts_zero": "No puzzles",
+    "attempts_one": "{{count}} puzzle",
+    "attempts_other": "{{count}} puzzles"
   }
 }

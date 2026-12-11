@@ -30,6 +30,8 @@ type Props = {
   disabled?: boolean
   /** Arrows drawn on the board (e.g. the engine's best move). */
   arrows?: { startSquare: string; endSquare: string; color: string }[]
+  /** Squares to point out (e.g. the piece to move in a puzzle hint). */
+  highlights?: readonly string[]
 }
 
 const PROMOTION_PIECES: PromotionPiece[] = ['q', 'r', 'b', 'n']
@@ -42,12 +44,13 @@ const targetStyle: CSSProperties = {
 const captureStyle: CSSProperties = {
   background: 'radial-gradient(circle, transparent 58%, var(--color-board-target) 60%)',
 }
+const hintStyle: CSSProperties = { boxShadow: 'inset 0 0 0 4px var(--color-board-target)' }
 const checkStyle: CSSProperties = {
   background: 'radial-gradient(circle, var(--color-board-check) 40%, transparent 75%)',
 }
 
 /** Board for local games: drag and drop or click-to-move, with a promotion picker. */
-export function ChessBoard({ game, orientation, playerSide = null, disabled = false, arrows }: Props) {
+export function ChessBoard({ game, orientation, playerSide = null, disabled = false, arrows, highlights }: Props) {
   const { t } = useTranslation()
   const [selected, setSelected] = useState<Square | null>(null)
   const [pendingPromotion, setPendingPromotion] = useState<{ from: Square; to: Square } | null>(null)
@@ -87,6 +90,7 @@ export function ChessBoard({ game, orientation, playerSide = null, disabled = fa
     const kingSquare = findKing(game)
     if (kingSquare) squareStyles[kingSquare] = checkStyle
   }
+  for (const square of highlights ?? []) squareStyles[square] = hintStyle
   if (selected && canMove) {
     squareStyles[selected] = selectedStyle
     for (const target of game.legalTargets(selected)) {

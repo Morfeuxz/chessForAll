@@ -8,6 +8,7 @@ import { GamesPage } from './pages/GamesPage'
 import { OnlineGamePage } from './pages/OnlineGamePage'
 import { PlayPage } from './pages/PlayPage'
 import { ProfilePage } from './pages/ProfilePage'
+import { PuzzlePage } from './pages/PuzzlePage'
 import { SignInPage } from './pages/SignInPage'
 import { SignUpPage } from './pages/SignUpPage'
 
@@ -23,7 +24,8 @@ export const router = createBrowserRouter([
       { path: 'analisar/:id', element: <AnalysisPage /> },
       { path: 'partidas', element: <GamesPage /> },
       { path: 'aprender', element: <ComingSoonPage titleKey="pages.learn.title" /> },
-      { path: 'puzzles', element: <ComingSoonPage titleKey="pages.puzzles.title" /> },
+      { path: 'puzzles', element: <PuzzlePage /> },
+      { path: 'puzzles/:id', element: <PuzzlePage /> },
       { path: 'entrar', element: <SignInPage /> },
       { path: 'cadastro', element: <SignUpPage /> },
       { path: 'perfil', element: <ProfilePage /> },
