@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BOT_LEVELS, isBotLevel, limitsFor } from './levels'
-import { parseBestMoveLine, parseUciMove } from './uci'
+import { parseBestMoveLine, parseInfoLine, parseUciMove } from './uci'
 
 describe('parseUciMove', () => {
   it('parses normal moves and promotions', () => {
@@ -37,5 +37,28 @@ describe('bot levels', () => {
   it('validates level numbers', () => {
     expect(isBotLevel(1)).toBe(true)
     expect(isBotLevel(9)).toBe(false)
+  })
+})
+
+describe('parseInfoLine', () => {
+  it('reads depth, centipawns and the principal variation', () => {
+    expect(
+      parseInfoLine('info depth 12 seldepth 18 multipv 1 score cp 34 nodes 1000 nps 5000 time 200 pv e2e4 e7e5 g1f3'),
+    ).toEqual({ depth: 12, score: { cp: 34 }, pv: ['e2e4', 'e7e5', 'g1f3'] })
+  })
+
+  it('reads mate scores, negative ones and promotions', () => {
+    expect(parseInfoLine('info depth 5 score mate -2 pv a7a8q b1a1')).toEqual({
+      depth: 5,
+      score: { mate: -2 },
+      pv: ['a7a8q', 'b1a1'],
+    })
+  })
+
+  it('ignores lines without a usable score', () => {
+    expect(parseInfoLine('info string NNUE evaluation enabled')).toBeNull()
+    expect(parseInfoLine('info depth 3 currmove e2e4 currmovenumber 1')).toBeNull()
+    expect(parseInfoLine('info depth 9 score cp 20 lowerbound pv e2e4')).toBeNull()
+    expect(parseInfoLine('bestmove e2e4')).toBeNull()
   })
 })

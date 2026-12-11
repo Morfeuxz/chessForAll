@@ -253,5 +253,31 @@
     "games_other": "{{count}} games",
     "failed": "Could not load the rating.",
     "games_zero": "No games"
+  },
+  "analysis": {
+    "title": "Analysis",
+    "intro": "When a game ends, tap \"Analyse game\". For an online game you can also paste its link here. Stockfish runs in your browser, for free.",
+    "linkLabel": "Game link or id",
+    "linkPlaceholder": "E.g. https://…/jogar/abc123",
+    "open": "Open",
+    "playFirst": "Play a game",
+    "analyzeGame": "Analyse game",
+    "progress": "Analysing position {{done}} of {{total}}…",
+    "evalPending": "Evaluation not ready yet",
+    "evalLabel": "Evaluation: {{value}}",
+    "best": "best move: {{move}}",
+    "wasBest": "best was {{move}}",
+    "over": "Game over: {{result}}",
+    "first": "Start",
+    "previous": "Previous move",
+    "next": "Next move",
+    "last": "Last move",
+    "kind": {
+      "best": "Best move",
+      "good": "Good move",
+      "inaccuracy": "Inaccuracy",
+      "mistake": "Mistake",
+      "blunder": "Blunder"
+    }
   }
 }
