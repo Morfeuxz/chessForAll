@@ -1,0 +1,87 @@
+/** Side to move or side of a player. */
+export type Color = 'white' | 'black'
+
+/** Clock settings of a game, e.g. 3+2 is { initialSeconds: 180, incrementSeconds: 2 }. */
+export interface TimeControl {
+  initialSeconds: number
+  incrementSeconds: number
+}
+
+/** Rating pools. Each speed has its own Glicko-2 rating. */
+export type Speed = 'bullet' | 'blitz' | 'rapid' | 'classical'
+
+export const SPEEDS: readonly Speed[] = ['bullet', 'blitz', 'rapid', 'classical']
+
+/**
+ * Speed of a time control, from the estimated length of a 40-move game
+ * (initial time + 40 increments): under 3 min bullet, under 8 min blitz,
+ * under 25 min rapid, otherwise classical.
+ */
+export function speedOf(tc: TimeControl): Speed {
+  const estimatedSeconds = tc.initialSeconds + 40 * tc.incrementSeconds
+  if (estimatedSeconds < 180) return 'bullet'
+  if (estimatedSeconds < 480) return 'blitz'
+  if (estimatedSeconds < 1500) return 'rapid'
+  return 'classical'
+}
+
+/** Public data about a player shown in a game. */
+export interface PlayerInfo {
+  id: string
+  username: string
+  isGuest: boolean
+  /** Rating in the game's speed; absent for guests. */
+  rating?: number
+}
+
+/**
+ * Lifecycle of a game.
+ * - waiting: created, waiting for the opponent to join
+ * - started: moves are being played
+ * - the rest are final states
+ */
+export type GameStatus =
+  | 'waiting'
+  | 'started'
+  | 'aborted'
+  | 'checkmate'
+  | 'resign'
+  | 'timeout'
+  | 'stalemate'
+  | 'draw'
+
+/** PGN result tag. '*' while the game is not over. */
+export type GameResult = '1-0' | '0-1' | '1/2-1/2' | '*'
+
+/** Remaining time of each player, in milliseconds, at `updatedAt` (epoch ms, server time). */
+export interface ClockState {
+  whiteMs: number
+  blackMs: number
+  updatedAt: number
+}
+
+/** Full state of a game, sent when a player joins or reconnects. */
+export interface GameState {
+  id: string
+  white: PlayerInfo | null
+  black: PlayerInfo | null
+  timeControl: TimeControl
+  speed: Speed
+  rated: boolean
+  /** FEN of the starting position (standard start unless set up from a position). */
+  initialFen: string
+  /** FEN of the current position. */
+  fen: string
+  /** Moves in UCI notation (e.g. "e2e4", "e7e8q"), in order. */
+  moves: string[]
+  clock: ClockState | null
+  status: GameStatus
+  result: GameResult
+  winner: Color | null
+}
+
+export const STANDARD_START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
+
+export function isFinished(status: GameStatus): boolean {
+  return status !== 'waiting' && status !== 'started'
+}

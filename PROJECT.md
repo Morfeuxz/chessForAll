@@ -10,6 +10,7 @@ Plataforma de xadrez 100% gratuita e open source: jogar online, análise de part
 - [docs/guia-time-de-ias.md](docs/guia-time-de-ias.md): papéis das IAs, fluxo Git, templates de prompt e revisão
 - [docs/tarefas.md](docs/tarefas.md): lista de tarefas por fase, com dono (Claude ou ChatGPT) e status
 - [docs/prompt-chatgpt.md](docs/prompt-chatgpt.md): prompt inicial e prompts de tarefa para o ChatGPT
+- [docs/api-contract.md](docs/api-contract.md): contrato da API HTTP e dos eventos do WebSocket (só o Claude altera)
 
 ## Stack
 
