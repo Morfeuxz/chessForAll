@@ -1,0 +1,87 @@
+import type { ClockState, Color, GameResult, GameState, GameStatus } from './game.ts'
+
+/**
+ * Socket.IO events. The server is the authority: the client only sends
+ * intentions (a move, a resignation), the server validates them and broadcasts
+ * the result to everyone in the game room.
+ *
+ * Use these maps to type both ends:
+ *   new Server<ClientToServerEvents, ServerToClientEvents>()
+ *   io() as Socket<ServerToClientEvents, ClientToServerEvents>
+ */
+
+/** Answer to every client request that takes an acknowledgement callback. */
+export type Ack<T = undefined> = (response: { ok: true; data: T } | { ok: false; error: ApiError }) => void
+
+export interface ApiError {
+  code: ErrorCode
+  message: string
+}
+
+export type ErrorCode =
+  | 'bad_request'
+  | 'unauthorized'
+  | 'not_found'
+  | 'not_your_turn'
+  | 'illegal_move'
+  | 'game_over'
+  | 'rate_limited'
+  | 'internal'
+
+export interface JoinGamePayload {
+  gameId: string
+}
+
+export interface MovePayload {
+  gameId: string
+  /** Move in UCI notation, e.g. "e2e4" or "e7e8q". */
+  uci: string
+  /** Number of half-moves already played before this move; guards against duplicates. */
+  ply: number
+}
+
+export interface GameIdPayload {
+  gameId: string
+}
+
+export interface MovePlayedEvent {
+  gameId: string
+  uci: string
+  san: string
+  fen: string
+  /** Number of half-moves after this move. */
+  ply: number
+  clock: ClockState | null
+}
+
+export interface GameOverEvent {
+  gameId: string
+  status: GameStatus
+  result: GameResult
+  winner: Color | null
+}
+
+export interface DrawOfferEvent {
+  gameId: string
+  by: Color
+}
+
+export interface ClientToServerEvents {
+  /** Enter the game room (as player or spectator). Answers with the full state. */
+  'game:join': (payload: JoinGamePayload, ack: Ack<GameState>) => void
+  'game:move': (payload: MovePayload, ack: Ack) => void
+  'game:resign': (payload: GameIdPayload, ack: Ack) => void
+  /** Offers a draw, or accepts the opponent's pending offer. */
+  'game:draw-offer': (payload: GameIdPayload, ack: Ack) => void
+  'game:draw-decline': (payload: GameIdPayload, ack: Ack) => void
+  /** Only allowed before each side has made a move. */
+  'game:abort': (payload: GameIdPayload, ack: Ack) => void
+}
+
+export interface ServerToClientEvents {
+  /** Full state, sent after a change that is not a single move (e.g. the opponent joined). */
+  'game:state': (state: GameState) => void
+  'game:move': (event: MovePlayedEvent) => void
+  'game:draw-offer': (event: DrawOfferEvent) => void
+  'game:over': (event: GameOverEvent) => void
+}
