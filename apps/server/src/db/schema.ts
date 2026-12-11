@@ -318,3 +318,23 @@ export const openingGames = pgTable('opening_game', {
     .primaryKey()
     .references(() => games.id, { onDelete: 'cascade' }),
 })
+
+// ---------------------------------------------------------------------------
+// Lessons (task C3.2)
+// ---------------------------------------------------------------------------
+
+/** How far each user got in each lesson; the lessons themselves live in packages/shared. */
+export const lessonProgress = pgTable(
+  'lesson_progress',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    lessonId: text('lesson_id').notNull(),
+    /** Steps finished. */
+    step: integer('step').notNull(),
+    completedAt: timestamp('completed_at', { withTimezone: true }),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.lessonId] })],
+)

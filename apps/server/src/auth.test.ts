@@ -118,6 +118,7 @@ describe('accounts', () => {
       incrementSeconds: 0,
       speed: 'blitz',
     })
+    await testDb.db.insert(schema.lessonProgress).values({ userId: guestUser!.id, lessonId: 'goal-checkmate', step: 2 })
 
     const signUp = await post(
       '/api/auth/sign-up/email',
@@ -130,6 +131,8 @@ describe('accounts', () => {
 
     const [game] = await testDb.db.select().from(schema.games).where(eq(schema.games.id, 'guest-game'))
     expect(game?.whiteId).toBe(newUser!.id)
+    const [progress] = await testDb.db.select().from(schema.lessonProgress).where(eq(schema.lessonProgress.userId, newUser!.id))
+    expect(progress?.step).toBe(2)
   })
 })
 

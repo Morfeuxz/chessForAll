@@ -69,6 +69,8 @@ export function createAuth(config: Config, db: AppDb) {
           const to = newUser.user.id
           await db.update(schema.games).set({ whiteId: to }).where(eq(schema.games.whiteId, from))
           await db.update(schema.games).set({ blackId: to }).where(eq(schema.games.blackId, from))
+          // And the lessons done as a guest (the new account has none yet).
+          await db.update(schema.lessonProgress).set({ userId: to }).where(eq(schema.lessonProgress.userId, from))
         },
       }),
     ],

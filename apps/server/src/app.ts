@@ -8,6 +8,10 @@ import {
   type CreateGameResponse,
   type ErrorResponse,
   type ExplorerResponse,
+  findLesson,
+  type LessonProgress,
+  type LessonProgressRequest,
+  type LessonProgressResponse,
   STANDARD_START_FEN,
   type FriendshipResponse,
   type FriendsResponse,
@@ -43,6 +47,7 @@ import { friendshipStatus, listFriends, removeFriendship, requestFriendship } fr
 import { block, createReport, eitherBlocked, hasBlocked, isReportReason, listBlocked, unblock } from './moderation/store.ts'
 import { userRatings } from './ratings/store.ts'
 import { explore } from './openings/store.ts'
+import { listProgress, saveProgress } from './lessons/store.ts'
 import {
   getPuzzle,
   loadPuzzleRating,
@@ -146,6 +151,7 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<App>
   if (games && auth && deps.db) registerGameRoutes(http, auth, games, deps.db, config.publicUrl)
   if (auth && deps.db) registerPuzzleRoutes(http, auth, deps.db)
   if (deps.db) registerOpeningRoutes(http, deps.db)
+  if (auth && deps.db) registerLessonRoutes(http, auth, deps.db)
 
   const queue = deps.matchQueue ?? new MemoryQueue()
   const connections = (userId: string) => io.sockets.adapter.rooms.get(userRoom(userId))?.size ?? 0
@@ -423,6 +429,33 @@ function registerFriendRoutes(
     if (!report) return reply.status(429).send(error('rate_limited', 'Too many reports today'))
     return reply.status(201).send(report)
   })
+}
+
+function registerLessonRoutes(http: FastifyInstance, auth: Auth, db: AppDb) {
+  const error = (code: string, message: string): ErrorResponse => ({ error: { code, message } })
+  const userIdOf = async (request: FastifyRequest) =>
+    (await auth.api.getSession({ headers: toHeaders(request) }))?.user.id ?? null
+
+  http.get('/api/lessons/progress', async (request, reply): Promise<LessonProgressResponse | ErrorResponse> => {
+    const userId = await userIdOf(request)
+    if (!userId) return reply.status(401).send(error('unauthorized', 'Sign in first'))
+    return { progress: await listProgress(db, userId) }
+  })
+
+  http.put<{ Params: { id: string }; Body: LessonProgressRequest }>(
+    '/api/lessons/:id/progress',
+    async (request, reply): Promise<LessonProgress | ErrorResponse> => {
+      const userId = await userIdOf(request)
+      if (!userId) return reply.status(401).send(error('unauthorized', 'Sign in first'))
+      const lesson = findLesson(request.params.id)
+      if (!lesson) return reply.status(404).send(error('not_found', 'Lesson not found'))
+      const step = (request.body as Partial<LessonProgressRequest> | undefined)?.step
+      if (!Number.isInteger(step) || step! < 0 || step! > lesson.steps.length) {
+        return reply.status(400).send(error('bad_request', `step must be a whole number from 0 to ${lesson.steps.length}`))
+      }
+      return saveProgress(db, userId, lesson.id, step!)
+    },
+  )
 }
 
 function registerOpeningRoutes(http: FastifyInstance, db: AppDb) {

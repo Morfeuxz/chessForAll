@@ -1,4 +1,4 @@
-# Contrato da API (v0.15)
+# Contrato da API (v0.16)
 
 _Dono: Claude. Os outros leem e seguem; mudanças passam por PR do Claude._
 
@@ -32,6 +32,8 @@ Os tipos de verdade ficam em [`packages/shared/src`](../packages/shared/src). Es
 | `POST /api/blocks/:username` / `DELETE /api/blocks/:username` | bloqueia ou desbloqueia → `{ blocked }`. Bloquear desfaz a amizade, desliga o chat entre os dois (envio recusado, histórico vazio), recusa pedidos de amizade do bloqueado (404) e o pareamento não junta os dois | v0.13 |
 | `POST /api/reports` | corpo `ReportRequest` `{ username, reason, gameId?, details? }` → 201 `{ id }`. `reason` é um de `REPORT_REASONS`; `details` tem até 500 caracteres; `gameId` precisa ser uma partida do denunciado. A mesma denúncia aberta devolve o mesmo id. 429 `rate_limited` depois de 10 denúncias em 24 h | v0.13 |
 | `GET /api/openings?fen=` | `ExplorerResponse`: `{ position, opening, white, draws, black, moves }`. `position` é `positionKey(fen)` (sem os contadores de lance); `opening` é o nome mais específico (`{ eco, name }`, base CC0 lichess-org/chess-openings) ou null; `moves` são até 20 lances (`ExplorerMove`: `{ uci, san, white, draws, black, opening }`), os mais jogados primeiro, das partidas terminadas da plataforma a partir da posição inicial, só nos primeiros 30 lances (`EXPLORER_MAX_PLIES`). Sem `fen`, a posição inicial; 400 `bad_request` para FEN inválida. Cache de 60 s | v0.15 |
+| `GET /api/lessons/progress` | `LessonProgressResponse`: `{ progress: LessonProgress[] }` (`{ lessonId, step, completed }`) das lições começadas; convidado também tem; 401 sem sessão | v0.16 |
+| `PUT /api/lessons/:id/progress` | corpo `LessonProgressRequest` `{ step }` (passos terminados, de 0 ao total) → `LessonProgress`. Nunca volta: guarda o maior passo e a conclusão. 404 lição desconhecida, 400 passo fora do intervalo, 401 sem sessão. O progresso de convidado passa para a conta criada | v0.16 |
 | `GET /api/puzzles/next` | `PuzzleResponse`: `{ puzzle, rating }`, um puzzle perto do rating de puzzles do usuário (1500 sem sessão) que ele ainda não tentou; `rating` é null para convidado e visitante; 404 `no_puzzles` se o banco não tem puzzles | v0.9 |
 | `GET /api/puzzles/:id` | `PuzzleResponse` ou 404 | v0.9 |
 | `POST /api/puzzles/:id/attempt` | corpo `PuzzleAttemptRequest` `{ moves }` (lances do solucionador em UCI, até o primeiro errado, no máximo 32) → `PuzzleAttemptResponse` `{ solved, rating, ratingDiff }`; só a primeira tentativa de um membro mexe no rating; convidado tem a tentativa guardada sem rating; visitante sem sessão só recebe o veredito | v0.9 |
@@ -127,6 +129,7 @@ Tipagem: `ClientToServerEvents` e `ServerToClientEvents` em `packages/shared/src
 - `ClockState`: `{ whiteMs, blackMs, updatedAt, running, now }`. Com `running`, o tempo de quem joga é `ms - (now - updatedAt)` no momento em que a mensagem chegou; daí em diante o cliente desconta pelo próprio relógio, só para exibir.
 - `GameState.drawOffer`: lado com oferta de empate pendente, ou `null`.
 - `Puzzle`: `{ id, fen, moves, rating, themes, gameUrl }` no formato da base aberta do Lichess: `fen` é a posição antes do lance do adversário, `moves[0]` é esse lance e o solucionador joga `moves[1]`, `moves[3]`... `puzzleVerdict(puzzle, lancesJogados)` dá `solved`, `correct` (certo até aqui) ou `wrong`; um xeque-mate diferente do esperado também resolve. O cliente usa para responder na hora; o servidor usa a mesma função para valer o rating.
+- `Lesson`: conteúdo em `packages/shared/src/lessonContent.ts`, formato explicado em `docs/licoes.md`. `lessonVerdict(passo, lancesJogados)` dá `correct`, `wrong` ou `done`; o cliente usa para responder na hora.
 - `PuzzleRatingInfo`: `{ rating, deviation, attempts, provisional }`, Glicko-2 em que o puzzle é o adversário (resolver é vitória).
 
 ## Histórico
@@ -134,6 +137,7 @@ Tipagem: `ClientToServerEvents` e `ServerToClientEvents` em `packages/shared/src
 | Versão | Data | Mudança |
 | --- | --- | --- |
 | v0.1 | 11/12/2026 | Primeira versão: partida, relógio, eventos de partida e `/health` |
+| v0.16 | 11/12/2026 | Lições: `Lesson`, `LessonStep`, `LessonGoal`, `LESSONS`, `findLesson`, `lessonVerdict`, `lessonReply`, `lessonHint`, `LessonProgress`, rotas `/api/lessons/progress` e `/api/lessons/:id/progress` |
 | v0.15 | 11/12/2026 | Explorador de aberturas: `OpeningName`, `ExplorerMove`, `ExplorerResponse`, `positionKey`, `explorerTotal`, `EXPLORER_MAX_PLIES`, `EXPLORER_MAX_MOVES`, `GET /api/openings` |
 | v0.14 | 11/12/2026 | Limites: 429 `rate_limited` em `/api/*` e nos eventos do WebSocket, 413 para corpo acima de 64 KB |
 | v0.13 | 11/12/2026 | Bloquear e denunciar: `REPORT_REASONS`, `ReportRequest`, `BlockedUser`, `BlocksResponse`, rotas `/api/blocks` e `/api/reports`, `PublicProfileResponse.blocked` |
