@@ -63,9 +63,11 @@ O chessForAll também é um experimento de como coordenar várias IAs como um ti
 
 Cada tarefa vira uma branch e um Pull Request. Nada entra na `main` sem revisão.
 
-📘 Guia completo do fluxo de trabalho: [Como trabalhar com o time de IAs](https://claude.ai/artifact/MmT6qfWezvbThig58AibAz)
+📘 Guia completo do fluxo de trabalho: [docs/guia-time-de-ias.md](docs/guia-time-de-ias.md)
 
-📄 Plano completo da plataforma: [Plano do chessForAll](https://claude.ai/artifact/NuKi9Jr8XNX3MqW3MhXRS5)
+📄 Plano completo da plataforma: [docs/plano.md](docs/plano.md)
+
+🧭 Resumo de uma página para colar em toda conversa com uma IA: [PROJECT.md](PROJECT.md)
 
 ## 🤝 Como contribuir
 
