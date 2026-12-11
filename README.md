@@ -4,7 +4,7 @@
 
 O chessForAll é uma plataforma web de xadrez livre e de código aberto. A ideia é oferecer o que as grandes plataformas oferecem (partidas online, análise com engine, aulas e conteúdo para aprender) sem paywall: nenhum recurso essencial fica atrás de assinatura.
 
-> 🚧 **Status:** projeto no começo (Fase 0, fundação). Ainda não há código rodando; este README descreve a visão, a arquitetura proposta e o roteiro.
+> 🚧 **Status:** projeto no começo (Fase 0, fundação). Já dá para jogar uma partida local em `/jogar`; o resto deste README descreve a visão, a arquitetura e o roteiro.
 
 ---
 

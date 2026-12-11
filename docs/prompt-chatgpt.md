@@ -76,6 +76,66 @@ Trechos de referência:
 [cole o README.md e a seção "Fluxo Git" de docs/guia-time-de-ias.md]
 ```
 
+## Tarefa G0.2: Docker Compose, .env.example e "Rodando localmente"
+
+Só depois que o servidor (C0.5) estiver no `main`.
+
+```text
+Tarefa G0.2 (docs/tarefas.md).
+Crie na raiz do repositório:
+
+1. docker-compose.yml para desenvolvimento local, só com os serviços de dados
+   (o app roda fora do Docker com pnpm dev):
+   - postgres (imagem oficial postgres:17-alpine), usuário/senha/banco
+     "chessforall", porta 5432, volume nomeado, healthcheck com pg_isready
+   - redis (imagem oficial redis:8-alpine), porta 6379, healthcheck com redis-cli ping
+   - sem serviço pago, sem imagem de terceiros
+2. .env.example com as variáveis do servidor (copie a tabela do
+   apps/server/README.md) mais DATABASE_URL e REDIS_URL apontando para o
+   Docker Compose, cada uma com um comentário curto em português.
+3. Uma seção "Rodando localmente" no README.md, logo antes de "Como contribuir":
+   pré-requisitos (Node 22.18+, pnpm, Docker), cp .env.example .env,
+   docker compose up -d, pnpm install, pnpm dev, e os endereços
+   (front http://localhost:5173, servidor http://127.0.0.1:3000/health).
+   Remova a frase "Instruções de instalação e execução local serão
+   adicionadas quando o código da Fase 0 estiver pronto."
+
+O servidor ainda não lê DATABASE_URL nem REDIS_URL; não mexa no código dele.
+
+Arquivos de referência:
+[cole apps/server/README.md, apps/server/src/config.ts e o README.md]
+```
+
+## Tarefa G0.3: testes das regras de xadrez
+
+Só depois que o tabuleiro (C0.7) estiver no `main`.
+
+```text
+Tarefa G0.3 (docs/tarefas.md).
+Escreva testes Vitest em apps/web/src/features/local-game/rules.test.ts
+para as regras do chess.js 1.4 que a partida local usa. Use posições FEN e
+a API do chess.js (new Chess(fen), move, moves, isCheckmate, isStalemate,
+isInsufficientMaterial, isThreefoldRepetition, isDrawByFiftyMoves, inCheck)
+e a função getOutcome de ./outcome.
+
+Casos, cada um num it() com nome em inglês:
+- roque curto e longo permitidos; proibido com o rei em xeque, passando por
+  casa atacada, ou depois de o rei ou a torre terem se mexido
+- en passant permitido logo depois do avanço duplo e proibido um lance depois
+- promoção para dama, torre, bispo e cavalo; lance de promoção sem a peça
+  deve falhar
+- xeque-mate do pastor (getOutcome devolve vitória das brancas)
+- afogamento, material insuficiente (rei contra rei, rei e bispo contra rei),
+  repetição tripla e regra dos 50 lances, conferindo o kind de getOutcome
+- lance ilegal que deixa o próprio rei em xeque deve lançar erro
+
+Não altere outcome.ts nem useLocalGame.ts. Rode com:
+pnpm --filter @chessforall/web test
+
+Arquivos de referência:
+[cole apps/web/src/features/local-game/outcome.ts e outcome.test.ts]
+```
+
 ## Revisar um PR do Claude
 
 ```text
@@ -89,4 +149,4 @@ máximo 3 sugestões opcionais.
 
 ## Próximas tarefas
 
-As outras tarefas do ChatGPT (G0.2 em diante) estão em [tarefas.md](tarefas.md). Cada uma só começa quando a tarefa do Claude de que ela depende estiver no `main`; o Claude escreve o prompt de cada uma junto com o PR que a destrava.
+As outras tarefas do ChatGPT (Fase 1) estão em [tarefas.md](tarefas.md). Cada uma só começa quando a tarefa do Claude de que ela depende estiver no `main`; o Claude escreve o prompt de cada uma junto com o PR que a destrava.
