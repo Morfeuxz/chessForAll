@@ -1,0 +1,57 @@
+{
+  "app": {
+    "name": "chessForAll",
+    "skipToContent": "Pular para o conteúdo"
+  },
+  "nav": {
+    "label": "Menu principal",
+    "home": "Início",
+    "play": "Jogar",
+    "analyze": "Analisar",
+    "learn": "Aprender",
+    "puzzles": "Puzzles",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu"
+  },
+  "theme": {
+    "toLight": "Mudar para o tema claro",
+    "toDark": "Mudar para o tema escuro"
+  },
+  "home": {
+    "title": "Xadrez de verdade, gratuito para todos",
+    "mission": "O chessForAll é uma plataforma de xadrez 100% gratuita e open source. Jogue online, analise suas partidas com o Stockfish no navegador e aprenda com professores voluntários ao vivo, sem anúncios e sem assinatura.",
+    "playNow": "Jogar agora",
+    "learnMore": "Começar a aprender",
+    "features": {
+      "play": {
+        "title": "Jogue online",
+        "text": "Partidas contra amigos, contra o computador ou contra jogadores do mundo todo."
+      },
+      "analyze": {
+        "title": "Análise grátis",
+        "text": "Analise qualquer partida com o Stockfish rodando no seu próprio navegador."
+      },
+      "learn": {
+        "title": "Aprenda ao vivo",
+        "text": "Aulas com professores voluntários e conteúdo para todos os níveis."
+      }
+    }
+  },
+  "pages": {
+    "comingSoon": "Em breve",
+    "comingSoonText": "Esta parte do chessForAll ainda está sendo construída. Volte logo!",
+    "backHome": "Voltar ao início",
+    "play": { "title": "Jogar" },
+    "analyze": { "title": "Analisar" },
+    "learn": { "title": "Aprender" },
+    "puzzles": { "title": "Puzzles" },
+    "notFound": {
+      "title": "Página não encontrada",
+      "text": "O endereço que você abriu não existe."
+    }
+  },
+  "footer": {
+    "tagline": "Xadrez gratuito e open source.",
+    "github": "Código no GitHub"
+  }
+}

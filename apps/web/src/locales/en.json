@@ -1,0 +1,57 @@
+{
+  "app": {
+    "name": "chessForAll",
+    "skipToContent": "Skip to content"
+  },
+  "nav": {
+    "label": "Main menu",
+    "home": "Home",
+    "play": "Play",
+    "analyze": "Analyze",
+    "learn": "Learn",
+    "puzzles": "Puzzles",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "theme": {
+    "toLight": "Switch to light theme",
+    "toDark": "Switch to dark theme"
+  },
+  "home": {
+    "title": "Real chess, free for everyone",
+    "mission": "chessForAll is a 100% free and open source chess platform. Play online, analyze your games with Stockfish in your browser and learn from volunteer teachers live, with no ads and no subscription.",
+    "playNow": "Play now",
+    "learnMore": "Start learning",
+    "features": {
+      "play": {
+        "title": "Play online",
+        "text": "Games against friends, the computer or players from all over the world."
+      },
+      "analyze": {
+        "title": "Free analysis",
+        "text": "Analyze any game with Stockfish running in your own browser."
+      },
+      "learn": {
+        "title": "Learn live",
+        "text": "Classes with volunteer teachers and content for every level."
+      }
+    }
+  },
+  "pages": {
+    "comingSoon": "Coming soon",
+    "comingSoonText": "This part of chessForAll is still being built. Come back soon!",
+    "backHome": "Back to home",
+    "play": { "title": "Play" },
+    "analyze": { "title": "Analyze" },
+    "learn": { "title": "Learn" },
+    "puzzles": { "title": "Puzzles" },
+    "notFound": {
+      "title": "Page not found",
+      "text": "The address you opened does not exist."
+    }
+  },
+  "footer": {
+    "tagline": "Free and open source chess.",
+    "github": "Code on GitHub"
+  }
+}
