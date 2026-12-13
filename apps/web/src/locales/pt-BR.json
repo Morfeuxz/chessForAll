@@ -680,5 +680,177 @@
       "youMaySpeak": "Você está com a vez: pode ligar o microfone e falar.",
       "listeningOpen": "Aula aberta: você ouve e vê o professor e fala com a turma pelo chat. Alunos não usam câmera nem microfone."
     }
+  },
+  "coach": {
+    "pieces": {
+      "pawn": {
+        "name": "peão",
+        "your": "seu peão",
+        "the": "o peão"
+      },
+      "knight": {
+        "name": "cavalo",
+        "your": "seu cavalo",
+        "the": "o cavalo"
+      },
+      "bishop": {
+        "name": "bispo",
+        "your": "seu bispo",
+        "the": "o bispo"
+      },
+      "rook": {
+        "name": "torre",
+        "your": "sua torre",
+        "the": "a torre"
+      },
+      "queen": {
+        "name": "dama",
+        "your": "sua dama",
+        "the": "a dama"
+      },
+      "king": {
+        "name": "rei",
+        "your": "seu rei",
+        "the": "o rei"
+      }
+    },
+    "lines": {
+      "quality": {
+        "brilliant": [
+          "Brilhante!",
+          "Que lance! Esse foi de mestre.",
+          "Uau, poucos achariam esse lance."
+        ],
+        "best": [
+          "Ótimo lance.",
+          "Era isso mesmo, o melhor lance.",
+          "Perfeito."
+        ],
+        "good": [
+          "Bom lance.",
+          "Lance sólido.",
+          "Boa, segue firme."
+        ],
+        "inaccuracy": [
+          "Hmm, dava para fazer um pouco melhor.",
+          "Não é ruim, mas não é o ideal.",
+          "Lance um pouco impreciso."
+        ],
+        "mistake": [
+          "Opa, isso foi um erro.",
+          "Esse lance complica a sua vida.",
+          "Cuidado, esse lance dá vantagem ao adversário."
+        ],
+        "blunder": [
+          "Ai! Erro grave.",
+          "Esse lance pode custar caro.",
+          "Eita, isso muda a partida."
+        ]
+      },
+      "reason": {
+        "checkmate": [
+          "Xeque-mate! A partida é sua.",
+          "Mate! Parabéns pela vitória.",
+          "É mate. Muito bem!"
+        ],
+        "mateFound": [
+          "Agora você tem mate em {{moves}}. Consegue achar?",
+          "Daqui sai um mate forçado em {{moves}}.",
+          "Mate em {{moves}} à vista!"
+        ],
+        "mateMissed": [
+          "Você tinha mate em {{moves}} e deixou escapar.",
+          "Havia um mate forçado em {{moves}} aqui.",
+          "O mate em {{moves}} passou despercebido."
+        ],
+        "mateAllowed": [
+          "Agora o adversário tem mate em {{moves}}.",
+          "Cuidado: isso permite um mate em {{moves}}.",
+          "Esse lance abre caminho para um mate em {{moves}} contra você."
+        ],
+        "pieceLost": [
+          "O adversário pode capturar {{yourPiece}} em {{square}}.",
+          "Em {{square}}, {{yourPiece}} fica à mercê do adversário.",
+          "Esse lance entrega {{yourPiece}} em {{square}}."
+        ],
+        "hangingPiece": [
+          "Ficou sem defesa: {{yourPiece}} em {{square}}.",
+          "O adversário pode tomar {{yourPiece}} em {{square}}.",
+          "Olhe {{yourPiece}} em {{square}}: ninguém protege."
+        ],
+        "missedCapture": [
+          "Dava para ganhar {{thePiece}} em {{square}}.",
+          "Você podia ter capturado {{thePiece}} em {{square}} de graça.",
+          "Passou batido: {{thePiece}} em {{square}} estava sem defesa."
+        ],
+        "sacrifice": [
+          "Você entregou {{yourPiece}} de propósito, e funciona!",
+          "Sacrifício de {{piece}} certeiro.",
+          "Dar {{yourPiece}} aqui foi corajoso e correto."
+        ],
+        "fork": [
+          "Garfo: {{thePiece}} em {{square}} ataca {{targets}} de uma vez.",
+          "Ataque duplo! {{targets}} ao mesmo tempo.",
+          "Belo garfo em {{square}}."
+        ],
+        "pin": [
+          "Boa cravada: {{thePiece}} em {{square}} não pode sair do lugar.",
+          "Você cravou {{thePiece}} em {{square}}.",
+          "Cravada em {{square}}: essa peça está presa."
+        ],
+        "promotion": [
+          "Peão promovido a {{piece}}!",
+          "Promoção: chegou reforço!",
+          "Seu peão chegou ao fim do tabuleiro."
+        ],
+        "castle": [
+          "Roque feito: rei protegido.",
+          "Bom roque, rei seguro e torre em jogo.",
+          "Rei em segurança. Boa ideia."
+        ],
+        "check": [
+          "Xeque! O rei precisa reagir.",
+          "Xeque. O adversário tem que se defender.",
+          "Você deu xeque."
+        ],
+        "capture": [
+          "Você capturou {{thePiece}}.",
+          "Você tirou {{thePiece}} do tabuleiro.",
+          "Ganhou {{thePiece}}."
+        ]
+      },
+      "better": [
+        "O melhor era {{best}}.",
+        "Melhor seria {{best}}.",
+        "Pense em {{best}} da próxima vez."
+      ],
+      "hint": {
+        "mate": [
+          "Tem um ataque decisivo nesta posição.",
+          "Procure um lance que leve ao mate.",
+          "O rei adversário está vulnerável."
+        ],
+        "capture": [
+          "Tem material para ganhar aqui.",
+          "Procure uma captura que vale a pena.",
+          "Alguma peça do adversário está mal protegida."
+        ],
+        "check": [
+          "Um xeque pode ajudar aqui.",
+          "Pense nos xeques disponíveis.",
+          "O rei adversário pode ser incomodado."
+        ],
+        "calm": [
+          "Sem pressa: melhore a posição das suas peças.",
+          "Pense em qual peça está mal colocada.",
+          "Nada urgente. Desenvolva e proteja o rei."
+        ],
+        "piece": [
+          "Olhe para {{yourPiece}}.",
+          "A ideia passa por {{yourPiece}}.",
+          "Que tal mexer {{yourPiece}}?"
+        ]
+      }
+    }
   }
 }

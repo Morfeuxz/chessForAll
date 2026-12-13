@@ -619,6 +619,37 @@ do PR.
 [cole packages/shared/src/moveQuality.ts]
 ```
 
+## Tarefa G4.1: frases do treinador
+
+Só depois que a C4.3 (formato das falas) estiver no `main`.
+
+```text
+Tarefa G4.1 (docs/tarefas.md).
+Escreva as frases do treinador do chessForAll, em pt-BR e inglês. Leia
+docs/treinador.md (cole abaixo): ele explica as chaves, as variáveis e o
+tom. Hoje cada tema tem 3 frases; deixe cada um com pelo menos 5, nas
+duas línguas, na seção "coach.lines" de apps/web/src/locales/pt-BR.json
+e en.json.
+
+1. Mantenha as frases que já existem (pode melhorar o texto) e acrescente
+   as novas no fim de cada lista.
+2. Só as variáveis da tabela: {{piece}}, {{yourPiece}}, {{thePiece}},
+   {{square}}, {{best}}, {{moves}}, {{targets}}. Não invente outras.
+3. Frases curtas, tom gentil de treinador, para crianças e adultos. Nada
+   de zombaria depois de erro. Nada copiado de outros sites de xadrez.
+4. pt-BR: "você", sem jargão difícil; "dama", não "rainha"; evite
+   concordância que dependa da peça (capturado/capturada).
+5. Não mexa em "coach.pieces" nem em outras seções.
+
+Devolva só a seção "coach" das duas línguas, em JSON válido com 2
+espaços. Rode pnpm --filter @chessforall/web test e pnpm lint antes do
+PR.
+
+[cole docs/treinador.md]
+[cole a seção "coach" de apps/web/src/locales/pt-BR.json]
+[cole a seção "coach" de apps/web/src/locales/en.json]
+```
+
 ## Revisar um PR do Claude
 
 ```text
