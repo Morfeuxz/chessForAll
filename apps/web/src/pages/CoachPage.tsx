@@ -192,7 +192,7 @@ export function CoachPage() {
                 })
               }
             >
-              {t('analysis.analyzeGame')}
+              {t('report.open')}
             </Button>
           )}
 

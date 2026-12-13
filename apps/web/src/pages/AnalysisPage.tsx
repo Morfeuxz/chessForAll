@@ -7,7 +7,9 @@ import { Button, Card, Container } from '../components/ui'
 import { AnalysisMoveList } from '../features/analysis/AnalysisMoveList'
 import { MARKS } from '../features/analysis/marks'
 import { EvalBar } from '../features/analysis/EvalBar'
-import { type AnalyzedPosition, classifyAt, countMistakes, formatEvaluation, positionsOf } from '../features/analysis/game'
+import { type AnalyzedPosition, formatEvaluation, positionsOf } from '../features/analysis/game'
+import { GameReportPanel } from '../features/coach/GameReportPanel'
+import { buildReport } from '../features/coach/report'
 import { type AnalysisSource, downloadText, parsePgn, toPgn } from '../features/analysis/pgn'
 import { useGameAnalysis } from '../features/analysis/useGameAnalysis'
 import { type BoardGame, ChessBoard } from '../features/local-game/ChessBoard'
@@ -156,11 +158,11 @@ function Analysis({ source, gameId }: { source: AnalysisSource; gameId: string |
     return () => window.removeEventListener('keydown', onKey)
   }, [go, index, last])
 
-  const classifications = useMemo(
-    () => positions.map((_, i) => classifyAt(positions, analysis.evaluations, analysis.bestMoves, i)),
+  const report = useMemo(
+    () => buildReport(positions, analysis.evaluations, analysis.bestMoves),
     [positions, analysis],
   )
-  const mistakes = countMistakes(positions, classifications)
+  const classifications = useMemo(() => report.moves.map((move) => move?.quality ?? null), [report])
   const position = positions[index]!
   const evaluation = analysis.evaluations[index] ?? null
   const best = analysis.bestMoves[index] ?? null
@@ -215,26 +217,7 @@ function Analysis({ source, gameId }: { source: AnalysisSource; gameId: string |
               </div>
             </div>
           ) : (
-            <table className="text-sm">
-              <thead>
-                <tr className="text-text-muted">
-                  <th className="text-left font-semibold" />
-                  <th className="font-semibold">{t('game.side.white')}</th>
-                  <th className="font-semibold">{t('game.side.black')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(['inaccuracy', 'mistake', 'blunder'] as const).map((kind) => (
-                  <tr key={kind}>
-                    <td className={MARKS[kind]!.className}>
-                      {MARKS[kind]!.symbol} {t(`analysis.kind.${kind}`)}
-                    </td>
-                    <td className="text-center tabular-nums">{mistakes.white[kind]}</td>
-                    <td className="text-center tabular-nums">{mistakes.black[kind]}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <GameReportPanel report={report} current={index} onSelect={setIndex} />
           )}
 
           <div className="rounded-lg bg-surface-muted p-3 text-sm" aria-live="polite">
