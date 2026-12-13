@@ -82,6 +82,7 @@ Portão: lições e explorador de aberturas no ar; aulas ao vivo só abrem ao p�
 | C3.6 | Claude | Sala de aula em tempo real: tabuleiro compartilhado (professor move, monta posição, desenha setas), alunos assistindo, chat com filtro, professor pode passar a vez a um aluno | C3.5 | [x] |
 | C3.7 | Claude | Agenda: professor marca aulas, alunos se inscrevem, lista em /aulas, horas dadas e avaliação dos alunos no perfil do professor | C3.6 | [x] |
 | C3.8 | Claude | Voz e vídeo nas aulas com LiveKit (open source). **Antes:** o Morfeu escolhe entre hospedar o LiveKit no próprio servidor ou criar conta no LiveKit Cloud (plano grátis). Escolha: LiveKit no próprio servidor | C3.6 | [x] |
+| C3.9 | Claude | Sons no tabuleiro: lance, captura, roque, promoção, xeque, início e fim de partida, pouco tempo no relógio; feitos no navegador com Web Audio (sem arquivos de áudio de terceiros); botão de som no topo | C1.4 | [x] |
 | G3.1 | ChatGPT | Textos da trilha de iniciante (pt-BR e inglês) no formato da C3.2: como cada peça anda, xeque, mate, roque, en passant, promoção | C3.2 | [ ] |
 | G3.2 | ChatGPT | Testes da árvore de aberturas (posições iguais por ordens diferentes de lances, contagem de resultados, nome da abertura mais específica) | C3.1 | [ ] |
 | G3.3 | ChatGPT | Guia do professor voluntário (`docs/guia-professor.md`): como dar aula, regras com menores, como denunciar | C3.5 | [ ] |
