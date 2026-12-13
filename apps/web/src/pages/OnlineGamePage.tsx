@@ -1,5 +1,5 @@
 import type { Color, GameState, PlayerInfo } from '@chessforall/shared'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 import { Button, Card, Container } from '../components/ui'
@@ -11,6 +11,7 @@ import { type ClockSnapshot, displayedMs, formatClock } from '../features/online
 import { ReportDialog } from '../features/moderation/ReportDialog'
 import { GameChat } from '../features/online/GameChat'
 import { useOnlineGame } from '../features/online/useOnlineGame'
+import { playSound } from '../features/sound/player'
 
 /** /jogar/:id: an online game by link, as a player or a spectator. */
 export function OnlineGamePage() {
@@ -22,6 +23,15 @@ export function OnlineGamePage() {
   const [flipped, setFlipped] = useState(false)
   const [copied, setCopied] = useState(false)
   const [reporting, setReporting] = useState(false)
+  const status = state?.status
+  const lastStatus = useRef(status)
+
+  // The start sound when the second player sits down (or on arrival at a fresh game).
+  useEffect(() => {
+    const before = lastStatus.current
+    lastStatus.current = status
+    if (status === 'started' && before !== 'started' && (state?.moves.length ?? 0) === 0) playSound('gameStart')
+  }, [status, state?.moves.length])
 
   useEffect(() => {
     document.title = `${t('online.title')} · chessForAll`
@@ -62,9 +72,9 @@ export function OnlineGamePage() {
       <h1 className="sr-only">{t('online.title')}</h1>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="mx-auto flex w-full max-w-[min(100%,74vh)] flex-col gap-2">
-          <PlayerBar player={state[top]} color={top} state={state} snapshot={game.snapshot} turn={game.turn} />
+          <PlayerBar player={state[top]} color={top} state={state} snapshot={game.snapshot} turn={game.turn} mine={myColor === top} />
           <ChessBoard game={game.board} orientation={bottom} playerSide={myColor} disabled={myColor === null} />
-          <PlayerBar player={state[bottom]} color={bottom} state={state} snapshot={game.snapshot} turn={game.turn} />
+          <PlayerBar player={state[bottom]} color={bottom} state={state} snapshot={game.snapshot} turn={game.turn} mine={myColor === bottom} />
         </div>
 
         <Card className="flex flex-col gap-4">
@@ -193,15 +203,20 @@ function RatingChange({ diff }: { diff: number }) {
   return <span className={`shrink-0 text-sm font-semibold tabular-nums ${tone}`}>{diff > 0 ? `+${diff}` : diff}</span>
 }
 
+/** Under this, the user's own clock beeps once. */
+const LOW_TIME_MS = 10_000
+
 function PlayerBar(props: {
   player: PlayerInfo | null
   color: Color
   state: GameState
   snapshot: ClockSnapshot | null
   turn: Color
+  /** The clock of the user's own side: it warns once when time runs low. */
+  mine: boolean
 }) {
   const { t } = useTranslation()
-  const { player, color, state, snapshot, turn } = props
+  const { player, color, state, snapshot, turn, mine } = props
   const [now, setNow] = useState(() => performance.now())
   const ticking = snapshot?.clock.running === true && turn === color && state.status === 'started'
 
@@ -212,6 +227,17 @@ function PlayerBar(props: {
   }, [ticking])
 
   const ms = snapshot ? displayedMs(snapshot, color, turn, ticking ? now : snapshot.receivedAt) : state.timeControl.initialSeconds * 1000
+  const lowTimeWarned = useRef(false)
+
+  useEffect(() => {
+    if (!mine || !ticking) return
+    if (ms <= LOW_TIME_MS && ms > 0 && !lowTimeWarned.current) {
+      lowTimeWarned.current = true
+      playSound('lowTime')
+    } else if (ms > LOW_TIME_MS * 1.5) {
+      lowTimeWarned.current = false // the increment brought time back: warn again next time
+    }
+  }, [mine, ticking, ms])
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2">
