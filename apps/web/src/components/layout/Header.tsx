@@ -4,6 +4,7 @@ import { Link, NavLink } from 'react-router'
 import { Container } from '../ui'
 import { AccountMenu } from './AccountMenu'
 import { NAV_ITEMS } from './navItems'
+import { SoundToggle } from '../../features/sound/SoundToggle'
 import { ThemeToggle } from './ThemeToggle'
 
 // Estilo do link do menu; o link da página atual fica destacado
@@ -51,6 +52,7 @@ export function Header() {
           <div className="hidden md:block">
             <AccountMenu />
           </div>
+          <SoundToggle />
           <ThemeToggle />
 
           {/* Botão hambúrguer (só no celular) */}
