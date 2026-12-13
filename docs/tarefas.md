@@ -87,6 +87,26 @@ Portão: lições e explorador de aberturas no ar; aulas ao vivo só abrem ao p�
 | G3.3 | ChatGPT | Guia do professor voluntário (`docs/guia-professor.md`): como dar aula, regras com menores, como denunciar | C3.5 | [ ] |
 | G3.4 | ChatGPT | Revisar as traduções das telas da Fase 3 | C3.3 a C3.7 | [ ] |
 
+## Fase 4: Treinador
+
+Portão: começa só quando o Morfeu der o sinal. Antes de abrir ao público, os comentários do treinador revisados nas duas línguas (G4.1, G4.3).
+
+| # | Dono | Tarefa | Depende de | Status |
+| --- | --- | --- | --- | --- |
+| C4.1 | Claude | Classificação dos lances em `packages/shared`: melhor, bom, imprecisão, erro, erro grave, brilhante, a partir da avaliação antes e depois (reaproveita a lógica do /analisar) e precisão de 0 a 100 por lado | C1.9 | [ ] |
+| C4.2 | Claude | Motivos no tabuleiro para o comentário: peça deixada sem defesa, material perdido ou ganho, mate perdido ou encontrado, garfo, cravada, xeque | C4.1 | [ ] |
+| C4.3 | Claude | Formato das falas do treinador: frases prontas por tipo de lance e motivo, com variáveis (peça, casa, melhor lance), em pt-BR e inglês | C4.2 | [ ] |
+| C4.4 | Claude | Tela "Jogar com treinador" em /treinador: partida contra o computador, balão do treinador a cada lance, dica antes de jogar, desfazer o último lance, escolha de personagem e nível | C4.3 | [ ] |
+| C4.5 | Claude | Relatório no fim da partida: precisão, contagem por tipo de lance, momentos decisivos com o melhor lance, gráfico da avaliação, abrir no /analisar; também para partidas online já jogadas | C4.1 | [ ] |
+| C4.6 | Claude | Lições com treinador: os passos das lições de /aprender podem ter falas do treinador e exercícios contra ele | C4.4, C3.3 | [ ] |
+| G4.1 | ChatGPT | Escrever as frases do treinador (pelo menos 5 por tipo de lance e motivo) em pt-BR e inglês, no formato da C4.3 | C4.3 | [ ] |
+| G4.2 | ChatGPT | Testes da classificação e da precisão com posições conhecidas | C4.1 | [ ] |
+| G4.3 | ChatGPT | Revisar as traduções das telas da Fase 4 | C4.4, C4.5 | [ ] |
+
+## Fase 5: Escala
+
+Torneios (arena e suíço), antitrapaça, painel de moderação e PWA. As tarefas são detalhadas quando a Fase 4 acabar.
+
 ## Segurança (S): repetir antes de cada publicação
 
 Uma passada de segurança no fim de cada fase e antes de publicar, seguindo o checklist de [`docs/seguranca.md`](seguranca.md).
@@ -97,6 +117,7 @@ Uma passada de segurança no fim de cada fase e antes de publicar, seguindo o ch
 | S2 | Claude | Aplicação: limites por IP e por conexão, tamanho máximo de corpo e de mensagem, cookies seguros, cabeçalhos de segurança e CSP no Caddy, `docs/seguranca.md` | S1 | [x] |
 | S3 | Claude | Passada antes de publicar o MVP: checklist completo de `docs/seguranca.md` no servidor de verdade | C1.11 | [ ] |
 | S4 | Claude | Passada no fim da Fase 3 (aulas ao vivo: vídeo, menores de idade, permissões de câmera e microfone) | Fase 3 | [ ] |
+| S5 | Claude | Passada no fim da Fase 4 | Fase 4 | [ ] |
 
 ## Revisões
 

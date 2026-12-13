@@ -30,7 +30,7 @@ Regras para as aulas com professores voluntários (tarefa C3.5). Elas valem ante
 ## O que a sala de aula (C3.6) precisa fazer
 
 - [x] Recusar a entrada conforme `classAccess(grupo, visibilidade)`: `needs_birth_year`, `too_young` ou `open_only`.
-- [x] Guardar o registro da aula (lances, posições montadas e chat, com o texto original) na tabela `class_event`, para a moderação. Manter por pelo menos 180 dias (a limpeza automática fica para a Fase 4).
+- [x] Guardar o registro da aula (lances, posições montadas e chat, com o texto original) na tabela `class_event`, para a moderação. Manter por pelo menos 180 dias (a limpeza automática fica para a Fase 5).
 - [x] Ter um botão de denúncia dentro da sala, usando `POST /api/reports` com a aula.
 - [x] Filtrar o chat da sala como o da partida (`censorChat`), com o mesmo limite de mensagens.
 - [x] Deixar o professor remover um aluno da sala (ele não volta para aquela aula).
