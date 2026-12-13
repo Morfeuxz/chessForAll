@@ -274,6 +274,7 @@
     "next": "Next move",
     "last": "Last move",
     "kind": {
+      "brilliant": "Brilliant move",
       "best": "Best move",
       "good": "Good move",
       "inaccuracy": "Inaccuracy",
