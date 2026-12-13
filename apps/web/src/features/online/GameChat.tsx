@@ -41,7 +41,7 @@ export function GameChat({ messages, myId, canWrite, send }: Props) {
     const failure = await send(text)
     setSending(false)
     if (failure) {
-      setError(t(failure.code === 'rate_limited' ? 'chat.rateLimited' : 'chat.failed'))
+      setError(t(failure.code === 'rate_limited' ? 'chat.rateLimited' : failure.code === 'unauthorized' ? 'chat.off' : 'chat.failed'))
       return
     }
     setError(null)

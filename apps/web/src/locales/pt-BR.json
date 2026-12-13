@@ -353,7 +353,8 @@
     "send": "Enviar",
     "guest": "Crie uma conta para escrever no chat.",
     "rateLimited": "Muitas mensagens seguidas. Espere alguns segundos.",
-    "failed": "Não foi possível enviar a mensagem."
+    "failed": "Não foi possível enviar a mensagem.",
+    "off": "O chat está desligado nesta partida: um jogador bloqueou o outro ou é menor de 18 anos."
   },
   "publicProfile": {
     "notFound": "Jogador não encontrado",

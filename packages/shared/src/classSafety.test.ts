@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ageGroup, canTeach, classAccess, isValidBirthYear } from './classSafety.ts'
+import { ageGroup, canChatPrivately, canTeach, classAccess, isValidBirthYear } from './classSafety.ts'
 
 const now = new Date('2026-12-11T12:00:00Z')
 
@@ -35,5 +35,15 @@ describe('classAccess', () => {
     expect(canTeach('adult')).toBe(true)
     expect(canTeach('minor')).toBe(false)
     expect(canTeach('unknown')).toBe(false)
+  })
+})
+
+describe('canChatPrivately', () => {
+  it('turns the game chat off when a player is under 18', () => {
+    expect(canChatPrivately('adult', 'adult')).toBe(true)
+    expect(canChatPrivately('adult', 'unknown')).toBe(true)
+    expect(canChatPrivately('adult', 'minor')).toBe(false)
+    expect(canChatPrivately('child', 'adult')).toBe(false)
+    expect(canChatPrivately('minor', 'minor')).toBe(false)
   })
 })

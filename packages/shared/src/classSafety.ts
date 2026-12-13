@@ -54,3 +54,13 @@ export function classAccess(group: AgeGroup, visibility: ClassVisibility): 'ok' 
 export function canTeach(group: AgeGroup): boolean {
   return group === 'adult'
 }
+
+/**
+ * Whether two players may use the game chat, which only the two of them see.
+ * There are no private messages with children or minors on the site
+ * (docs/aulas-seguranca.md), so the chat is off when either one is under 18.
+ */
+export function canChatPrivately(a: AgeGroup, b: AgeGroup): boolean {
+  const young = (group: AgeGroup) => group === 'child' || group === 'minor'
+  return !young(a) && !young(b)
+}

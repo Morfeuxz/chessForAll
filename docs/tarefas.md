@@ -116,7 +116,7 @@ Uma passada de segurança no fim de cada fase e antes de publicar, seguindo o ch
 | S1 | Claude | Segredos e banco: servidor recusa valores de exemplo em produção, papel do banco sem superusuário, Redis com senha, rede interna, portas de dev só em 127.0.0.1, `pnpm audit` | C1.11 | [x] |
 | S2 | Claude | Aplicação: limites por IP e por conexão, tamanho máximo de corpo e de mensagem, cookies seguros, cabeçalhos de segurança e CSP no Caddy, `docs/seguranca.md` | S1 | [x] |
 | S3 | Claude | Passada antes de publicar o MVP: checklist completo de `docs/seguranca.md` no servidor de verdade | C1.11 | [ ] |
-| S4 | Claude | Passada no fim da Fase 3 (aulas ao vivo: vídeo, menores de idade, permissões de câmera e microfone) | Fase 3 | [ ] |
+| S4 | Claude | Passada no fim da Fase 3 (aulas ao vivo: vídeo, menores de idade, permissões de câmera e microfone) | Fase 3 | [x] |
 | S5 | Claude | Passada no fim da Fase 4 | Fase 4 | [ ] |
 
 ## Revisões

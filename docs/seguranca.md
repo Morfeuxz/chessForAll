@@ -66,7 +66,7 @@ O código fica em `apps/server/src/security/rateLimit.ts`.
 ## Containers
 
 - Servidor sem nenhuma capability do Linux (`cap_drop: ALL`) e com `no-new-privileges`; roda como usuário `node`, não root.
-- Só o Caddy publica portas (80 e 443).
+- Só o Caddy (80 e 443) e as portas de mídia do LiveKit (7881/tcp e 7882/udp) ficam publicados. O LiveKit também roda sem capabilities e com `no-new-privileges`.
 
 ## Dependências
 
@@ -74,15 +74,25 @@ O código fica em `apps/server/src/security/rateLimit.ts`.
 - Aceito por enquanto: alerta moderado do `esbuild 0.18` dentro do `drizzle-kit`, que é ferramenta de desenvolvimento e não vai para a imagem de produção.
 - `minimumReleaseAge` de 1 dia protege contra pacotes recém-publicados e maliciosos; `allowBuilds` limita quem roda script de instalação.
 
+## Passadas feitas
+
+- **S1 e S2** (Fase 1): segredos, banco, Redis, limites, cookies e cabeçalhos (acima).
+- **S4** (fim da Fase 3, 13/12/2026), sobre as aulas ao vivo e os menores de idade:
+  - Voz e vídeo: permissões no token assinado pelo servidor, aluno nunca manda vídeo, em aula aberta aluno não fala, a API do LiveKit (7880) e o `/twirp` não passam pelo Caddy, só o `/rtc`. Detalhes em `docs/aulas-seguranca.md`.
+  - **Corrigido:** o chat da partida era uma conversa a dois, ou seja, mensagem privada. Agora fica desligado quando um dos jogadores tem menos de 18 anos (`canChatPrivately`), como diz `docs/aulas-seguranca.md`.
+  - Conferido: rotas e eventos novos da Fase 3 exigem conta e checam quem pode (professor, presente na sala, convidado, idade); sem SQL montado à mão (Drizzle); avaliações e inscrições não mostram o nome dos alunos; textos livres (apresentação, comentário, chat) passam pelo filtro e o React escapa tudo.
+  - `pnpm audit --prod`: só o alerta já aceito do `esbuild` (acima).
+  - Pendências conhecidas, para a Fase 5: limpeza automática do registro das aulas depois de 180 dias; painel de moderação; aulas que ninguém encerra ficam "ao vivo" na lista; sem servidor TURN, quem está atrás de rede muito fechada pode não conseguir áudio (a porta 7881/tcp resolve a maioria dos casos). Quem não informou o ano de nascimento é tratado como adulto no chat da partida (não há como saber); as aulas pedem o ano antes de entrar.
+
 ## Checklist antes de publicar
 
 Repita a cada publicação (tarefa S de cada fase em `docs/tarefas.md`):
 
-- [ ] `deploy/.env` com `BETTER_AUTH_SECRET`, `POSTGRES_PASSWORD`, `APP_DB_PASSWORD` e `REDIS_PASSWORD` novos e diferentes; `chmod 600`.
+- [ ] `deploy/.env` com `BETTER_AUTH_SECRET`, `POSTGRES_PASSWORD`, `APP_DB_PASSWORD`, `REDIS_PASSWORD` e `LIVEKIT_API_SECRET` novos e diferentes; `chmod 600`.
 - [ ] O servidor sobe em produção sem a mensagem `Unsafe production settings`.
-- [ ] `docker compose ps`: só o Caddy com portas publicadas.
+- [ ] `docker compose ps`: só o Caddy (80, 443) e o LiveKit (7881, 7882/udp) com portas publicadas; `curl http://IP:7880` de fora não responde.
 - [ ] `curl -I https://SEU_SITE/` mostra `content-security-policy` e `strict-transport-security`.
-- [ ] Abrir o site e conferir no console do navegador que nada foi bloqueado pela CSP (jogar contra o computador, partida online, puzzles).
+- [ ] Abrir o site e conferir no console do navegador que nada foi bloqueado pela CSP (jogar contra o computador, partida online, puzzles, uma aula com áudio e vídeo).
 - [ ] `pnpm audit --prod`: nada alto ou crítico sem explicação aqui.
 - [ ] Backup do banco testado (gerar e restaurar num banco de teste).
 - [ ] Revisar este arquivo com o que mudou desde a última vez.
