@@ -8,6 +8,7 @@ import { MoveList } from '../features/game-ui/MoveList'
 import { ChessBoard } from '../features/local-game/ChessBoard'
 import { OnlinePanel } from '../features/online/OnlinePanel'
 import { useLocalGame } from '../features/local-game/useLocalGame'
+import { playSound } from '../features/sound/player'
 
 type Mode = 'computer' | 'local' | 'online'
 type Side = 'white' | 'black'
@@ -44,6 +45,7 @@ export function PlayPage() {
     setPlayerSide(side)
     setOrientation(nextMode === 'computer' ? side : 'white')
     game.reset()
+    if (nextMode !== 'online') playSound('gameStart')
   }
 
   function undo() {

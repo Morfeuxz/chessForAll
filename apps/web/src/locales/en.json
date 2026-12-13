@@ -14,6 +14,10 @@
     "closeMenu": "Close menu",
     "openings": "Openings"
   },
+  "sound": {
+    "turnOn": "Turn sounds on",
+    "turnOff": "Turn sounds off"
+  },
   "theme": {
     "toLight": "Switch to light theme",
     "toDark": "Switch to dark theme"
