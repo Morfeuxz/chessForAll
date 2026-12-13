@@ -31,10 +31,21 @@ O MVP é jogar online contra pessoas e contra o computador, com análise grátis
 | Professores ao vivo | Fase 3 | Salas de aula com tabuleiro compartilhado, voz/vídeo, agenda de voluntários |
 | Lições interativas | Fase 3 | Trilhas para iniciante, intermediário e avançado, com exercícios |
 | Explorador de aberturas | Fase 3 | Árvore de aberturas a partir das partidas da própria plataforma |
-| Torneios | Fase 4 | Arena e sistema suíço |
-| Antitrapaça | Fase 4 | Comparação de lances com o motor, tempo por lance, revisão humana |
-| App mobile | Fase 4 | PWA primeiro; app nativo só se fizer falta |
+| Treinador nas partidas | Fase 4 | Partida contra o computador com um treinador que comenta cada lance (bom, imprecisão, erro grave, melhor lance), dica antes de jogar e relatório no fim (precisão, erros, lances brilhantes, momentos decisivos) |
+| Torneios | Fase 5 | Arena e sistema suíço |
+| Antitrapaça | Fase 5 | Comparação de lances com o motor, tempo por lance, revisão humana |
+| App mobile | Fase 5 | PWA primeiro; app nativo só se fizer falta |
 | Tradução | Contínuo | Português e inglês desde o início, i18n aberto à comunidade |
+
+## Treinador nas partidas (Fase 4)
+
+A ideia é parecida com as aulas com bot de outros sites, mas grátis e sem IA paga:
+
+- O Stockfish roda no navegador (o mesmo do /analisar) e avalia cada lance do aluno logo depois que ele joga.
+- A diferença de avaliação classifica o lance (melhor, bom, imprecisão, erro, erro grave, brilhante) com as regras que o /analisar já usa.
+- O treinador "fala" com frases prontas, escritas por nós em pt-BR e inglês, escolhidas pelo tipo do lance e pelo motivo encontrado no tabuleiro (peça deixada sem defesa, mate perdido, garfo, ganho de material). Nada de modelo de linguagem: custo zero e nada de texto inventado.
+- No fim sai um relatório: precisão de cada lado (0 a 100, a partir da perda média de avaliação), contagem por tipo de lance, os 3 momentos decisivos com o melhor lance, gráfico da avaliação e um link para revisar no /analisar.
+- Personagens de treinador com nome e avatar próprios (desenhos nossos, nada copiado de outro site), com níveis de força diferentes.
 
 ## Arquitetura e stack
 
@@ -116,7 +127,8 @@ O MVP fica no ar em cerca de 2 a 3 meses; aulas ao vivo chegam na Fase 3, depois
 | 1 | MVP | Contas, jogar contra o computador, partida online, rating, análise, PGN | MVP publicado e usado por alguém |
 | 2 | Comunidade | Puzzles, chat, amigos, denúncia | Comunidade ativa e moderação funcionando |
 | 3 | Aprender | Professores ao vivo, lições, explorador de aberturas | Código de conduta e segurança de menores prontos |
-| 4 | Escala | Torneios, antitrapaça, PWA | – |
+| 4 | Treinador | Partidas e lições com treinador que comenta os lances, relatório detalhado no fim | Comentários revisados nas duas línguas |
+| 5 | Escala | Torneios, antitrapaça, PWA | – |
 
 Segurança não é uma fase só: ao fim de cada fase, e sempre antes de publicar, há uma passada de segurança (tarefas S em `docs/tarefas.md`) com o checklist de `docs/seguranca.md`.
 
@@ -150,7 +162,7 @@ O maior risco é o escopo: um site completo como os grandes levou anos e muitas 
 | --- | --- |
 | Escopo grande demais | Só começar a Fase 2 com o MVP publicado e usado por alguém |
 | Código inconsistente entre IAs | Contratos em `packages/shared`, lint e testes no CI, você revisa todo merge |
-| Trapaça com motor | Servidor como autoridade desde o início; antitrapaça de verdade na Fase 4 |
+| Trapaça com motor | Servidor como autoridade desde o início; antitrapaça de verdade na Fase 5 |
 | Segurança de menores nas aulas | Código de conduta, salas abertas ou gravadas, denúncia, antes de lançar professores |
 | Custo crescer com usuários | Análise no navegador, doações, servidor único bem dimensionado |
 | Problemas de marca ou licença | Nome e assets próprios; licença AGPL-3.0; créditos aos projetos usados |

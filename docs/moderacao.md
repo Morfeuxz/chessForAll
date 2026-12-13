@@ -40,7 +40,7 @@ Fechar uma denúncia já tratada: `update report set status = 'closed' where id 
 
 ## Depois
 
-Um painel de moderação, com papéis de moderador, avisos, silenciar e suspender, fica para a Fase 4, junto com a antitrapaça.
+Um painel de moderação, com papéis de moderador, avisos, silenciar e suspender, fica para a Fase 5, junto com a antitrapaça.
 
 ## Professores voluntários
 
