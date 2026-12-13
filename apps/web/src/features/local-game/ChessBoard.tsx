@@ -2,6 +2,7 @@ import type { Square } from 'chess.js'
 import { type CSSProperties, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Chessboard } from 'react-chessboard'
+import { useBoardSounds } from '../sound/useBoardSounds'
 import type { MoveRequest, PromotionPiece } from './useLocalGame'
 
 /** What the board needs from a game: local, against the computer or online. */
@@ -56,6 +57,7 @@ export function ChessBoard({ game, orientation, playerSide = null, disabled = fa
   const { t } = useTranslation()
   const [selected, setSelected] = useState<Square | null>(null)
   const [pendingPromotion, setPendingPromotion] = useState<{ from: Square; to: Square } | null>(null)
+  useBoardSounds(game.fen, game.history.at(-1), Boolean(game.outcome))
 
   function tryMove(from: Square, to: Square): boolean {
     setSelected(null)
