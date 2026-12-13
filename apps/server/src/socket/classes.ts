@@ -60,6 +60,7 @@ export function registerClassHandlers(socket: GameSocket, classes: ClassroomServ
   socket.on('class:chat', (p, ack) => reply(ack, (s, id) => s.chat(id, user(), field(p, 'text')), p))
   socket.on('class:kick', (p, ack) => reply(ack, (s, id) => s.kick(id, user(), field(p, 'username')), p))
   socket.on('class:end', (p, ack) => reply(ack, (s, id) => s.end(id, user()), p))
+  socket.on('class:media', (p, ack) => reply(ack, (s, id) => s.media(id, user()), p))
 
   socket.on('disconnect', () => {
     if (!classes) return

@@ -90,7 +90,7 @@ pnpm install
 pnpm dev
 ```
 
-Se o Docker reclamar de `port is already allocated`, outra coisa na máquina já usa a porta (por exemplo, um PostgreSQL instalado). Mude `POSTGRES_PORT` (ou `REDIS_PORT`) no `.env`, por exemplo para 5433, ajuste a porta no `DATABASE_URL` (ou `REDIS_URL`) e rode `docker compose up -d` de novo. O Redis é opcional: `docker compose up -d postgres` sobe só o banco.
+Se o Docker reclamar de `port is already allocated`, outra coisa na máquina já usa a porta (por exemplo, um PostgreSQL instalado). Mude `POSTGRES_PORT` (ou `REDIS_PORT`) no `.env`, por exemplo para 5433, ajuste a porta no `DATABASE_URL` (ou `REDIS_URL`) e rode `docker compose up -d` de novo. O Redis e o LiveKit (voz e vídeo das aulas) são opcionais: `docker compose up -d postgres` sobe só o banco.
 
 O servidor aplica as migrations do banco sozinho ao subir. Também dá para rodar à mão com `pnpm --filter @chessforall/server db:migrate`.
 

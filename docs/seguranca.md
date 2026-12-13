@@ -9,9 +9,16 @@ Como o chessForAll protege contas, banco de dados e segredos, e o checklist para
   - `BETTER_AUTH_SECRET` de desenvolvimento ou com cara de exemplo (`change-me`, `secret`...);
   - `DATABASE_URL` faltando, com senha curta (menos de 16 caracteres) ou óbvia, ou com o usuário `postgres`/`root`;
   - `REDIS_URL` sem senha forte;
-  - `PUBLIC_URL` ou `CORS_ORIGINS` sem `https` (ou `CORS_ORIGINS=*`).
+  - `PUBLIC_URL` ou `CORS_ORIGINS` sem `https` (ou `CORS_ORIGINS=*`);
+  - `LIVEKIT_API_SECRET` com menos de 32 caracteres ou com cara de exemplo (o `secret` do modo de desenvolvimento), ou `LIVEKIT_PUBLIC_URL` sem `wss://`.
 - Gere cada senha com `openssl rand -hex 24`, todas diferentes, e deixe o arquivo só para o dono: `chmod 600 deploy/.env`.
 - Desenvolvimento usa senhas fracas de propósito (`chessforall`), mas o `docker-compose.yml` publica o Postgres e o Redis só em `127.0.0.1`: ninguém da rede alcança.
+
+## Voz e vídeo (LiveKit)
+
+- O LiveKit roda na mesma máquina (`deploy/compose.yml`). A sinalização passa pelo Caddy em `/rtc` (HTTPS); só as portas de mídia ficam abertas: 7881/tcp e 7882/udp. A API dele (7880) não é publicada: só o servidor e o Caddy chegam nela, pela rede interna do Docker.
+- O servidor assina tokens curtos (4 h, uma aula) com as permissões mínimas; as regras com menores estão em `docs/aulas-seguranca.md`.
+- Em desenvolvimento o `docker-compose.yml` roda o LiveKit em modo `--dev` (chave `devkey`/`secret`) com as portas só em `127.0.0.1`.
 
 ## Banco de dados (PostgreSQL)
 
@@ -54,7 +61,7 @@ O código fica em `apps/server/src/security/rateLimit.ts`.
 `deploy/Caddyfile` manda em todas as respostas:
 
 - `Content-Security-Policy`: só scripts, estilos, workers e conexões do próprio site; `'wasm-unsafe-eval'` existe só para o Stockfish (WebAssembly). Por isso não há script inline no `index.html` (o tema fica em `public/theme.js`). Se um recurso novo for bloqueado, ajuste a CSP no mesmo PR.
-- `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` (sem câmera e microfone por enquanto; as aulas ao vivo vão precisar liberar) e `Cross-Origin-Opener-Policy`.
+- `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` (câmera e microfone só para o próprio site, por causa das aulas; o navegador ainda pede licença à pessoa) e `Cross-Origin-Opener-Policy`.
 
 ## Containers
 

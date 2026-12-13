@@ -1,3 +1,5 @@
+import type { LiveKitConfig } from './classes/media.ts'
+
 export interface OAuthApp {
   clientId: string
   clientSecret: string
@@ -26,6 +28,8 @@ export interface Config {
   oauth: { github: OAuthApp | null; google: OAuthApp | null }
   /** Behind a reverse proxy (Caddy in production): trust its X-Forwarded-* headers. */
   trustProxy: boolean
+  /** Self-hosted LiveKit for the classes' voice and video; null turns them off. */
+  livekit: LiveKitConfig | null
   /** Request limits per IP and per socket (always on in production). */
   rateLimit: boolean
   logLevel: string
@@ -64,6 +68,7 @@ export function loadConfig(env: Env = process.env): Config {
       google: oauthApp(env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET),
     },
     trustProxy: env.TRUST_PROXY === 'true',
+    livekit: liveKit(env),
     rateLimit: isProduction || env.RATE_LIMIT === 'on',
     logLevel: env.LOG_LEVEL ?? 'info',
     prettyLogs: !isProduction && env.LOG_PRETTY !== 'false',
@@ -112,6 +117,14 @@ function checkProduction(env: Env, authSecret: string, corsOrigins: string[]): v
     problems.push('CORS_ORIGINS must list https:// origins (no "*")')
   }
 
+  if (env.LIVEKIT_URL) {
+    const secret = env.LIVEKIT_API_SECRET ?? ''
+    if (secret.length < 32 || secret === DEV_LIVEKIT_SECRET || PLACEHOLDER.test(secret)) {
+      problems.push('LIVEKIT_API_SECRET needs 32+ random characters (openssl rand -base64 32)')
+    }
+    if (env.LIVEKIT_PUBLIC_URL && !env.LIVEKIT_PUBLIC_URL.startsWith('wss://')) problems.push('LIVEKIT_PUBLIC_URL must start with wss://')
+  }
+
   if (problems.length > 0) {
     throw new Error(`Unsafe production settings:\n- ${problems.join('\n- ')}`)
   }
@@ -123,6 +136,21 @@ function parseUrl(value: string | undefined): URL | null {
     return new URL(value)
   } catch {
     return null
+  }
+}
+
+/** Key pair of LiveKit's development mode (livekit-server --dev). */
+const DEV_LIVEKIT_SECRET = 'secret'
+
+/** LiveKit is on when LIVEKIT_URL is set; key and secret are then required. */
+function liveKit(env: Env): LiveKitConfig | null {
+  if (!env.LIVEKIT_URL) return null
+  if (!env.LIVEKIT_API_KEY || !env.LIVEKIT_API_SECRET) throw new Error('LIVEKIT_URL needs LIVEKIT_API_KEY and LIVEKIT_API_SECRET')
+  return {
+    url: env.LIVEKIT_URL,
+    publicUrl: env.LIVEKIT_PUBLIC_URL ?? '',
+    apiKey: env.LIVEKIT_API_KEY,
+    apiSecret: env.LIVEKIT_API_SECRET,
   }
 }
 

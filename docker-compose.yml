@@ -28,5 +28,15 @@ services:
       timeout: 3s
       retries: 10
 
+  # Voz e vídeo das aulas (LiveKit, open source) em modo de desenvolvimento:
+  # chaves devkey/secret, só nesta máquina. O Vite repassa /rtc para cá.
+  livekit:
+    image: livekit/livekit-server:v1.14.0
+    command: --dev --bind 0.0.0.0 --node-ip 127.0.0.1
+    ports:
+      - "127.0.0.1:7880:7880"
+      - "127.0.0.1:7881:7881"
+      - "127.0.0.1:7882:7882/udp"
+
 volumes:
   postgres_data:

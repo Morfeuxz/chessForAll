@@ -34,7 +34,7 @@ Regras para as aulas com professores voluntários (tarefa C3.5). Elas valem ante
 - [x] Ter um botão de denúncia dentro da sala, usando `POST /api/reports` com a aula.
 - [x] Filtrar o chat da sala como o da partida (`censorChat`), com o mesmo limite de mensagens.
 - [x] Deixar o professor remover um aluno da sala (ele não volta para aquela aula).
-- [ ] Voz e vídeo (C3.8): em aula com menor, só o professor liga câmera e microfone; alunos falam pelo chat.
+- [x] Voz e vídeo (C3.8): em aula com menor, só o professor liga câmera e microfone; alunos falam pelo chat.
 
 ## Agenda e avaliações (C3.7)
 
@@ -42,10 +42,22 @@ Regras para as aulas com professores voluntários (tarefa C3.5). Elas valem ante
 - O professor vê só quantos se inscreveram, não quem. A lista de inscritos não aparece para ninguém.
 - Só quem esteve na sala avalia, e só depois que a aula acaba. As avaliações aparecem no perfil do professor sem o nome do aluno, e o comentário passa pelo filtro do chat.
 
+## Voz e vídeo (C3.8)
+
+LiveKit (open source) na mesma máquina do site, sem conta em serviço externo. As regras ficam no servidor, no token que ele assina (`classes/media.ts`), e não no navegador:
+
+- Só quem está na sala recebe o token (`class:media`); ele vale 4 horas e só para aquela aula.
+- O professor (sempre adulto) pode mandar câmera e microfone.
+- Aluno **nunca** manda vídeo. Em aula aberta (onde pode haver menores) aluno não manda nada: ouve e vê o professor e escreve no chat.
+- Em aula fechada (só adultos convidados) o aluno com a vez pode falar. Quando o professor tira a vez, o servidor manda o LiveKit cortar o microfone na hora.
+- Ninguém manda dados pelo LiveKit (`canPublishData: false`): o chat continua pelo servidor, com filtro e registro.
+- Aluno removido sai também da chamada; quando a aula acaba, a sala do LiveKit é fechada.
+- Áudio e vídeo **não são gravados** (gravar exigiria o Egress do LiveKit e guardar vídeo de menores). O registro da aula (`class_event`) anota quem pediu o token e com quais permissões.
+
 ## Antes de abrir ao público
 
 - [ ] Código de conduta (G2.3) e guia do professor (G3.3) publicados.
-- [x] Itens da C3.6 acima prontos (menos voz e vídeo, que é a C3.8).
+- [x] Itens da C3.6 acima prontos, com voz e vídeo (C3.8).
 - [ ] Passada de segurança S4 (`docs/seguranca.md`).
 
 ## Ver o registro de uma aula

@@ -1,4 +1,4 @@
-# Contrato da API (v0.20)
+# Contrato da API (v0.21)
 
 _Dono: Claude. Os outros leem e seguem; mudanças passam por PR do Claude._
 
@@ -149,6 +149,7 @@ Tipagem: `ClientToServerEvents` e `ServerToClientEvents` em `packages/shared/src
 | Versão | Data | Mudança |
 | --- | --- | --- |
 | v0.1 | 11/12/2026 | Primeira versão: partida, relógio, eventos de partida e `/health` |
+| v0.21 | 13/12/2026 | Voz e vídeo das aulas: evento `class:media` (`ClassIdPayload` → `ClassMediaAccess` `{ url, token, canCamera, canSpeak }`, um token do LiveKit só para quem está na sala; o professor manda câmera e microfone, o aluno só o microfone, só em aula fechada e só com a vez; em aula aberta os alunos só ouvem). Código de erro `media_unavailable` quando o servidor não tem LiveKit. `url` vazia quer dizer o próprio site (o proxy repassa `/rtc`) |
 | v0.20 | 11/12/2026 | Agenda das aulas: `ClassStatus` ganha `scheduled`; `ClassInfo.startsAt`, `durationMinutes`, `signups`, `signedUp`; `CreateClassRequest.startsAt` e `durationMinutes`; rotas `signup`, `start`, `review` e `/api/teachers/:username/reviews`; `TeacherStats` em `TeacherInfo`; código de erro `not_started` |
 | v0.19 | 11/12/2026 | Sala de aula: `ClassInfo`, `ClassroomState`, `ClassChatMessage`, `CreateClassRequest`, `cleanArrows`, rotas `/api/classes`, eventos `class:join`, `class:leave`, `class:move`, `class:position`, `class:arrows`, `class:turn`, `class:chat`, `class:kick`, `class:end`, `class:state`, `class:closed`; códigos de erro das aulas; `ReportRequest.classId` |
 | v0.18 | 11/12/2026 | Segurança das aulas: `CLASS_MIN_AGE`, `ADULT_AGE`, `AgeGroup`, `ageGroup`, `classAccess`, `canTeach`, `ClassVisibility`, rotas `/api/me/age`; pedido de professor exige adulto |

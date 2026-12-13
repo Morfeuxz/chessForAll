@@ -1,4 +1,4 @@
-import type { Ack, ApiError, ClassroomState, ClientToServerEvents, ServerToClientEvents } from '@chessforall/shared'
+import type { Ack, ApiError, ClassMediaAccess, ClassroomState, ClientToServerEvents, ServerToClientEvents } from '@chessforall/shared'
 import { Chess, type Square } from 'chess.js'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { io, type Socket } from 'socket.io-client'
@@ -52,6 +52,17 @@ export function useClassroom(classId: string, username: string | null) {
     [classId],
   )
 
+  /** A LiveKit ticket for the class's voice and video (only for people in the room). */
+  const requestMedia = useCallback(
+    () =>
+      new Promise<AckResult<ClassMediaAccess>>((resolve) => {
+        const socket = socketRef.current
+        if (!socket) return resolve({ ok: false, error: { code: 'internal', message: 'Not connected' } })
+        socket.emit('class:media', { classId }, resolve)
+      }),
+    [classId],
+  )
+
   const teacher = state !== null && username !== null && state.info.teacher.toLowerCase() === username.toLowerCase()
   const myTurn = teacher || (state?.turn != null && state.turn === username)
   const chess = useMemo(() => new Chess(state?.fen), [state?.fen])
@@ -86,5 +97,6 @@ export function useClassroom(classId: string, username: string | null) {
     giveTurn: (user: string | null) => send('class:turn', { username: user }),
     kick: (user: string) => send('class:kick', { username: user }),
     end: () => send('class:end', {}),
+    requestMedia,
   }
 }

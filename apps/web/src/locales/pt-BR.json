@@ -661,6 +661,22 @@
       "thanks": "Obrigado pela avaliação!",
       "failed": "Não deu para enviar a avaliação agora."
     },
-    "endedTitle": "A aula acabou"
+    "endedTitle": "A aula acabou",
+    "media": {
+      "title": "Voz e vídeo",
+      "join": "Entrar no áudio e vídeo",
+      "connecting": "Conectando...",
+      "unavailable": "Voz e vídeo não estão ligados neste servidor: acompanhe pelo tabuleiro e pelo chat.",
+      "failed": "Não deu para ligar o áudio. Confira a permissão do microfone ou tente de novo.",
+      "enableSound": "Ativar o som",
+      "cameraOn": "Ligar câmera",
+      "cameraOff": "Desligar câmera",
+      "micOn": "Ligar microfone",
+      "micOff": "Desligar microfone",
+      "leave": "Sair do áudio",
+      "listening": "Você está ouvindo a aula. O microfone libera quando o professor passar a vez para você. Alunos não usam câmera.",
+      "youMaySpeak": "Você está com a vez: pode ligar o microfone e falar.",
+      "listeningOpen": "Aula aberta: você ouve e vê o professor e fala com a turma pelo chat. Alunos não usam câmera nem microfone."
+    }
   }
 }

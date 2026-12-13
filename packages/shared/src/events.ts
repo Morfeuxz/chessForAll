@@ -4,6 +4,7 @@ import type {
   ClassArrowsPayload,
   ClassChatPayload,
   ClassIdPayload,
+  ClassMediaAccess,
   ClassKickPayload,
   ClassMovePayload,
   ClassPositionPayload,
@@ -48,6 +49,7 @@ export type ErrorCode =
   | 'removed'
   | 'class_ended'
   | 'not_started'
+  | 'media_unavailable'
 
 export interface JoinGamePayload {
   gameId: string
@@ -142,6 +144,8 @@ export interface ClientToServerEvents {
   'class:kick': (payload: ClassKickPayload, ack: Ack) => void
   /** Teacher only: ends the class for everyone. */
   'class:end': (payload: ClassIdPayload, ack: Ack) => void
+  /** Voice and video: a LiveKit token for someone in the room (v0.21). */
+  'class:media': (payload: ClassIdPayload, ack: Ack<ClassMediaAccess>) => void
 }
 
 export interface ServerToClientEvents {
