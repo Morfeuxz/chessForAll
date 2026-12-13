@@ -19,7 +19,7 @@ Regras para as aulas com professores voluntários (tarefa C3.5). Elas valem ante
 
 - **Aberta:** qualquer membro com idade informada pode assistir. O tabuleiro e o chat ficam registrados.
 - **Fechada:** só alunos convidados, e só adultos.
-- Não existe mensagem privada no site. A conversa da aula acontece no chat da sala, que todos os presentes veem.
+- Não existe mensagem privada no site. A conversa da aula acontece no chat da sala, que todos os presentes veem. O chat da partida (só os dois jogadores) fica desligado quando um deles tem menos de 18 anos.
 
 ## Professores
 
@@ -58,7 +58,7 @@ LiveKit (open source) na mesma máquina do site, sem conta em serviço externo. 
 
 - [ ] Código de conduta (G2.3) e guia do professor (G3.3) publicados.
 - [x] Itens da C3.6 acima prontos, com voz e vídeo (C3.8).
-- [ ] Passada de segurança S4 (`docs/seguranca.md`).
+- [x] Passada de segurança S4 (`docs/seguranca.md`).
 
 ## Ver o registro de uma aula
 

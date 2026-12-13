@@ -119,6 +119,18 @@ describe('game chat', () => {
     expect((await emit(white, 'chat:send', { gameId, text: 'oi' })).ok).toBe(true)
     expect((await received).text).toBe('oi')
   })
+
+  it('is off when a player is under 18 (no private messages with minors)', async () => {
+    const adult = await member('chat_gil')
+    const teen = await member('chat_hugo')
+    const year = new Date().getUTCFullYear()
+    await app.http.inject({ method: 'PUT', url: '/api/me/age', payload: { birthYear: year - 15 }, headers: { cookie: teen } })
+    await app.http.inject({ method: 'PUT', url: '/api/me/age', payload: { birthYear: 1990 }, headers: { cookie: adult } })
+    const { gameId, white, black } = await gameBetween(adult, teen)
+    expect(await emit(white, 'chat:send', { gameId, text: 'oi' })).toMatchObject({ ok: false, error: { code: 'unauthorized' } })
+    expect(await emit(black, 'chat:send', { gameId, text: 'oi' })).toMatchObject({ ok: false, error: { code: 'unauthorized' } })
+    expect(await emit(black, 'chat:history', { gameId })).toEqual({ ok: true, data: [] })
+  })
 })
 
 describe('ChatService rate limit', () => {

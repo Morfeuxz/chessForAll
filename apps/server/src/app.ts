@@ -10,6 +10,7 @@ import {
   type ExplorerResponse,
   type AgeRequest,
   type AgeResponse,
+  canChatPrivately,
   canTeach,
   isValidBirthYear,
   findLesson,
@@ -219,7 +220,9 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<App>
       ? new ChatService({
           db: deps.db,
           games,
-          canChat: async (a, b) => !(await eitherBlocked(deps.db!, a, b)),
+          canChat: async (a, b) =>
+            !(await eitherBlocked(deps.db!, a, b)) &&
+            canChatPrivately(await ageGroupOf(deps.db!, a), await ageGroupOf(deps.db!, b)),
           notify: (userIds, message) => io.to(userIds.map(userRoom)).emit('chat:message', message),
         })
       : null

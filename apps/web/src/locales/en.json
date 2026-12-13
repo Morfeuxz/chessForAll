@@ -353,7 +353,8 @@
     "send": "Send",
     "guest": "Create an account to write in the chat.",
     "rateLimited": "Too many messages in a row. Wait a few seconds.",
-    "failed": "The message could not be sent."
+    "failed": "The message could not be sent.",
+    "off": "The chat is off in this game: one player blocked the other or is under 18."
   },
   "publicProfile": {
     "notFound": "Player not found",
