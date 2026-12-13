@@ -12,7 +12,8 @@
     "puzzles": "Puzzles",
     "openMenu": "Abrir menu",
     "closeMenu": "Fechar menu",
-    "openings": "Aberturas"
+    "openings": "Aberturas",
+    "coach": "Treinador"
   },
   "theme": {
     "toLight": "Mudar para o tema claro",
@@ -682,6 +683,32 @@
     }
   },
   "coach": {
+    "title": "Jogar com treinador",
+    "ui": {
+      "pickCoach": "Escolha seu treinador",
+      "hint": "Dica",
+      "undo": "Desfazer lance",
+      "thinking": "Deixa eu ver esse lance…",
+      "lost": "Não foi dessa vez. Vamos rever os lances e tentar de novo?",
+      "draw": "Empate! Partida equilibrada até o fim."
+    },
+    "characters": {
+      "nina": {
+        "name": "Nina",
+        "style": "Paciente",
+        "greeting": "Oi! Eu sou a Nina. Jogue com calma: eu comento cada lance seu e posso dar dicas."
+      },
+      "rafa": {
+        "name": "Rafa",
+        "style": "Animado",
+        "greeting": "E aí! Sou o Rafa. Bora jogar? Vou torcer e comentar cada lance."
+      },
+      "ivo": {
+        "name": "Mestre Ivo",
+        "style": "Exigente",
+        "greeting": "Bem-vindo. Sou o Mestre Ivo. Pense antes de mexer: vou avaliar cada lance."
+      }
+    },
     "pieces": {
       "pawn": {
         "name": "peão",
