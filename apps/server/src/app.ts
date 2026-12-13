@@ -64,6 +64,7 @@ import { explore } from './openings/store.ts'
 import { listProgress, saveProgress } from './lessons/store.ts'
 import { apply, getApplication, listTeachers, teacherReviews } from './teachers/store.ts'
 import { ageGroupOf, loadAge, setBirthYear } from './users/age.ts'
+import { liveKitGateway, type MediaGateway } from './classes/media.ts'
 import {
   getPuzzle,
   loadPuzzleRating,
@@ -104,6 +105,8 @@ export interface AppDeps {
   db?: AppDb
   /** Matchmaking pools; in memory when not given. Closed with the app. */
   matchQueue?: MatchQueue
+  /** Voice and video of the classes; built from config.livekit when not given (tests pass a fake). */
+  media?: MediaGateway | null
 }
 
 export async function buildApp(config: Config, deps: AppDeps = {}): Promise<App> {
@@ -176,6 +179,8 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<App>
     auth && deps.db
       ? new ClassroomService({
           db: deps.db,
+          media: deps.media !== undefined ? deps.media : config.livekit ? liveKitGateway(config.livekit) : null,
+          warn: (message, error) => http.log.warn({ err: error }, message),
           broadcast: (classId, state) => io.to(classRoom(classId)).emit('class:state', state),
           evict: (classId, socketIds, reason) => {
             for (const id of socketIds) {

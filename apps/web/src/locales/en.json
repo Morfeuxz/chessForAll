@@ -661,6 +661,22 @@
       "thanks": "Thanks for the review!",
       "failed": "Could not send the review right now."
     },
-    "endedTitle": "The class is over"
+    "endedTitle": "The class is over",
+    "media": {
+      "title": "Voice and video",
+      "join": "Join voice and video",
+      "connecting": "Connecting...",
+      "unavailable": "Voice and video are not set up on this server: follow the board and the chat.",
+      "failed": "Could not start the audio. Check the microphone permission or try again.",
+      "enableSound": "Turn on sound",
+      "cameraOn": "Camera on",
+      "cameraOff": "Camera off",
+      "micOn": "Microphone on",
+      "micOff": "Microphone off",
+      "leave": "Leave audio",
+      "listening": "You are listening to the class. The microphone opens when the teacher gives you the turn. Students do not use the camera.",
+      "youMaySpeak": "You have the turn: you may turn on the microphone and talk.",
+      "listeningOpen": "Open class: you hear and see the teacher and talk to the class in the chat. Students do not use camera or microphone."
+    }
   }
 }

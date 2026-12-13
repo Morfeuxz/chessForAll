@@ -66,6 +66,22 @@ describe('loadConfig', () => {
     }
   })
 
+  it('turns LiveKit on only with LIVEKIT_URL, key and secret', () => {
+    expect(loadConfig({}).livekit).toBeNull()
+    expect(() => loadConfig({ LIVEKIT_URL: 'http://127.0.0.1:7880' })).toThrow('LIVEKIT_API_KEY')
+    expect(loadConfig({ LIVEKIT_URL: 'http://127.0.0.1:7880', LIVEKIT_API_KEY: 'devkey', LIVEKIT_API_SECRET: 'secret' }).livekit).toEqual({
+      url: 'http://127.0.0.1:7880',
+      publicUrl: '',
+      apiKey: 'devkey',
+      apiSecret: 'secret',
+    })
+    const unsafe = (secret: string, publicUrl?: string) => () =>
+      loadConfig({ ...production, LIVEKIT_URL: 'http://livekit:7880', LIVEKIT_API_KEY: 'k', LIVEKIT_API_SECRET: secret, LIVEKIT_PUBLIC_URL: publicUrl })
+    expect(unsafe('secret')).toThrow('LIVEKIT_API_SECRET')
+    expect(unsafe('Zq8v1Lr0Kp2Wm7Xc4Nb9Td6Yh3Gf5Js1Aa')).not.toThrow()
+    expect(unsafe('Zq8v1Lr0Kp2Wm7Xc4Nb9Td6Yh3Gf5Js1Aa', 'ws://x')).toThrow('LIVEKIT_PUBLIC_URL')
+  })
+
   it('rejects an invalid port', () => {
     expect(() => loadConfig({ PORT: 'abc' })).toThrow('Invalid PORT')
   })

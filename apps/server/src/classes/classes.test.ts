@@ -117,6 +117,7 @@ describe('an open class', async () => {
     const joined = await emit(prof, 'class:join', { classId })
     expect(joined).toMatchObject({ ok: true, data: { info: { teacher: 'mestre' } } })
     expect(await emit(student, 'class:join', { classId })).toMatchObject({ ok: true })
+    expect(await emit(student, 'class:media', { classId })).toMatchObject({ error: { code: 'media_unavailable' } })
 
     const moved = stateAfter(student)
     expect(await emit(prof, 'class:move', { classId, uci: 'e2e4' })).toEqual({ ok: true })

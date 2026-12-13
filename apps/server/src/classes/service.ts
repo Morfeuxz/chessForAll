@@ -13,6 +13,7 @@ import {
   CLASS_VISIBILITIES,
   type ClassChatMessage,
   type ClassInfo,
+  type ClassMediaAccess,
   type ClassroomState,
   type ClassVisibility,
   type CreateClassRequest,
@@ -28,6 +29,7 @@ import * as schema from '../db/schema.ts'
 import { newGameId } from '../games/ids.ts'
 import { eitherBlocked } from '../moderation/store.ts'
 import { ageGroupOf } from '../users/age.ts'
+import { type MediaGateway, type MediaRights, mediaRoom } from './media.ts'
 
 export type ClassResult<T = undefined> = { ok: true; data: T } | { ok: false; error: ApiError }
 
@@ -66,6 +68,10 @@ export interface ClassroomDeps {
   /** Takes these connections out of the room and tells them why. */
   evict: (classId: string, socketIds: string[], reason: 'removed' | 'ended') => void
   now?: () => number
+  /** Voice and video (LiveKit); without it classes have only the board and the chat. */
+  media?: MediaGateway | null
+  /** Reports a failed call to LiveKit (the class goes on without it). */
+  warn?: (message: string, error: unknown) => void
 }
 
 /**
@@ -103,6 +109,22 @@ export class ClassroomService {
 
   async #log(classId: string, userId: string | null, kind: string, data: Record<string, unknown> = {}) {
     await this.#deps.db.insert(schema.classEvents).values({ id: newGameId(), classId, userId, kind, data })
+  }
+
+  /** Calls LiveKit without holding up the class. */
+  #withMedia(work: (media: MediaGateway) => Promise<void>) {
+    const media = this.#deps.media
+    if (media) void work(media).catch((error: unknown) => this.#deps.warn?.('LiveKit call failed', error))
+  }
+
+  /**
+   * The teacher talks and shows the camera. Students never send video; they talk
+   * only in closed classes (all adults) and only with the turn. Open classes may
+   * have minors: there students use the chat (docs/aulas-seguranca.md).
+   */
+  #rights(live: LiveClass, userId: string): MediaRights {
+    if (userId === live.teacher.id) return { camera: true, speak: true }
+    return { camera: false, speak: live.visibility === 'closed' && live.turn === userId }
   }
 
   /** The live class, loaded from the database after a restart. */
@@ -383,6 +405,7 @@ export class ClassroomService {
     if (!entry?.sockets.delete(socketId) || entry.sockets.size > 0) return ok(undefined)
     live.present.delete(userId)
     if (live.turn === userId) live.turn = null
+    this.#withMedia((media) => media.remove(mediaRoom(live.id), entry.username))
     await this.#log(live.id, userId, 'leave')
     this.#publish(live)
     return ok(undefined)
@@ -449,11 +472,18 @@ export class ClassroomService {
     const room = await this.#teacherOnly(classId, userId)
     if ('error' in room) return room
     const { live } = room
+    const before = live.turn
     if (username === null) live.turn = null
     else {
       const target = [...live.present.entries()].find(([, p]) => typeof username === 'string' && p.username.toLowerCase() === username.toLowerCase())
       if (!target || target[0] === live.teacher.id) return fail('not_found', 'That student is not in the room')
       live.turn = target[0]
+    }
+    if (before !== live.turn && live.visibility === 'closed') {
+      for (const id of [before, live.turn]) {
+        const name = id ? live.present.get(id)?.username : undefined
+        if (id && name) this.#withMedia((media) => media.setRights(mediaRoom(live.id), name, this.#rights(live, id)))
+      }
     }
     await this.#log(live.id, userId, 'turn', { username })
     this.#publish(live)
@@ -497,6 +527,7 @@ export class ClassroomService {
     if (live.turn === targetId) live.turn = null
     await this.#deps.db.update(schema.classes).set({ removed: [...live.removed] }).where(eq(schema.classes.id, live.id))
     await this.#log(live.id, userId, 'kick', { userId: targetId, username: entry.username })
+    this.#withMedia((media) => media.remove(mediaRoom(live.id), entry.username))
     this.#deps.evict(live.id, [...entry.sockets], 'removed')
     this.#publish(live)
     return ok(undefined)
@@ -512,8 +543,23 @@ export class ClassroomService {
       .where(eq(schema.classes.id, live.id))
     await this.#log(live.id, userId, 'end')
     this.#live.delete(live.id)
+    this.#withMedia((media) => media.close(mediaRoom(live.id)))
     this.#deps.evict(live.id, [...live.present.values()].flatMap((p) => [...p.sockets]), 'ended')
     return ok(undefined)
+  }
+
+  /** A ticket to the class's voice and video, for someone in the room. */
+  async media(classId: string, userId: string | null): Promise<ClassResult<ClassMediaAccess>> {
+    const media = this.#deps.media
+    if (!media) return fail('media_unavailable', 'Voice and video are not set up on this server')
+    const room = await this.#inRoom(classId, userId)
+    if ('error' in room) return room
+    const { live } = room
+    const name = live.present.get(userId!)!.username
+    const rights = this.#rights(live, userId!)
+    const token = await media.token(mediaRoom(live.id), name, name, rights)
+    await this.#log(live.id, userId, 'media', { ...rights })
+    return ok({ url: media.publicUrl, token, canCamera: rights.camera, canSpeak: rights.speak })
   }
 
   /** Whether this member took part in the class (teacher or joined it), for reports. */

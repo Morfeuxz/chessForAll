@@ -16,6 +16,7 @@
     "better-auth": "^1.7.30",
     "chess.js": "^1.4.0",
     "i18next": "^27.2.11",
+    "livekit-client": "2.26.3",
     "react": "^19.3.1",
     "react-chessboard": "^5.12.4",
     "react-dom": "^19.3.1",

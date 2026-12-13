@@ -13,6 +13,8 @@ export default defineConfig({
     proxy: {
       '/api': server,
       '/socket.io': { target: server, ws: true },
+      // Voz e vídeo das aulas: LiveKit do docker-compose.yml.
+      '/rtc': { target: 'http://127.0.0.1:7880', ws: true },
     },
   },
 })

@@ -6,6 +6,7 @@ import { useParams } from 'react-router'
 import { Button, Card, Container } from '../components/ui'
 import { useCurrentUser } from '../features/auth/session'
 import { reviewClass } from '../features/classes/api'
+import { ClassMedia } from '../features/classes/ClassMedia'
 import { useClassroom } from '../features/classes/useClassroom'
 import { ChessBoard } from '../features/local-game/ChessBoard'
 import { ReportDialog } from '../features/moderation/ReportDialog'
@@ -73,6 +74,12 @@ function Room({ classId, username }: { classId: string; username: string | null 
             <h1 className="text-xl font-extrabold">{state.info.title}</h1>
             {state.info.visibility === 'open' && <p className="mt-1 text-xs text-text-muted">{t('classes.recorded')}</p>}
           </div>
+
+          <ClassMedia
+            requestMedia={room.requestMedia}
+            open={state.info.visibility === 'open'}
+            canSpeakNow={room.teacher || (state.info.visibility === 'closed' && username !== null && state.turn === username)}
+          />
 
           {room.teacher && <TeacherTools room={room} />}
 

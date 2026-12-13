@@ -14,9 +14,10 @@ Arquivos: [`Dockerfile`](../Dockerfile), [`deploy/compose.yml`](../deploy/compos
 
 1. Crie a conta no Oracle Cloud Free Tier. O cadastro pede cartão só para verificar a identidade.
 2. Crie uma instância: imagem Ubuntu 24.04, forma `VM.Standard.A1.Flex` (Always Free), com a sua chave SSH.
-3. Libere as portas 80 e 443: na VCN da instância, em *Security List*, adicione regras de entrada TCP 80 e 443 de `0.0.0.0/0`. No Ubuntu da Oracle, libere também o firewall interno:
+3. Libere as portas: na VCN da instância, em *Security List*, adicione regras de entrada de `0.0.0.0/0` para TCP 80, 443 e 7881 e para UDP 443 e 7882 (7881 e 7882 são a voz e o vídeo das aulas, pelo LiveKit). No Ubuntu da Oracle, libere também o firewall interno:
    ```bash
-   sudo iptables -I INPUT 6 -p tcp -m multiport --dports 80,443 -j ACCEPT
+   sudo iptables -I INPUT 6 -p tcp -m multiport --dports 80,443,7881 -j ACCEPT
+   sudo iptables -I INPUT 6 -p udp -m multiport --dports 443,7882 -j ACCEPT
    sudo netfilter-persistent save
    ```
 4. Aponte o domínio para o IP público da instância (registro A).

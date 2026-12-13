@@ -11,7 +11,8 @@
 		X-Content-Type-Options "nosniff"
 		X-Frame-Options "DENY"
 		Referrer-Policy "strict-origin-when-cross-origin"
-		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		# Câmera e microfone só para o próprio site (aulas ao vivo); o navegador ainda pede licença.
+		Permissions-Policy "camera=(self), microphone=(self), geolocation=(), payment=()"
 		Cross-Origin-Opener-Policy "same-origin"
 		-Server
 	}
@@ -19,6 +20,12 @@
 	@backend path /api/* /socket.io/* /health
 	handle @backend {
 		reverse_proxy server:3000
+	}
+
+	# Sinalização do LiveKit (voz e vídeo das aulas).
+	@livekit path /rtc /rtc/*
+	handle @livekit {
+		reverse_proxy livekit:7880
 	}
 
 	handle {

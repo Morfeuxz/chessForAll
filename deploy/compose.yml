@@ -61,6 +61,37 @@ services:
       GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      # Voz e vídeo das aulas. O navegador chega ao LiveKit pelo próprio site (Caddy repassa /rtc).
+      LIVEKIT_URL: http://livekit:7880
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:?defina LIVEKIT_API_KEY no deploy/.env}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:?defina LIVEKIT_API_SECRET no deploy/.env}
+
+  # Voz e vídeo das aulas: LiveKit (open source) na mesma máquina, sem conta externa.
+  # Sinalização pelo Caddy (/rtc, HTTPS); áudio e vídeo direto pelas portas 7881/tcp
+  # e 7882/udp, que precisam estar abertas no firewall (docs/publicacao.md).
+  livekit:
+    image: livekit/livekit-server:v1.14.0
+    restart: unless-stopped
+    networks: [web]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    environment:
+      LIVEKIT_KEYS: "${LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET}"
+      LIVEKIT_CONFIG: |
+        port: 7880
+        rtc:
+          tcp_port: 7881
+          udp_port: 7882
+          use_external_ip: true
+        room:
+          # Sala vazia fecha em 5 minutos; nenhuma aula passa de 60 pessoas.
+          empty_timeout: 300
+          max_participants: 60
+        logging:
+          level: info
+    ports:
+      - "7881:7881"
+      - "7882:7882/udp"
 
   web:
     build:
@@ -69,6 +100,7 @@ services:
     restart: unless-stopped
     depends_on:
       - server
+      - livekit
     networks: [web]
     security_opt: ["no-new-privileges:true"]
     environment:

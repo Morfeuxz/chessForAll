@@ -72,6 +72,17 @@ export interface CreateClassRequest {
   durationMinutes?: number
 }
 
+/** class:media answer: how to join the class's voice and video (LiveKit). */
+export interface ClassMediaAccess {
+  /** LiveKit WebSocket URL; empty means the site's own address (the proxy serves /rtc). */
+  url: string
+  token: string
+  /** May send the camera: only the teacher. */
+  canCamera: boolean
+  /** May send the microphone: the teacher, and the student holding the turn. */
+  canSpeak: boolean
+}
+
 /** POST /api/classes/:id/review */
 export interface ClassReviewRequest {
   /** 1 to 5. */
