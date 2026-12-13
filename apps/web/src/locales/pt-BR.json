@@ -15,6 +15,10 @@
     "openings": "Aberturas",
     "coach": "Treinador"
   },
+  "sound": {
+    "turnOn": "Ligar os sons",
+    "turnOff": "Desligar os sons"
+  },
   "theme": {
     "toLight": "Mudar para o tema claro",
     "toDark": "Mudar para o tema escuro"
