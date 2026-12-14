@@ -684,5 +684,177 @@
       "youMaySpeak": "You have the turn: you may turn on the microphone and talk.",
       "listeningOpen": "Open class: you hear and see the teacher and talk to the class in the chat. Students do not use camera or microphone."
     }
+  },
+  "coach": {
+    "pieces": {
+      "pawn": {
+        "name": "pawn",
+        "your": "your pawn",
+        "the": "the pawn"
+      },
+      "knight": {
+        "name": "knight",
+        "your": "your knight",
+        "the": "the knight"
+      },
+      "bishop": {
+        "name": "bishop",
+        "your": "your bishop",
+        "the": "the bishop"
+      },
+      "rook": {
+        "name": "rook",
+        "your": "your rook",
+        "the": "the rook"
+      },
+      "queen": {
+        "name": "queen",
+        "your": "your queen",
+        "the": "the queen"
+      },
+      "king": {
+        "name": "king",
+        "your": "your king",
+        "the": "the king"
+      }
+    },
+    "lines": {
+      "quality": {
+        "brilliant": [
+          "Brilliant!",
+          "What a move! That was masterful.",
+          "Wow, few players would find that."
+        ],
+        "best": [
+          "Great move.",
+          "That's it, the best move.",
+          "Perfect."
+        ],
+        "good": [
+          "Good move.",
+          "Solid move.",
+          "Nice, keep it up."
+        ],
+        "inaccuracy": [
+          "Hmm, there was something a bit better.",
+          "Not bad, but not ideal.",
+          "A slightly inaccurate move."
+        ],
+        "mistake": [
+          "Oops, that was a mistake.",
+          "This move makes your life harder.",
+          "Careful, this gives your opponent the edge."
+        ],
+        "blunder": [
+          "Ouch! A blunder.",
+          "This move could cost you a lot.",
+          "Uh oh, that changes the game."
+        ]
+      },
+      "reason": {
+        "checkmate": [
+          "Checkmate! The game is yours.",
+          "Mate! Congratulations on the win.",
+          "That's mate. Well done!"
+        ],
+        "mateFound": [
+          "You now have mate in {{moves}}. Can you find it?",
+          "There's a forced mate in {{moves}} from here.",
+          "Mate in {{moves}} in sight!"
+        ],
+        "mateMissed": [
+          "You had mate in {{moves}} and let it slip.",
+          "There was a forced mate in {{moves}} here.",
+          "The mate in {{moves}} went unnoticed."
+        ],
+        "mateAllowed": [
+          "Your opponent now has mate in {{moves}}.",
+          "Careful: this allows mate in {{moves}}.",
+          "This move opens the way to mate in {{moves}} against you."
+        ],
+        "pieceLost": [
+          "Your opponent can take {{yourPiece}} on {{square}}.",
+          "On {{square}}, {{yourPiece}} is at your opponent's mercy.",
+          "This move gives away {{yourPiece}} on {{square}}."
+        ],
+        "hangingPiece": [
+          "Left undefended: {{yourPiece}} on {{square}}.",
+          "Your opponent can take {{yourPiece}} on {{square}}.",
+          "Look at {{yourPiece}} on {{square}}: nothing protects it."
+        ],
+        "missedCapture": [
+          "You could have won {{thePiece}} on {{square}}.",
+          "You could have taken {{thePiece}} on {{square}} for free.",
+          "Missed: {{thePiece}} on {{square}} had no defence."
+        ],
+        "sacrifice": [
+          "You gave up {{yourPiece}} on purpose, and it works!",
+          "A spot-on {{piece}} sacrifice.",
+          "Giving {{yourPiece}} here was bold and correct."
+        ],
+        "fork": [
+          "Fork: {{thePiece}} on {{square}} attacks {{targets}} at once.",
+          "Double attack! {{targets}} at the same time.",
+          "Lovely fork on {{square}}."
+        ],
+        "pin": [
+          "Nice pin: {{thePiece}} on {{square}} can't move.",
+          "You pinned {{thePiece}} on {{square}}.",
+          "Pin on {{square}}: that piece is stuck."
+        ],
+        "promotion": [
+          "Pawn promoted to a {{piece}}!",
+          "Promotion: reinforcements have arrived.",
+          "Your pawn reached the end of the board."
+        ],
+        "castle": [
+          "Castled: king tucked away.",
+          "Good castling, king safe and rook in play.",
+          "King to safety. Good idea."
+        ],
+        "check": [
+          "Check! The king has to respond.",
+          "Check. Your opponent must defend.",
+          "You gave check."
+        ],
+        "capture": [
+          "You captured {{thePiece}}.",
+          "You took {{thePiece}} off the board.",
+          "You won {{thePiece}}."
+        ]
+      },
+      "better": [
+        "The best move was {{best}}.",
+        "{{best}} would have been better.",
+        "Think about {{best}} next time."
+      ],
+      "hint": {
+        "mate": [
+          "There's a decisive attack in this position.",
+          "Look for a move that leads to mate.",
+          "The enemy king is vulnerable."
+        ],
+        "capture": [
+          "There's material to win here.",
+          "Look for a worthwhile capture.",
+          "One of your opponent's pieces is poorly protected."
+        ],
+        "check": [
+          "A check could help here.",
+          "Think about the checks you have.",
+          "The enemy king can be harassed."
+        ],
+        "calm": [
+          "No rush: improve your pieces.",
+          "Think about which piece is badly placed.",
+          "Nothing urgent. Develop and keep your king safe."
+        ],
+        "piece": [
+          "Look at {{yourPiece}}.",
+          "The idea involves {{yourPiece}}.",
+          "What about moving {{yourPiece}}?"
+        ]
+      }
+    }
   }
 }
