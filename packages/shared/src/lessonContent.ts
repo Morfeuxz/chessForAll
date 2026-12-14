@@ -85,6 +85,57 @@ export const LESSONS: Lesson[] = [
     ],
   },
   {
+    id: 'queen-mate-coach',
+    level: 'beginner',
+    order: 3,
+    title: { 'pt-BR': 'Mate de dama contra o treinador', en: 'Queen mate against the coach' },
+    summary: {
+      'pt-BR': 'Rei e dama contra rei sozinho: empurre o rei até a borda e dê mate, com o treinador defendendo.',
+      en: 'King and queen against a lone king: push the king to the edge and mate it, with the coach defending.',
+    },
+    steps: [
+      {
+        fen: '8/8/8/4k3/8/8/8/3QK3 w - - 0 1',
+        text: {
+          'pt-BR':
+            'Com rei e dama você sempre consegue dar mate. A ideia: a dama fecha o rei adversário numa caixa cada vez menor, sem dar xeque à toa, e o seu rei vem ajudar.',
+          en: 'With king and queen you can always mate. The idea: the queen shuts the enemy king in a smaller and smaller box, without pointless checks, and your king comes to help.',
+        },
+        goal: { kind: 'read' },
+        highlights: ['d1', 'e1'],
+        coach: {
+          say: {
+            'pt-BR': 'Oi, eu sou a Nina! Nesta lição eu fico com o rei preto e vou fugir o quanto puder.',
+            en: "Hi, I'm Nina! In this lesson I take the black king and will run as far as I can.",
+          },
+        },
+      },
+      {
+        fen: '8/8/8/4k3/8/8/8/3QK3 w - - 0 1',
+        text: {
+          'pt-BR':
+            'Agora é para valer: dê xeque-mate no meu rei. Cuidado com o afogamento: se o rei não tiver lance e não estiver em xeque, é empate.',
+          en: 'Now for real: checkmate my king. Watch out for stalemate: if the king has no move and is not in check, it is a draw.',
+        },
+        goal: { kind: 'beatCoach', level: 8 },
+        coach: {
+          say: {
+            'pt-BR': 'Vamos lá! Feche a caixa com a dama e traga o seu rei.',
+            en: 'Here we go! Close the box with the queen and bring your king.',
+          },
+          right: {
+            'pt-BR': 'Mate! Você levou meu rei até a borda direitinho.',
+            en: 'Mate! You drove my king to the edge just right.',
+          },
+          wrong: {
+            'pt-BR': 'Opa, isso seria empate: meu rei ficaria sem lance e sem xeque. Tente outro lance.',
+            en: 'Oops, that would be a draw: my king would have no move and no check. Try another move.',
+          },
+        },
+      },
+    ],
+  },
+  {
     id: 'forks',
     level: 'intermediate',
     order: 1,

@@ -15,7 +15,23 @@ const reachStep: LessonStep = {
   goal: { kind: 'reach', from: 'a5', targets: ['h5', 'h1'] },
 }
 
+const coachStep: LessonStep = {
+  fen: '7k/8/5K2/8/8/8/8/6Q1 w - - 0 1',
+  text: { 'pt-BR': '', en: '' },
+  goal: { kind: 'beatCoach', level: 8 },
+}
+
 describe('lessonVerdict', () => {
+  it('plays a position out against the coach until mate', () => {
+    expect(lessonVerdict(coachStep, ['g1g2'])).toBe('correct')
+    expect(lessonVerdict(coachStep, ['g1g2', 'h8h7'])).toBe('correct')
+    expect(lessonVerdict(coachStep, ['g1g7'])).toBe('done')
+    // Qg6 stalemates the black king.
+    expect(lessonVerdict(coachStep, ['g1g6'])).toBe('wrong')
+    expect(lessonVerdict(coachStep, ['g1g9'])).toBe('wrong')
+    expect(lessonReply(coachStep, ['g1g2'])).toBeNull()
+  })
+
   it('accepts any mate in a mate step', () => {
     expect(lessonVerdict(mateStep, [])).toBe('correct')
     expect(lessonVerdict(mateStep, ['a1a8'])).toBe('done')
@@ -64,6 +80,11 @@ describe('LESSONS', () => {
         expect(validateFen(step.fen).ok, where).toBe(true)
         expect(step.text['pt-BR'].length, where).toBeGreaterThan(0)
         expect(step.text.en.length, where).toBeGreaterThan(0)
+        if (step.coach) {
+          for (const text of [step.coach.say, step.coach.right, step.coach.wrong]) {
+            if (text) expect(text['pt-BR'].length > 0 && text.en.length > 0, where).toBe(true)
+          }
+        }
         const { goal } = step
         if (goal.kind === 'line') {
           for (const line of goal.lines) expect(lessonVerdict(step, line), `${where}: ${line.join(' ')}`).toBe('done')
@@ -71,6 +92,11 @@ describe('LESSONS', () => {
           const hint = lessonHint(step, [])
           expect(hint, where).not.toBeNull()
           expect(lessonVerdict(step, [hint!]), where).toBe('done')
+        } else if (goal.kind === 'beatCoach') {
+          const chess = new Chess(step.fen)
+          expect(chess.isGameOver(), where).toBe(false)
+          expect(goal.level >= 1 && goal.level <= 8, where).toBe(true)
+          expect(step.coach, `${where}: a coach step needs coach lines`).toBeDefined()
         } else if (goal.kind === 'reach') {
           expect(new Chess(step.fen).get(goal.from as 'a1'), where).toBeTruthy()
           // The straight route: one move per target (true for rooks, bishops and queens).

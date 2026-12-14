@@ -468,7 +468,8 @@
     "goal": {
       "mate": "Give checkmate in one move.",
       "line": "Find the best move.",
-      "reach": "Take the piece to the marked squares."
+      "reach": "Take the piece to the marked squares.",
+      "beatCoach": "Beat the coach: give checkmate."
     },
     "continue": "Continue",
     "finish": "Finish",
@@ -480,7 +481,8 @@
     "finishedText": "You finished \"{{title}}\".",
     "nextLesson": "Next: {{title}}",
     "teachers": "Volunteer teachers",
-    "teachersText": "Live classes with volunteer teachers."
+    "teachersText": "Live classes with volunteer teachers.",
+    "coachThinking": "Thinking about my move…"
   },
   "teachers": {
     "title": "Volunteer teachers",

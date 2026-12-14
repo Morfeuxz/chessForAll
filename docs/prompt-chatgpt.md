@@ -650,6 +650,37 @@ PR.
 [cole a seção "coach" de apps/web/src/locales/en.json]
 ```
 
+## Tarefa G4.3: traduções da Fase 4
+
+Só depois que as telas da Fase 4 (C4.4 a C4.6) estiverem no `main`.
+
+```text
+Tarefa G4.3 (docs/tarefas.md).
+Revise as traduções novas da Fase 4 em apps/web/src/locales/pt-BR.json e
+en.json (cole os dois abaixo): as seções "coach" (menos "coach.lines",
+que é da G4.1) e "report", e as chaves "nav.coach",
+"analysis.kind.brilliant", "learn.goal.beatCoach" e "learn.coachThinking".
+Revise também os textos da lição "queen-mate-coach" em
+packages/shared/src/lessonContent.ts (title, summary, text e coach).
+
+1. pt-BR: português do Brasil natural, frases curtas, "você", sem
+   jargão; "dama", não "rainha". en: inglês simples.
+2. As duas línguas com as mesmas chaves; não mude o nome das variáveis
+   ({{side}} e outras).
+3. Os três treinadores (Nina, Rafa, Mestre Ivo) têm estilos diferentes
+   (paciente, animado, exigente): a saudação de cada um deve soar assim,
+   sem zombar de ninguém.
+4. Nada copiado de outros sites de xadrez.
+
+Devolva os trechos alterados em JSON (e em TypeScript, para a lição).
+Rode pnpm --filter @chessforall/web test, pnpm --filter
+@chessforall/shared test e pnpm lint antes do PR.
+
+[cole apps/web/src/locales/pt-BR.json]
+[cole apps/web/src/locales/en.json]
+[cole o trecho da lição queen-mate-coach]
+```
+
 ## Revisar um PR do Claude
 
 ```text
