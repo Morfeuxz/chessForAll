@@ -1,5 +1,5 @@
 import { Chess } from 'chess.js'
-import { classifyMove } from './classify'
+import { classifyMove } from '@chessforall/shared'
 import type { Evaluation, MoveClassification } from './types'
 
 export interface AnalyzedPosition {
@@ -50,8 +50,7 @@ export function classifyAt(
   const before = evaluations[index - 1]
   const after = evaluations[index]
   if (!move || !before || !after) return null
-  if (bestMoves[index - 1] === move.uci) return 'best'
-  return classifyMove(before, after, move.mover)
+  return classifyMove(before, after, move.mover, { engineBest: bestMoves[index - 1] === move.uci })
 }
 
 export type MistakeCounts = Record<'inaccuracy' | 'mistake' | 'blunder', number>

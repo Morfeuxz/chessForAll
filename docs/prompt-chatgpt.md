@@ -584,6 +584,41 @@ Rode pnpm --filter @chessforall/web test e lint antes do PR.
 [cole apps/web/src/locales/en.json]
 ```
 
+## Tarefa G4.2: testes da classificação e da precisão
+
+Só depois que a C4.1 (classificação dos lances) estiver no `main`.
+
+```text
+Tarefa G4.2 (docs/tarefas.md).
+Escreva testes Vitest para a classificação dos lances e a precisão, em
+packages/shared/src/moveQuality-extra.test.ts. Não mude o código, só
+acrescente testes. Funções (cole o arquivo abaixo), em
+packages/shared/src/moveQuality.ts: classifyMove, centipawnLoss,
+winChance, moveAccuracy, summarizeGame.
+
+Casos:
+1. Os limites exatos de cada tipo (perda de 10, 11, 50, 51, 100, 101,
+   300 e 301 centipeões), com as Brancas e com as Pretas.
+2. Mates: perder um mate forçado, deixar o adversário com mate, trocar
+   um mate em 5 por um mate em 2 (não é erro), já levar mate e continuar
+   levando.
+3. "brilliant": só com sacrifice: true, sem perder avaliação, quando o
+   lado não estava ganhando fácil (winChance antes < 90) e não fica pior
+   (winChance depois >= 45). engineBest: true nunca dá pior que "best".
+4. winChance: sempre entre 0 e 100, cresce com a vantagem, as duas cores
+   somam 100.
+5. moveAccuracy: sempre entre 0 e 100, nunca aumenta quando a perda
+   aumenta (teste uma sequência de avaliações).
+6. summarizeGame: partida com só um lado jogando, arredondamento para
+   uma casa decimal, contagem de todos os tipos.
+
+Use avaliações escritas à mão ({ cp: 120 }, { mate: -3 }); não rode o
+Stockfish. Rode pnpm --filter @chessforall/shared test e pnpm lint antes
+do PR.
+
+[cole packages/shared/src/moveQuality.ts]
+```
+
 ## Revisar um PR do Claude
 
 ```text

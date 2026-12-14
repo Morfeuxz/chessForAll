@@ -94,7 +94,7 @@ Portão: começa só quando o Morfeu der o sinal. Antes de abrir ao público, os
 
 | # | Dono | Tarefa | Depende de | Status |
 | --- | --- | --- | --- | --- |
-| C4.1 | Claude | Classificação dos lances em `packages/shared`: melhor, bom, imprecisão, erro, erro grave, brilhante, a partir da avaliação antes e depois (reaproveita a lógica do /analisar) e precisão de 0 a 100 por lado | C1.9 | [ ] |
+| C4.1 | Claude | Classificação dos lances em `packages/shared`: melhor, bom, imprecisão, erro, erro grave, brilhante, a partir da avaliação antes e depois (reaproveita a lógica do /analisar) e precisão de 0 a 100 por lado | C1.9 | [x] |
 | C4.2 | Claude | Motivos no tabuleiro para o comentário: peça deixada sem defesa, material perdido ou ganho, mate perdido ou encontrado, garfo, cravada, xeque | C4.1 | [ ] |
 | C4.3 | Claude | Formato das falas do treinador: frases prontas por tipo de lance e motivo, com variáveis (peça, casa, melhor lance), em pt-BR e inglês | C4.2 | [ ] |
 | C4.4 | Claude | Tela "Jogar com treinador" em /treinador: partida contra o computador, balão do treinador a cada lance, dica antes de jogar, desfazer o último lance, escolha de personagem e nível | C4.3 | [ ] |

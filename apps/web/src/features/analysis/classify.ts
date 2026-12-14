@@ -1,28 +1,5 @@
-import type { ClassifyMove, Evaluation, MoveClassification } from './types'
+import { classifyMove as classifyShared } from '@chessforall/shared'
+import type { ClassifyMove } from './types'
 
-function toMoverPerspective(evaluation: Evaluation, mover: 'white' | 'black'): number {
-  const sign = mover === 'white' ? 1 : -1
-
-  if (typeof evaluation.mate === 'number') {
-    const mateScore = 10_000 - 10 * Math.abs(evaluation.mate)
-    return sign * Math.sign(evaluation.mate) * mateScore
-  }
-
-  return sign * evaluation.cp
-}
-
-function clampEvaluation(value: number): number {
-  return Math.min(1_000, Math.max(-1_000, value))
-}
-
-export const classifyMove: ClassifyMove = (before, after, mover): MoveClassification => {
-  const beforeScore = clampEvaluation(toMoverPerspective(before, mover))
-  const afterScore = clampEvaluation(toMoverPerspective(after, mover))
-  const loss = Math.max(0, beforeScore - afterScore)
-
-  if (loss <= 10) return 'best'
-  if (loss <= 50) return 'good'
-  if (loss <= 100) return 'inaccuracy'
-  if (loss <= 300) return 'mistake'
-  return 'blunder'
-}
+/** The /analisar classifier; the logic lives in packages/shared so the coach uses the same limits. */
+export const classifyMove: ClassifyMove = (before, after, mover) => classifyShared(before, after, mover)

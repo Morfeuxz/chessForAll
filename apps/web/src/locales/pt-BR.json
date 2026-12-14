@@ -278,6 +278,7 @@
     "next": "Próximo lance",
     "last": "Último lance",
     "kind": {
+      "brilliant": "Lance brilhante",
       "best": "Melhor lance",
       "good": "Bom lance",
       "inaccuracy": "Imprecisão",
