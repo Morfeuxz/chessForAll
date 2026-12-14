@@ -49,3 +49,7 @@ Regras para as frases:
 - Os treinadores ficam em `features/coach/characters.ts`; nome, estilo e saudação em `coach.characters.<id>` nas traduções. Cada um sugere um nível do bot.
 - A dica diz o tema (mate, captura, xeque ou calma) e a peça, e marca a casa dela no tabuleiro, sem dizer o lance.
 - Depois de imprecisão, erro ou erro grave, uma seta verde mostra o melhor lance.
+
+## Relatório da partida
+
+`apps/web/src/features/coach/report.ts` e `GameReportPanel.tsx`, mostrados no /analisar quando a análise termina: vale para partidas contra o computador, com treinador, locais, online (/analisar/:id) e PGN importado. Mostra a precisão de cada lado, a contagem por tipo de lance, o gráfico da chance de vitória das Brancas (clicar leva à posição) e até 3 momentos decisivos (os erros e erros graves com a maior queda), com o melhor lance.

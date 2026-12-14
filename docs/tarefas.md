@@ -98,7 +98,7 @@ Portão: começa só quando o Morfeu der o sinal. Antes de abrir ao público, os
 | C4.2 | Claude | Motivos no tabuleiro para o comentário: peça deixada sem defesa, material perdido ou ganho, mate perdido ou encontrado, garfo, cravada, xeque | C4.1 | [x] |
 | C4.3 | Claude | Formato das falas do treinador: frases prontas por tipo de lance e motivo, com variáveis (peça, casa, melhor lance), em pt-BR e inglês | C4.2 | [x] |
 | C4.4 | Claude | Tela "Jogar com treinador" em /treinador: partida contra o computador, balão do treinador a cada lance, dica antes de jogar, desfazer o último lance, escolha de personagem e nível | C4.3 | [x] |
-| C4.5 | Claude | Relatório no fim da partida: precisão, contagem por tipo de lance, momentos decisivos com o melhor lance, gráfico da avaliação, abrir no /analisar; também para partidas online já jogadas | C4.1 | [ ] |
+| C4.5 | Claude | Relatório no fim da partida: precisão, contagem por tipo de lance, momentos decisivos com o melhor lance, gráfico da avaliação, abrir no /analisar; também para partidas online já jogadas | C4.1 | [x] |
 | C4.6 | Claude | Lições com treinador: os passos das lições de /aprender podem ter falas do treinador e exercícios contra ele | C4.4, C3.3 | [ ] |
 | G4.1 | ChatGPT | Escrever as frases do treinador (pelo menos 5 por tipo de lance e motivo) em pt-BR e inglês, no formato da C4.3 | C4.3 | [ ] |
 | G4.2 | ChatGPT | Testes da classificação e da precisão com posições conhecidas | C4.1 | [ ] |

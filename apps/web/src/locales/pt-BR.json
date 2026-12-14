@@ -412,23 +412,12 @@
     "challenged": "{{name}} desafiou você para uma partida {{tc}}."
   },
   "report": {
-    "open": "Denunciar",
-    "opponent": "Denunciar {{name}}",
-    "title": "Denunciar {{name}}",
-    "reason": "Motivo",
-    "reasons": {
-      "cheating": "Trapaça (ajuda de motor ou de outra pessoa)",
-      "abuse": "Ofensa ou assédio",
-      "spam": "Spam",
-      "other": "Outro"
-    },
-    "details": "Detalhes (opcional)",
-    "send": "Enviar denúncia",
-    "cancel": "Cancelar",
-    "close": "Fechar",
-    "sent": "Denúncia enviada. A moderação vai analisar. Obrigado por ajudar a manter o chessForAll seguro.",
-    "failed": "Não foi possível enviar a denúncia.",
-    "tooMany": "Você já enviou muitas denúncias hoje. Tente amanhã."
+    "title": "Relatório da partida",
+    "accuracyOf": "Precisão das {{side}}",
+    "graph": "Gráfico da vantagem ao longo da partida",
+    "moments": "Momentos decisivos",
+    "noMoments": "Nenhum erro grave nesta partida. Muito bem!",
+    "open": "Ver relatório da partida"
   },
   "block": {
     "block": "Bloquear",
