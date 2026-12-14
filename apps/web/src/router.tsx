@@ -13,6 +13,7 @@ import { FriendsPage } from './pages/FriendsPage'
 import { GamesPage } from './pages/GamesPage'
 import { OnlineGamePage } from './pages/OnlineGamePage'
 import { PlayPage } from './pages/PlayPage'
+import { CoachPage } from './pages/CoachPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { PublicProfilePage } from './pages/PublicProfilePage'
 import { PuzzlePage } from './pages/PuzzlePage'
@@ -27,6 +28,7 @@ export const router = createBrowserRouter([
       { index: true, element: <HomePage /> },
       { path: 'jogar', element: <PlayPage /> },
       { path: 'jogar/:id', element: <OnlineGamePage /> },
+      { path: 'treinador', element: <CoachPage /> },
       { path: 'analisar', element: <AnalysisPage /> },
       { path: 'analisar/:id', element: <AnalysisPage /> },
       { path: 'partidas', element: <GamesPage /> },

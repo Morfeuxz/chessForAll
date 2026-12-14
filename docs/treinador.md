@@ -42,3 +42,10 @@ Regras para as frases:
 - Em `pin`, a peça é a do adversário que ficou cravada; em `missedCapture`, a peça do adversário que dava para ganhar; em `pieceLost` e `hangingPiece`, a sua.
 - Evite concordância que dependa da peça ("capturado/capturada"): prefira "o adversário pode tomar {{yourPiece}}".
 - O teste `apps/web/src/features/coach/lines.test.ts` confere que todo tema tem frase e que só se usam as variáveis acima.
+
+## A tela /treinador
+
+- `apps/web/src/pages/CoachPage.tsx` e `apps/web/src/features/coach/`: o bot joga com o `useBot` e o treinador analisa com outro Stockfish (`useCoach`, profundidade 12, até 0,5 s por posição), cada posição uma vez só.
+- Os treinadores ficam em `features/coach/characters.ts`; nome, estilo e saudação em `coach.characters.<id>` nas traduções. Cada um sugere um nível do bot.
+- A dica diz o tema (mate, captura, xeque ou calma) e a peça, e marca a casa dela no tabuleiro, sem dizer o lance.
+- Depois de imprecisão, erro ou erro grave, uma seta verde mostra o melhor lance.

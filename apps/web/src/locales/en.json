@@ -12,7 +12,8 @@
     "puzzles": "Puzzles",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "openings": "Openings"
+    "openings": "Openings",
+    "coach": "Coach"
   },
   "sound": {
     "turnOn": "Turn sounds on",
@@ -686,6 +687,32 @@
     }
   },
   "coach": {
+    "title": "Play with a coach",
+    "ui": {
+      "pickCoach": "Pick your coach",
+      "hint": "Hint",
+      "undo": "Take back",
+      "thinking": "Let me look at that move…",
+      "lost": "Not this time. Shall we review the moves and try again?",
+      "draw": "A draw! Balanced to the very end."
+    },
+    "characters": {
+      "nina": {
+        "name": "Nina",
+        "style": "Patient",
+        "greeting": "Hi! I'm Nina. Take your time: I'll comment on each of your moves and can give hints."
+      },
+      "rafa": {
+        "name": "Rafa",
+        "style": "Upbeat",
+        "greeting": "Hey! I'm Rafa. Ready to play? I'll cheer and comment on every move."
+      },
+      "ivo": {
+        "name": "Master Ivo",
+        "style": "Demanding",
+        "greeting": "Welcome. I'm Master Ivo. Think before you move: I'll judge every move."
+      }
+    },
     "pieces": {
       "pawn": {
         "name": "pawn",
