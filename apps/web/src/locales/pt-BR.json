@@ -468,7 +468,8 @@
     "goal": {
       "mate": "Dê xeque-mate em um lance.",
       "line": "Encontre o melhor lance.",
-      "reach": "Leve a peça até as casas marcadas."
+      "reach": "Leve a peça até as casas marcadas.",
+      "beatCoach": "Vença o treinador: dê xeque-mate."
     },
     "continue": "Continuar",
     "finish": "Terminar",
@@ -480,7 +481,8 @@
     "finishedText": "Você terminou \"{{title}}\".",
     "nextLesson": "Próxima: {{title}}",
     "teachers": "Professores voluntários",
-    "teachersText": "Aulas ao vivo com professores voluntários."
+    "teachersText": "Aulas ao vivo com professores voluntários.",
+    "coachThinking": "Pensando no meu lance…"
   },
   "teachers": {
     "title": "Professores voluntários",

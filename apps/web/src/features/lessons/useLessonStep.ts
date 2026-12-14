@@ -1,6 +1,8 @@
 import { type LessonStep, lessonHint, lessonReply, lessonVerdict, withTurn } from '@chessforall/shared'
 import { Chess, type Move, type Square } from 'chess.js'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { isBotLevel } from '../engine/levels'
+import { StockfishEngine } from '../engine/stockfish'
 import type { BoardGame } from '../local-game/ChessBoard'
 import type { MoveRequest } from '../local-game/useLocalGame'
 
@@ -33,11 +35,34 @@ export function useLessonStep(step: LessonStep) {
   const [hint, setHint] = useState<Square | null>(null)
   const [wrongMove, setWrongMove] = useState<string | null>(null)
   const timers = useRef<number[]>([])
+  const engine = useRef<StockfishEngine | null>(null)
+  const [coachThinking, setCoachThinking] = useState(false)
 
   useEffect(() => {
     const pending = timers.current
-    return () => pending.forEach((id) => window.clearTimeout(id))
+    return () => {
+      pending.forEach((id) => window.clearTimeout(id))
+      engine.current?.terminate()
+      engine.current = null
+    }
   }, [])
+
+  /** The coach's answer in a beatCoach step: Stockfish at the step's level. */
+  const coachReply = useCallback(
+    (fen: string, onMove: (uci: string) => void) => {
+      if (step.goal.kind !== 'beatCoach') return
+      const level = isBotLevel(step.goal.level) ? step.goal.level : 8
+      setCoachThinking(true)
+      void (engine.current ??= new StockfishEngine())
+        .bestMove(fen, level)
+        .then((uci) => {
+          if (uci) onMove(uci)
+        })
+        .catch(() => undefined)
+        .finally(() => setCoachThinking(false))
+    },
+    [step],
+  )
   const later = useCallback((fn: () => void) => {
     timers.current.push(window.setTimeout(fn, LESSON_DELAY_MS))
   }, [])
@@ -45,7 +70,7 @@ export function useLessonStep(step: LessonStep) {
   const shown = useMemo(() => (wrongMove ? [...moves, wrongMove] : moves), [moves, wrongMove])
   const { chess, last } = useMemo(() => positionOf(step, shown), [step, shown])
   const history = useMemo(() => (last ? [last] : []), [last])
-  const waiting = step.goal.kind === 'line' && moves.length % 2 === 1
+  const waiting = (step.goal.kind === 'line' || step.goal.kind === 'beatCoach') && moves.length % 2 === 1
 
   const play = useCallback(
     (request: MoveRequest): boolean => {
@@ -72,21 +97,40 @@ export function useLessonStep(step: LessonStep) {
         setStatus('done')
         return true
       }
+      if (step.goal.kind === 'beatCoach') {
+        const after = new Chess(chess.fen())
+        after.move(legal)
+        coachReply(after.fen(), (reply) => {
+          const answered = [...next, reply]
+          setMoves(answered)
+          // The coach's answer cannot win a lesson position, but if the game ends, offer a retry.
+          if (lessonVerdict(step, answered) === 'wrong') setStatus('wrong')
+        })
+        return true
+      }
       const reply = lessonReply(step, next)
       if (reply) later(() => setMoves((current) => [...current, reply]))
       return true
     },
-    [status, waiting, wrongMove, chess, moves, step, later],
+    [status, waiting, wrongMove, chess, moves, step, later, coachReply],
   )
 
   const showHint = useCallback(() => {
+    if (step.goal.kind === 'beatCoach') {
+      if (waiting) return
+      void (engine.current ??= new StockfishEngine())
+        .bestMove(chess.fen(), 8)
+        .then((uci) => uci && setHint(uci.slice(0, 2) as Square))
+        .catch(() => undefined)
+      return
+    }
     const move = lessonHint(step, moves)
     if (move) setHint(move.slice(0, 2) as Square)
     else if (step.goal.kind === 'reach') {
       const square = moves.at(-1)?.slice(2, 4) ?? step.goal.from
       setHint(square as Square)
     }
-  }, [step, moves])
+  }, [step, moves, waiting, chess])
 
   const retry = useCallback(() => {
     setMoves([])
@@ -106,5 +150,5 @@ export function useLessonStep(step: LessonStep) {
     pieceAt: (square) => chess.get(square),
   }
 
-  return { board, status, hint, showHint, retry, moved: moves.length > 0 }
+  return { board, status, hint, showHint, retry, moved: moves.length > 0, coachThinking }
 }

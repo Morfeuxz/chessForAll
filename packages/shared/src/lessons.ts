@@ -24,6 +24,22 @@ export type LessonGoal =
    * student moves (the other side passes), so the piece may take several moves.
    */
   | { kind: 'reach'; from: string; targets: string[] }
+  /**
+   * Play the position out against the coach (Stockfish at `level`, 1 to 8) and
+   * give checkmate. The coach answers every move; a move that ends the game
+   * any other way (stalemate, a draw) is taken back.
+   */
+  | { kind: 'beatCoach'; level: number }
+
+/** What the coach says in a step (/treinador's coach, shown in a speech bubble). */
+export interface LessonCoachLines {
+  /** When the step starts. */
+  say: LocalizedText
+  /** When the step is solved; without it the usual "right" message shows. */
+  right?: LocalizedText
+  /** After a wrong move. */
+  wrong?: LocalizedText
+}
 
 export interface LessonStep {
   /** Position shown, in FEN; the side to move is the student. */
@@ -34,6 +50,8 @@ export interface LessonStep {
   highlights?: string[]
   /** Arrows on the board, as [from, to] pairs. */
   arrows?: [string, string][]
+  /** The coach's lines for this step (task C4.6). */
+  coach?: LessonCoachLines
 }
 
 export interface Lesson {
@@ -110,6 +128,14 @@ export function lessonVerdict(step: LessonStep, played: readonly string[]): Less
     const before = played.slice(0, -1)
     const lastOfALine = goal.lines.some((line) => line.length === played.length && before.every((uci, i) => line[i] === uci))
     return lastOfALine && chess.isCheckmate() ? 'done' : 'wrong'
+  }
+
+  if (goal.kind === 'beatCoach') {
+    const chess = new Chess(step.fen)
+    if (!played.every((uci) => play(chess, uci))) return 'wrong'
+    const studentMovedLast = played.length % 2 === 1
+    if (chess.isCheckmate()) return studentMovedLast ? 'done' : 'wrong'
+    return chess.isGameOver() ? 'wrong' : 'correct'
   }
 
   // reach: follow the piece; every move must be that piece's.

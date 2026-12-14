@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 import { Button, Card, Container } from '../components/ui'
+import { COACH_CHARACTERS } from '../features/coach/characters'
+import { CoachBubble } from '../features/coach/CoachBubble'
 import { lessonLanguage } from '../features/lessons/language'
 import { useLessonProgress } from '../features/lessons/progress'
 import { useLessonStep } from '../features/lessons/useLessonStep'
@@ -72,15 +74,27 @@ function StepView({ lesson, index, onDone, onBack }: { lesson: Lesson; index: nu
   const { t, i18n } = useTranslation()
   const lang = lessonLanguage(i18n.language)
   const step = lesson.steps[index]!
-  const { board, status, hint, showHint, retry, moved } = useLessonStep(step)
+  const { board, status, hint, showHint, retry, moved, coachThinking } = useLessonStep(step)
   const orientation = step.fen.split(' ')[1] === 'b' ? 'black' : 'white'
   const arrows = (step.arrows ?? []).map(([startSquare, endSquare]) => ({ startSquare, endSquare, color: 'rgba(34, 139, 34, 0.75)' }))
   const highlights = hint ? [hint] : (step.highlights ?? [])
   const interactive = step.goal.kind !== 'read'
+  const coach = step.coach
+  const coachMessage = coach
+    ? ((status === 'done' && interactive ? coach.right : status === 'wrong' ? coach.wrong : undefined) ?? coach.say)[lang]
+    : null
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
-      <div className="mx-auto w-full max-w-[min(100%,78vh)]">
+      <div className="mx-auto flex w-full max-w-[min(100%,78vh)] flex-col gap-3">
+        {coachMessage && (
+          <CoachBubble
+            character={COACH_CHARACTERS[0]}
+            name={t(`coach.characters.${COACH_CHARACTERS[0].id}.name`)}
+            message={coachThinking ? t('learn.coachThinking') : coachMessage}
+            quality={null}
+          />
+        )}
         <ChessBoard
           game={board}
           orientation={orientation}
